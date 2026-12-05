@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.1.0 — first working release
+
+### Added
+
+- Mathematical engine: numerical calculus (derivative, gradient, Jacobian, Hessian), linear algebra, probability, statistics, test-function optimisation and numerical stability helpers.
+- Data engine: `Dataset`, synthetic generators (blobs, moons, circles, regression, XOR, imbalance), stratified and k-fold splitting, standard/min-max scaling, one-hot encoding, leakage and validation checks.
+- Classical models: linear regression (closed form and gradient descent, ridge), binary logistic regression (stable sigmoid, class weights, threshold), k-means (k-means++), PCA (SVD).
+- Neural network engine: reverse-mode autograd `Tensor`/`Parameter`, broadcasting-correct gradients, `Module`/`Sequential`, Dense, Dropout, Flatten, BatchNorm1d, LayerNorm, six activations, eight losses, nine initialisers.
+- Optimisers: SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adam, AdamW for both mathematical objectives and tensor parameters.
+- Training: mini-batch trainer, history with gradient/parameter norms, callbacks, early stopping with best-weight restoration, NPZ/JSON checkpoints.
+- Visualisation: 2-D functions and tangents, loss/metric curves, decision boundaries, regression fits, confusion matrices, Plotly 3-D surfaces, contour paths, optimiser animations, activation/weight/gradient plots, architecture diagrams.
+- Evaluation: classification, regression, clustering, calibration and statistical-test helpers.
+- Benchmarking: shared-split protocol, repeated seeds, timing and peak memory, Markdown/HTML reports.
+- Diagnostics: twelve evidence-based rules, configurable thresholds, severity/confidence, ranked experiment recommendations, custom-rule interface.
+- Experiments: SQLite registry, comparison, best-run query, ablation grids, dataset hashing, environment snapshots, checksummed artifacts.
+- AI assistant: provider-independent interface, OpenAI-compatible and Ollama adapters (stdlib HTTP), offline explanation library, evidence packages, explicit approval-required proposals.
+- Reporting: Markdown, standalone HTML and JSON.
+- CLI: `rw version`, `doctor`, `explain`, `diagnose`, `demo`, `benchmark`.
+- 144 tests, including finite-difference gradient checks for every tensor operation and loss.
+
+### Known limitations
+
+- Small models and small datasets only.
+- Diagnostics are heuristics; thresholds require domain calibration.
+- Benchmark reports do not include significance tests.
+- No dashboard, CNN/RNN/transformer layers, reinforcement learning, or distributed training yet.

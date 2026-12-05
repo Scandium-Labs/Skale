@@ -1,0 +1,29 @@
+site_name: AI Research & Experimentation Workbench
+site_description: A transparent, from-scratch environment for machine learning research.
+repo_url: https://github.com/shamiquekhan/ai-research-workbench
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+nav:
+  - Home: index.md
+  - Getting started: getting_started.md
+  - Architecture: architecture.md
+  - Mathematical foundations: mathematical_foundations.md
+  - Algorithms:
+      - Logistic regression: algorithms/logistic_regression.md
+  - Neural networks:
+      - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
+  - Diagnostics: diagnostics.md
+  - Benchmarking: benchmarking.md
+  - AI assistant: assistant.md
+  - API reference: api.md
+markdown_extensions:
+  - admonition
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+extra_javascript:
+  - https://polyfill.io/v3/polyfill.min.js?features=es6
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

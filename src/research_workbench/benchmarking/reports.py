@@ -1,0 +1,99 @@
+"""Benchmark report rendering (Markdown and standalone HTML)."""
+
+from __future__ import annotations
+
+from html import escape
+
+__all__ = ["render_markdown", "render_html"]
+
+
+def render_markdown(results) -> str:
+    aggregate = results.aggregate()
+    models = sorted(aggregate)
+    lines = [
+        f"# Benchmark report: {results.dataset_name}",
+        "",
+        f"- Repetitions: {results.repetitions}",
+        f"- Train samples: {results.protocol.get('n_train')}",
+        f"- Test samples: {results.protocol.get('n_test')}",
+        "- Split reused by every model and repetition",
+        "",
+        "| Model | " + " | ".join(results.metric_names) + " |",
+        "|---|" + "---|" * len(results.metric_names),
+    ]
+    for model in models:
+        cells = []
+        for name in results.metric_names:
+            entry = aggregate[model].get(name, {})
+            cells.append(f"{entry.get('mean', float('nan')):.4f} ± {entry.get('std', 0.0):.4f}")
+        lines.append(f"| {model} | " + " | ".join(cells) + " |")
+    lines += [
+        "",
+        "## Timing (mean)",
+        "",
+        "| Model | Train (ms) | Predict (ms) | Peak memory |",
+        "|---|---:|---:|---:|",
+    ]
+    for model in models:
+        rows = [run for run in results.runs if run.model == model]
+        train = sum(run.train_seconds for run in rows) / len(rows) * 1000
+        predict = sum(run.predict_seconds for run in rows) / len(rows) * 1000
+        memories = [run.peak_memory_mb for run in rows if run.peak_memory_mb is not None]
+        memory = f"{sum(memories) / len(memories):.1f} MB" if memories else "not measured"
+        lines.append(f"| {model} | {train:.1f} | {predict:.2f} | {memory} |")
+    lines += [
+        "",
+        "## Protocol notes",
+        "",
+        "- Test data was never used for model selection.",
+        "- Standard deviations describe run-to-run variation across seeds.",
+        "- Timing excludes warm-up runs but remains sensitive to machine load.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_html(results) -> str:
+    aggregate = results.aggregate()
+    models = sorted(aggregate)
+    header = "".join(f"<th>{escape(name)}</th>" for name in results.metric_names)
+    rows = []
+    for model in models:
+        cells = "".join(
+            f"<td>{aggregate[model].get(name, {}).get('mean', float('nan')):.4f}"
+            f" <span class='std'>± {aggregate[model].get(name, {}).get('std', 0.0):.4f}</span></td>"
+            for name in results.metric_names
+        )
+        rows.append(f"<tr><th>{escape(model)}</th>{cells}</tr>")
+    timing_rows = []
+    for model in models:
+        runs = [run for run in results.runs if run.model == model]
+        train = sum(run.train_seconds for run in runs) / len(runs) * 1000
+        predict = sum(run.predict_seconds for run in runs) / len(runs) * 1000
+        timing_rows.append(
+            f"<tr><th>{escape(model)}</th><td>{train:.1f}</td><td>{predict:.2f}</td></tr>"
+        )
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Benchmark report</title>
+<style>
+body {{ font-family: system-ui, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 16px; color: #17202a; }}
+h1 {{ font-size: 1.6rem; }}
+table {{ border-collapse: collapse; width: 100%; margin: 16px 0; }}
+th, td {{ border: 1px solid #d5d8dc; padding: 8px 10px; text-align: right; }}
+th:first-child {{ text-align: left; }}
+thead th {{ background: #eef2f7; }}
+.std {{ color: #6b7280; font-size: 0.85em; }}
+.note {{ color: #4b5563; }}
+</style></head><body>
+<h1>Benchmark report: {escape(results.dataset_name)}</h1>
+<p class="note">{results.repetitions} repetitions, {results.protocol.get("n_train")} train /
+{results.protocol.get("n_test")} test rows, identical split for every model.</p>
+<table><thead><tr><th>Model</th>{header}</tr></thead><tbody>{"".join(rows)}</tbody></table>
+<h2>Timing (mean)</h2>
+<table><thead><tr><th>Model</th><th>Train (ms)</th><th>Predict (ms)</th></tr></thead>
+<tbody>{"".join(timing_rows)}</tbody></table>
+<p class="note">Test data was never used for model selection. Standard deviations
+describe seed-to-seed variation. Timing excludes warm-up runs but remains
+sensitive to machine load.</p>
+</body></html>"""

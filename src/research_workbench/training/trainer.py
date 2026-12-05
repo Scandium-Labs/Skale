@@ -1,0 +1,247 @@
+"""Training loop with full instrumentation.
+
+The trainer deliberately exposes the sequence it performs:
+
+    forward → loss → backward → (gradient clipping) → optimizer step
+
+and records loss, gradient norms and parameter norms every epoch.  Nothing is
+hidden behind a high-level ``fit`` that computes all of this in an opaque
+extension.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+
+import numpy as np
+
+from ..exceptions import DataError
+from ..neural_networks.optimizers import clip_grad_norm
+from ..neural_networks.sequential import Sequential
+from ..neural_networks.tensor import Tensor, no_grad
+from .callbacks import Callback
+from .history import History
+
+__all__ = ["Trainer"]
+
+
+class Trainer:
+    """Mini-batch training for :class:`Sequential` models.
+
+    Parameters
+    ----------
+    model:
+        Any module with ``parameters()``, ``state_dict()`` and a call operator.
+    optimizer:
+        An optimiser from ``neural_networks.optimizers``.
+    loss:
+        A differentiable loss module.
+    metrics:
+        Optional ``{name: fn(y_true, y_pred)}``.  Predictions are NumPy arrays.
+    callbacks:
+        Sequence of :class:`Callback` instances.
+    grad_clip:
+        Optional global gradient-norm limit.
+    seed:
+        Seed for batch shuffling.
+    """
+
+    def __init__(
+        self,
+        model,
+        optimizer,
+        loss,
+        metrics: dict[str, Callable] | None = None,
+        callbacks: list[Callback] | None = None,
+        grad_clip: float | None = None,
+        seed: int | None = None,
+    ) -> None:
+        if grad_clip is not None and grad_clip <= 0:
+            raise ValueError("grad_clip must be positive")
+        self.model = model
+        self.optimizer = optimizer
+        self.loss = loss
+        self.metrics = metrics or {}
+        self.callbacks = list(callbacks or [])
+        self.grad_clip = grad_clip
+        self.rng = np.random.default_rng(seed)
+        self.history = History()
+        self.stop_training = False
+
+    # ------------------------------------------------------------------ fit
+    def fit(
+        self,
+        X: np.ndarray,
+        y: np.ndarray,
+        validation_data: tuple[np.ndarray, np.ndarray] | None = None,
+        epochs: int = 100,
+        batch_size: int = 32,
+        shuffle: bool = True,
+        verbose: int = 0,
+    ) -> History:
+        X_arr = np.asarray(X, dtype=float)
+        y_arr = np.asarray(y, dtype=float)
+        if X_arr.ndim == 1:
+            X_arr = X_arr.reshape(-1, 1)
+        if X_arr.shape[0] != y_arr.shape[0]:
+            raise DataError("X and y have different numbers of rows")
+        if epochs < 1:
+            raise ValueError("epochs must be >= 1")
+        if batch_size < 1:
+            raise ValueError("batch_size must be >= 1")
+
+        self.history = History()
+        self.stop_training = False
+        for callback in self.callbacks:
+            callback.on_train_begin(self)
+
+        n_samples = X_arr.shape[0]
+        for epoch in range(1, epochs + 1):
+            started = time.perf_counter()
+            self.model.train()
+            order = self.rng.permutation(n_samples) if shuffle else np.arange(n_samples)
+            grad_norms: list[float] = []
+            batch_losses: list[float] = []
+
+            for start in range(0, n_samples, batch_size):
+                indices = order[start : start + batch_size]
+                X_batch = Tensor(X_arr[indices])
+                self.optimizer.zero_grad()
+                predictions = self.model(X_batch)
+                batch_target = y_arr[indices]
+                if (
+                    predictions.data.ndim == 2
+                    and predictions.data.shape[1] == 1
+                    and batch_target.ndim == 1
+                ):
+                    batch_target = batch_target.reshape(-1, 1)
+                loss = self.loss(predictions, Tensor(batch_target))
+                loss.backward()
+                if self.grad_clip is not None:
+                    clip_grad_norm(self.model.parameters(), self.grad_clip)
+                    grad_norms.append(_gradient_norm(self.model.parameters()))
+                else:
+                    grad_norms.append(_gradient_norm(self.model.parameters()))
+                self.optimizer.step()
+                batch_losses.append(float(loss.data))
+
+            train_loss = float(np.average(batch_losses))
+            val_loss = None
+            logs: dict[str, float | int] = {"epoch": epoch, "train_loss": train_loss}
+            if validation_data is not None:
+                val_X, val_y = validation_data
+                val_loss = self.evaluate(val_X, val_y)["loss"]
+                logs["val_loss"] = val_loss
+
+            train_metrics = self._metrics(X_arr, y_arr)
+            for name, value in train_metrics.items():
+                self.history.metrics.setdefault(f"train_{name}", []).append(value)
+                logs[f"train_{name}"] = value
+            if validation_data is not None:
+                val_metrics = self._metrics(
+                    np.asarray(validation_data[0], float), np.asarray(validation_data[1], float)
+                )
+                for name, value in val_metrics.items():
+                    self.history.metrics.setdefault(f"val_{name}", []).append(value)
+                    logs[f"val_{name}"] = value
+
+            elapsed = time.perf_counter() - started
+            self.history.epochs.append(epoch)
+            self.history.train_loss.append(train_loss)
+            if val_loss is not None:
+                self.history.val_loss.append(val_loss)
+            self.history.learning_rate.append(float(self.optimizer.learning_rate))
+            self.history.gradient_norm.append(float(np.mean(grad_norms)))
+            self.history.parameter_norm.append(_parameter_norm(self.model.parameters()))
+            self.history.epoch_time.append(elapsed)
+
+            if verbose and (verbose == 1 or epoch % verbose == 0):
+                message = f"epoch {epoch:3d}  train={train_loss:.6f}"
+                if val_loss is not None:
+                    message += f"  val={val_loss:.6f}"
+                print(message)
+
+            for callback in self.callbacks:
+                callback.on_epoch_end(self, logs)
+            if self.stop_training:
+                break
+
+        for callback in self.callbacks:
+            callback.on_train_end(self)
+        return self.history
+
+    # -------------------------------------------------------------- evaluate
+    def evaluate(self, X: np.ndarray, y: np.ndarray) -> dict[str, float]:
+        """Loss and metrics on a split, computed in inference mode."""
+
+        X_arr = np.asarray(X, dtype=float)
+        y_arr = np.asarray(y, dtype=float)
+        if X_arr.ndim == 1:
+            X_arr = X_arr.reshape(-1, 1)
+        was_training = self.model.training
+        self.model.eval()
+        try:
+            with no_grad():
+                predictions = self.model(Tensor(X_arr))
+                targets = y_arr
+                if (
+                    predictions.data.ndim == 2
+                    and predictions.data.shape[1] == 1
+                    and targets.ndim == 1
+                ):
+                    targets = targets.reshape(-1, 1)
+                loss = float(self.loss(predictions, Tensor(targets)).data)
+                prediction_array = predictions.data
+        finally:
+            if was_training:
+                self.model.train()
+        result = {"loss": loss}
+        for name, metric in self.metrics.items():
+            try:
+                result[name] = float(metric(y_arr, prediction_array))
+            except Exception as exc:  # metrics should not crash training
+                result[name] = float("nan")
+                self.history.warnings.append(f"metric {name!r} failed: {exc}")
+        return result
+
+    # ------------------------------------------------------------- internals
+    def _metrics(self, X: np.ndarray, y: np.ndarray) -> dict[str, float]:
+        if not self.metrics:
+            return {}
+        was_training = self.model.training
+        self.model.eval()
+        try:
+            with no_grad():
+                predictions = self.model(Tensor(X)).data
+        finally:
+            if was_training:
+                self.model.train()
+        values: dict[str, float] = {}
+        for name, metric in self.metrics.items():
+            try:
+                values[name] = float(metric(y, predictions))
+            except Exception:
+                values[name] = float("nan")
+        return values
+
+
+def _gradient_norm(parameters) -> float:
+    total = 0.0
+    for parameter in parameters:
+        if parameter.grad is not None:
+            total += float(np.sum(parameter.grad * parameter.grad))
+    return float(np.sqrt(total))
+
+
+def _parameter_norm(parameters) -> float:
+    total = 0.0
+    for parameter in parameters:
+        total += float(np.sum(parameter.data * parameter.data))
+    return float(np.sqrt(total))
+
+
+def as_model(module) -> Sequential:
+    """Small convenience to keep type checkers and summaries happy."""
+
+    return module

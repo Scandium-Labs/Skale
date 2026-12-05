@@ -1,0 +1,121 @@
+"""Unit tests for experiments, reproducibility and artifacts."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from research_workbench.exceptions import ExperimentError
+from research_workbench.experiments import (
+    Experiment,
+    ExperimentRegistry,
+    ablation_grid,
+    artifact_checksum,
+    dataset_hash,
+    reproducibility_record,
+    save_artifact,
+    save_json,
+)
+
+
+def make_experiment(name="run", metrics=None, seed=42) -> Experiment:
+    return Experiment.create(
+        name=name,
+        config={"lr": 0.01, "layers": [2, 8, 1]},
+        seed=seed,
+        dataset_name="toy",
+        dataset_hash="abc123",
+        metrics=metrics or {"accuracy": 0.9},
+    )
+
+
+def test_experiment_ids_and_environment():
+    first = make_experiment()
+    second = make_experiment()
+    assert first.id.startswith("exp_")
+    assert first.id != second.id
+    assert first.environment["python"]
+    assert first.to_dict()["seed"] == 42
+    restored = Experiment.from_dict(first.to_dict())
+    assert restored.id == first.id
+    assert restored.metrics == first.metrics
+
+
+def test_tracker_log_get_list_delete(tmp_path):
+    tracker = ExperimentRegistry(tmp_path / "experiments.sqlite")
+    experiment = make_experiment()
+    tracker.log(experiment)
+    assert len(tracker) == 1
+    fetched = tracker.get(experiment.id)
+    assert fetched.name == experiment.name
+    assert fetched.metrics == experiment.metrics
+    assert tracker.list()[0].id == experiment.id
+    assert tracker.delete(experiment.id)
+    assert len(tracker) == 0
+    with pytest.raises(ExperimentError):
+        tracker.get(experiment.id)
+
+
+def test_registry_compare_and_best(tmp_path):
+    registry = ExperimentRegistry(tmp_path / "experiments.sqlite")
+    a = make_experiment("a", {"accuracy": 0.8, "f1": 0.7})
+    b = make_experiment("b", {"accuracy": 0.9, "f1": 0.8})
+    registry.log(a)
+    registry.log(b)
+    comparison = registry.compare([a.id, b.id], ["accuracy", "f1"])
+    assert comparison["aggregate"]["accuracy"]["mean"] == pytest.approx(0.85)
+    assert comparison["table"][b.id]["accuracy"] == 0.9
+    assert "accuracy" in registry.compare_text([a.id, b.id])
+    assert registry.best("accuracy").id == b.id
+    assert registry.best("accuracy", mode="min").id == a.id
+    assert "a" in registry.summary_table()
+
+
+def test_ablation_grid_and_run(tmp_path):
+    grid = ablation_grid({"dropout": [0.0, 0.2], "weight_decay": [0.0, 0.01]})
+    assert len(grid) == 4
+    assert {"dropout": 0.2, "weight_decay": 0.01} in grid
+
+    registry = ExperimentRegistry(tmp_path / "experiments.sqlite")
+
+    def runner(name, config):
+        experiment = Experiment.create(name=name, config=config)
+        experiment.metrics["loss"] = float(config.get("dropout", 0.0))
+        return experiment
+
+    experiments = registry.run_ablation({"lr": 0.01}, {"dropout": [0.0, 0.2]}, runner)
+    assert len(experiments) == 2
+    assert len(registry) == 2
+
+
+def test_dataset_hash_deterministic_and_sensitive():
+    X = np.arange(12.0).reshape(4, 3)
+    y = np.array([0, 1, 0, 1])
+    assert dataset_hash(X, y) == dataset_hash(X.copy(), y.copy())
+    assert dataset_hash(X, y) != dataset_hash(X + 1, y)
+
+
+def test_reproducibility_record():
+    record = reproducibility_record(7, np.zeros((3, 2)), config={"a": 1})
+    assert record.seed == 7
+    assert record.to_dict()["config_json"] == '{"a": 1}'
+    assert record.caveats()
+
+
+def test_artifacts_have_checksums(tmp_path):
+    path = tmp_path / "values.npy"
+    artifact = save_artifact(path, np.arange(5))
+    assert artifact.checksum == artifact_checksum(artifact.path)
+    assert artifact.size_bytes > 0
+    json_artifact = save_json(tmp_path / "data.json", {"x": 1})
+    assert json_artifact.checksum
+
+
+def test_seed_control_is_repeatable():
+    from research_workbench.experiments import seed_everything
+
+    seed_everything(123)
+    first = np.random.rand(3)
+    seed_everything(123)
+    second = np.random.rand(3)
+    assert np.allclose(first, second)

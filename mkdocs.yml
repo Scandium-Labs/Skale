@@ -23,6 +23,7 @@ nav:
   - Stability policy: stability.md
   - Compatibility and migration: compatibility.md
   - Performance notes: performance.md
+  - Interpretability: interpretability.md
   - Research workflow: research_workflow.md
   - Hyperparameter search: hyperparameter_search.md
   - Reinforcement learning: rl.md
@@ -71,6 +72,8 @@ nav:
       - Release 1.6.0: release-evidence/release-1.6.md
       - Release 1.7.0: release-evidence/release-1.7.md
       - 1.7.0 baseline: release-evidence/1.7-baseline.md
+      - Release 1.8.0: release-evidence/release-1.8.md
+      - 1.8.0 baseline: release-evidence/1.8-baseline.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

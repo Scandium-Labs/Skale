@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.8.0 — Integrated Gradients
+
+### Added
+
+- `integrated_gradients` for differentiable workbench models, with configurable
+  baseline, target output and integration steps.
+- `IntegratedGradientsResult` with attributions, completeness error, summary and
+  JSON-compatible serialisation.
+- Tests for exact linear attribution, determinism, multiclass target selection,
+  state/gradient preservation and invalid inputs.
+- Interpretability documentation.
+
+### Changed
+
+- Test count increased from 384 to 390.
+
+### Notes
+
+Integrated Gradients is an attribution method relative to a chosen baseline; it is
+not a causal explanation. SHAP remains an optional future adapter.
 ## 1.7.0 — Scientific Reliability
 
 ### Added

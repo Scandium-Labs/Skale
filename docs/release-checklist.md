@@ -1,28 +1,26 @@
-# Release checklist — 1.7.0 (Scientific Reliability)
+# Release checklist — 1.8.0 (Integrated Gradients)
 
-## Gate A — Correctness
+## Gate A — Attribution contract
 
-- [x] Correctness matrix maps components to tests.
-- [x] Broadcast/batched/reduction/stack/getitem gradients covered.
-- [x] Extreme logits, conditioning, zero variance, constant targets tested.
-- [x] Fully masked attention fails clearly.
-- [x] Long recurrent sequences remain finite.
-- [x] Pipeline fit/transform separation tested.
+- [x] Baseline, target and steps are explicit.
+- [x] Attribution shape matches input shape.
+- [x] Per-sample completeness error reported.
+- [x] Result serialises and summarises.
+- [x] Model parameters, gradients and mode are restored.
 
-## Gate B — Reproducibility
+## Gate B — Correctness
 
-- [x] Seed repeatability tested.
-- [x] Independent generators tested.
-- [x] Model initialisation tested.
-- [x] Splits and split manifests deterministic.
-- [x] Train-only scaler statistics tested.
-- [x] Benchmark and k-means seeded repeatability tested.
+- [x] Linear attribution matches closed form.
+- [x] Deterministic under fixed configuration.
+- [x] Multiclass target selection tested.
+- [x] Invalid steps/baseline/target/model rejected.
+- [x] Nonlinear attribution finite.
 
-## Gate C — Public contracts
+## Gate C — Scope honesty
 
-- [x] Stable signatures protected.
-- [x] Imports/optional dependencies/schemas/compatibility tests pass.
-- [x] No stable signature drift.
+- [x] Documented as baseline-relative, not causal.
+- [x] SHAP and attention-as-explanation explicitly deferred.
+- [x] Unsupported non-differentiable models fail clearly.
 
 ## Gate D — Release integrity
 

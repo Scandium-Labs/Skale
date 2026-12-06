@@ -2,7 +2,7 @@
 
 A transparent, from-scratch research environment for **understanding, implementing, visualising, evaluating, and diagnosing** machine learning models.
 
-**Current release: 1.7.0** — API-stable Python research library with recurrent layers, decoder/cross-attention, hyperparameter search and extended robustness. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 1.8.0** — API-stable Python research library with recurrent layers, decoder/cross-attention, hyperparameter search and extended robustness. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 
@@ -24,7 +24,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **Training** | ✅ | Mini-batch trainer, history, callbacks, early stopping, JSON/NPZ checkpoints, event stream, bounded snapshot recording |
 | **Visualisation** | ✅ | 2-D functions and tangents, decision boundaries, loss curves, 3-D Plotly surfaces, optimiser animations, activation/weight/gradient plots, architecture diagrams |
 | **Evaluation** | ✅ | Classification, regression, clustering and calibration metrics; typed results with split identity; cross-validation |
-| **Interpretability & robustness** | ✅ | Permutation importance, partial dependence, noise/missing-value robustness, distribution shift |
+| **Interpretability & robustness** | ✅ | Permutation importance, partial dependence, Integrated Gradients, noise/missing-value robustness, distribution shift |
 | **RL foundations** | ✅ | Grid world, value/policy iteration, Q-learning, SARSA |
 | **Benchmarking** | ✅ | Shared-split protocol, paired seed comparisons, bootstrap CIs, effect sizes, Holm correction, timing percentiles |
 | **Diagnostics** | ✅ | 12 evidence-based rules, severity/confidence, limitations, ranked experiment proposals |
@@ -34,7 +34,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 | **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-**384 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+**390 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
 ### Deliberately not built yet
 
@@ -50,7 +50,7 @@ cd ai-research-workbench
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"  # includes all test extras
 
-pytest                       # 384 tests
+pytest                       # 390 tests
 rw version
 ```
 
@@ -238,7 +238,7 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 384 tests
+pytest                                   # 390 tests
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting

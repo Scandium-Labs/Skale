@@ -298,6 +298,7 @@ carry split identity, task, metric direction, sample count and schema version.
 | --- | --- |
 | `permutation_importance`, `PermutationImportance` | stable |
 | `partial_dependence`, `PartialDependence` | stable |
+| `integrated_gradients`, `IntegratedGradientsResult` | stable (differentiable Tensor models) |
 | causal or SHAP-style attribution | not implemented |
 
 ## `rl`
@@ -339,3 +340,10 @@ carry split identity, task, metric direction, sample count and schema version.
   implementation was unusable with the bundled scalers.
 - Fully masked attention queries raise `ValueError` instead of returning NaNs.
 - No stable public signatures changed; stable-signature tests now protect them.
+
+
+## Compatibility notes for 1.8.0
+
+- Added Integrated Gradients for differentiable workbench models.
+- Attribution requires an explicit baseline and target output; it is not causal.
+- Model parameters and training mode are restored after attribution.

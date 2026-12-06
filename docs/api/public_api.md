@@ -113,6 +113,8 @@ must reject unsupported versions rather than silently reinterpret data.
 | regression metrics (`mean_absolute_error`, `mean_squared_error`, `root_mean_squared_error`, `r2_score`, `median_absolute_error`, `mean_absolute_percentage_error`, `explained_variance_score`, `residual_summary`) | stable |
 | clustering metrics (`silhouette_score`, `davies_bouldin_score`, `calinski_harabasz_score`, `adjusted_rand_score`, `normalized_mutual_info_score`) | stable |
 | calibration (`reliability_curve`, `brier_score`, `expected_calibration_error`, `maximum_calibration_error`, `CalibrationCurve`) | stable |
+| `cross_validate`, `CrossValidationResult` | stable |
+| `noise_robustness`, `RobustnessResult` | stable |
 | statistical tests (`paired_t_test`, `welch_t_test`, `bootstrap_ci`, `confidence_interval`, `cohens_d`) | stable |
 
 `EvaluationResult`, `MetricRecord`, `ClassificationEvaluator`,
@@ -282,3 +284,27 @@ carry split identity, task, metric direction, sample count and schema version.
 - Transformer blocks are pre-norm residual components, not a complete language
   model.
 - Recurrent layers and decoder/cross-attention remain deferred.
+
+
+## `interpretability`
+
+| Entry point | Status |
+| --- | --- |
+| `permutation_importance`, `PermutationImportance` | stable |
+| `partial_dependence`, `PartialDependence` | stable |
+| causal or SHAP-style attribution | not implemented |
+
+## `rl`
+
+| Entry point | Status |
+| --- | --- |
+| `GridWorld` | stable, deterministic tabular environment |
+| `value_iteration`, `policy_iteration` | stable |
+| `q_learning`, `sarsa`, `run_policy` | stable |
+| deep RL / function approximation | not implemented |
+
+## Compatibility notes for 1.4.0
+
+- Added cross-validation, model-agnostic interpretability and noise robustness.
+- Added tabular RL foundations; scope is finite deterministic grid worlds.
+- Interpretability is not causal; robustness is one perturbation family.

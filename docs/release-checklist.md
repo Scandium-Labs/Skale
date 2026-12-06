@@ -1,4 +1,4 @@
-# Release checklist — 1.3.0 (Neural Building Blocks)
+# Release checklist — 1.4.0 (Research Workflow and RL Foundations)
 
 ## Gate A — Installability
 
@@ -6,30 +6,25 @@
 - [x] Optional extras remain separate.
 - [x] Wheel and sdist build.
 
-## Gate B — Component contracts
+## Gate B — Research workflow
 
-- [x] Positional encoding shape and sequence limit.
-- [x] Feed-forward shape and parameter count.
-- [x] Encoder block and stack output shapes.
-- [x] Mask contract documented.
-- [x] `get_config`/`output_shape` available.
+- [x] Cross-validation returns per-fold metrics and aggregate.
+- [x] Permutation importance distinguishes signal from noise in a test.
+- [x] Partial dependence shape/probability contract tested.
+- [x] Noise robustness reports degradation and metadata.
+- [x] Limits documented (no causality, one perturbation family).
 
-## Gate C — Correctness
+## Gate C — RL foundations
 
-- [x] Exact positional values tested.
-- [x] Causal mask invariance tested.
-- [x] Input and parameter gradients finite.
-- [x] Stacked encoder parameter discovery tested.
-- [x] Invalid head count tested.
+- [x] Grid-world transitions/walls tested.
+- [x] Value and policy iteration agree.
+- [x] Greedy policy reaches the goal.
+- [x] Q-learning and SARSA reach the goal with a seed.
+- [x] Scope documented as tabular only.
 
-## Gate D — Scope honesty
-
-- [x] No claim of complete transformer/language-model support.
-- [x] Recurrent layers and decoder/cross-attention documented as deferred.
-- [x] Example executes.
-
-## Gate E — Release integrity
+## Gate D — Release integrity
 
 - [x] Tests, lint, format, compile and secret scan pass.
+- [x] Both examples execute.
 - [x] Changelog and release evidence recorded.
 - [x] API inventory and docs updated.

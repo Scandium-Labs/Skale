@@ -11,6 +11,8 @@ EXAMPLES = [
     "assistant_context.py",
     "classical_completion.py",
     "transformer_blocks.py",
+    "research_workflow.py",
+    "rl_gridworld.py",
     "model_breadth.py",
     "math_tour.py",
     "logistic_regression.py",

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.0 — Research Workflow, Interpretability, Robustness and RL Foundations
+
+### Added
+
+- `cross_validate` and `CrossValidationResult` with per-fold metrics.
+- `permutation_importance` and `partial_dependence`.
+- `noise_robustness` with clean/perturbed performance and relative drop.
+- Tabular RL: `GridWorld`, value iteration, policy iteration, Q-learning and
+  SARSA.
+- `examples/research_workflow.py` and `examples/rl_gridworld.py`.
+- Research-workflow and RL guides.
+
+### Changed
+
+- Test count increased from 329 to 338.
+
+### Scope
+
+- Robustness covers additive Gaussian noise only.
+- Interpretability is model-agnostic, not causal.
+- RL is tabular and deterministic; no deep RL or continuous actions.
 ## 1.3.0 — Neural Building Blocks
 
 ### Added

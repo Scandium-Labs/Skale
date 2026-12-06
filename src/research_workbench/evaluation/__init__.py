@@ -29,6 +29,7 @@ from .clustering import (
     normalized_mutual_info_score,
     silhouette_score,
 )
+from .cross_validation import CrossValidationResult, cross_validate
 from .evaluators import ClassificationEvaluator, ClusteringEvaluator, RegressionEvaluator
 from .regression import (
     explained_variance_score,
@@ -41,6 +42,7 @@ from .regression import (
     root_mean_squared_error,
 )
 from .results import ALLOWED_SPLITS, EVALUATION_SCHEMA_VERSION, EvaluationResult, MetricRecord
+from .robustness import RobustnessResult, noise_robustness
 from .statistical_tests import (
     bootstrap_ci,
     cohens_d,
@@ -55,6 +57,8 @@ __all__ = [
     "expected_calibration_error",
     "maximum_calibration_error",
     "reliability_curve",
+    "CrossValidationResult",
+    "cross_validate",
     "ClassificationEvaluator",
     "ClusteringEvaluator",
     "RegressionEvaluator",
@@ -62,6 +66,8 @@ __all__ = [
     "EVALUATION_SCHEMA_VERSION",
     "EvaluationResult",
     "MetricRecord",
+    "RobustnessResult",
+    "noise_robustness",
     "accuracy_score",
     "average_precision_score",
     "balanced_accuracy_score",

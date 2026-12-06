@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.0 — Neural Building Blocks
+
+### Added
+
+- `PositionalEncoding` with fixed sinusoidal encoding.
+- `PositionwiseFeedForward` with ReLU/GELU and optional dropout.
+- `TransformerEncoderBlock` with pre-norm residual attention and feed-forward.
+- `TransformerEncoder` stack.
+- Causal-mask, shape, parameter-count and finite-gradient tests.
+- `examples/transformer_blocks.py` and a transformer-blocks guide.
+
+### Changed
+
+- Test count increased from 322 to 329.
+
+### Deferred
+
+- Vanilla RNN, GRU and LSTM in staged releases.
+- Decoder blocks and cross-attention.
+- Tokenisers, language-model training and pretrained weights.
 ## 1.2.0 — Classical Completion
 
 ### Added

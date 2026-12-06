@@ -78,6 +78,8 @@ required for CSV loading.
 | `Embedding` | stable |
 | `Conv2D`, `MaxPool2D` | stable, explicit-loop research implementation |
 | `scaled_dot_product_attention`, `MultiHeadAttention` | stable |
+| `PositionalEncoding`, `PositionwiseFeedForward` | stable |
+| `TransformerEncoderBlock`, `TransformerEncoder` | stable |
 | `ReLU`, `LeakyReLU`, `Sigmoid`, `Tanh`, `ELU`, `GELU`, `Softmax` and functional forms | stable |
 | `MSELoss`, `MAELoss`, `HuberLoss`, `BCELoss`, `BCEWithLogitsLoss`, `CrossEntropyLoss`, `HingeLoss`, `KLDivergenceLoss` | stable |
 | `SGD`, `Momentum`, `AdaGrad`, `RMSProp`, `Adam`, `AdamW`, `get_optimizer`, `clip_grad_norm` | stable |
@@ -271,3 +273,12 @@ carry split identity, task, metric direction, sample count and schema version.
 - Added `LinearSVC`, `DecisionTreeRegressor` and `GradientBoostingRegressor`.
 - SVM scope is binary and linear; kernel/multiclass SVC and SVR are not included.
 - Boosting scope is squared-error regression; no classification/early stopping yet.
+
+
+## Compatibility notes for 1.3.0
+
+- Added positional encoding, position-wise feed-forward, encoder block and
+  encoder stack.
+- Transformer blocks are pre-norm residual components, not a complete language
+  model.
+- Recurrent layers and decoder/cross-attention remain deferred.

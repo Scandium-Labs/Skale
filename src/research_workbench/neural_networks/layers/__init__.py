@@ -5,6 +5,12 @@ from .dropout import Dropout
 from .embedding import Embedding
 from .flatten import Flatten
 from .normalization import BatchNorm1d, LayerNorm
+from .transformer import (
+    PositionalEncoding,
+    PositionwiseFeedForward,
+    TransformerEncoder,
+    TransformerEncoderBlock,
+)
 
 __all__ = [
     "Conv2D",
@@ -17,6 +23,10 @@ __all__ = [
     "LayerNorm",
     "MultiHeadAttention",
     "scaled_dot_product_attention",
+    "PositionalEncoding",
+    "PositionwiseFeedForward",
+    "TransformerEncoder",
+    "TransformerEncoderBlock",
 ]
 
 from .attention import MultiHeadAttention, scaled_dot_product_attention  # noqa: E402

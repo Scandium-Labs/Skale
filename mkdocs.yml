@@ -25,6 +25,7 @@ nav:
   - Neural networks:
       - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
       - Convolution and attention: neural_networks/convolution_attention.md
+      - Transformer blocks: neural_networks/transformer_blocks.md
   - Observability: observability.md
   - Diagnostics: diagnostics.md
   - Benchmarking: benchmarking.md
@@ -54,6 +55,8 @@ nav:
       - 1.1.0 baseline: release-evidence/1.1-baseline.md
       - Release 1.2.0: release-evidence/release-1.2.md
       - 1.2.0 baseline: release-evidence/1.2-baseline.md
+      - Release 1.3.0: release-evidence/release-1.3.md
+      - 1.3.0 baseline: release-evidence/1.3-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

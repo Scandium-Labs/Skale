@@ -34,6 +34,10 @@ from .layers import (
     LayerNorm,
     MaxPool2D,
     MultiHeadAttention,
+    PositionalEncoding,
+    PositionwiseFeedForward,
+    TransformerEncoder,
+    TransformerEncoderBlock,
     scaled_dot_product_attention,
 )
 from .losses import (
@@ -91,6 +95,10 @@ __all__ = [
     "MaxPool2D",
     "MultiHeadAttention",
     "scaled_dot_product_attention",
+    "PositionalEncoding",
+    "PositionwiseFeedForward",
+    "TransformerEncoder",
+    "TransformerEncoderBlock",
     "BCELoss",
     "BCEWithLogitsLoss",
     "CrossEntropyLoss",

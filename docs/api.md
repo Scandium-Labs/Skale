@@ -103,6 +103,8 @@ from research_workbench.neural_networks import (
 ```python
 from research_workbench.training import (
     Trainer, History, Callback, EarlyStopping, ProgressLogger,
+    EventStream, EventType, TrainingEvent,
+    RecordingPolicy, Snapshot, SnapshotStore,
     save_checkpoint, load_checkpoint,
 )
 ```
@@ -110,13 +112,18 @@ from research_workbench.training import (
 ```python
 Trainer(
     model, optimizer, loss,
-    metrics=None,        # {"name": fn(y_true, y_pred)}
+    metrics=None,              # {"name": fn(y_true, y_pred)}
     callbacks=None,
     grad_clip=None,
     seed=None,
+    event_stream=None,         # EventStream
+    recording_policy=None,     # RecordingPolicy
+    run_id=None,
 )
 Trainer.fit(X, y, validation_data=None, epochs=100, batch_size=32, shuffle=True, verbose=0)
 Trainer.evaluate(X, y) -> {"loss": float, ...metrics}
+Trainer.status -> "idle" | "running" | "completed" | "stopped" | "failed"
+Trainer.event_stream, Trainer.snapshots, Trainer.snapshot_summary()
 ```
 
 ## Evaluation

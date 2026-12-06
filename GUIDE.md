@@ -301,7 +301,7 @@ Experiment.create(name, config=None, seed=42, **metadata)
 | Assistant | offline routing, provider fallback, approval semantics |
 | Integration | complete workflow to report |
 
-Current result: **202 passed**.
+Current result: **214 passed**.
 
 Run:
 

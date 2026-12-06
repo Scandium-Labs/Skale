@@ -36,7 +36,7 @@ reporting    ──► experiments + structured report objects
 | `research_workbench.data` | datasets, splits, scalers | Pandas (CSV only) |
 | `research_workbench.models` | classical estimators + `Sequential` | none |
 | `research_workbench.neural_networks` | autograd, layers, losses, optimisers | NumPy only |
-| `research_workbench.training` | trainer, history, checkpoints | none |
+| `research_workbench.training` | trainer, history, events, snapshots, checkpoints | none |
 | `research_workbench.visualization` | figures and animations | Matplotlib, Plotly (lazy) |
 | `research_workbench.evaluation` | metrics and statistical tests | SciPy (optional) |
 | `research_workbench.benchmarking` | comparison protocol and reports | Matplotlib (plots) |
@@ -50,7 +50,8 @@ reporting    ──► experiments + structured report objects
 
 - `neural_networks.tensor` — autograd primitives. Public via `Tensor`/`Parameter`,
   but no UI module should manipulate `_prev` or `_backward` directly.
-- `neural_networks.losses` — public classes; private target-alignment helper.
+- `neural_networks.losses` — public classes; target alignment via `targets`.
+- `training.recording` — snapshot internals; use `RecordingPolicy` and `SnapshotStore`.
 - `diagnostics.rules` — individual rules; use `ModelDiagnostics` or the exported
   rule classes.
 - `experiments.tracker` — SQLite details; use `ExperimentRegistry`.

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — Milestone 2 observability
+
+### Added
+
+- `training.events`: ordered, bounded `EventStream` with run/epoch/batch/validation/stop/failure events, subscriber callbacks and JSONL persistence.
+- `training.recording`: `RecordingPolicy`, `Snapshot`, and a byte-bounded `SnapshotStore` with checksums and `.npz` export.
+- Trainer integration: lifecycle events, optional batch events, weight/gradient/activation snapshots, selected-layer capture and evaluation-mode activation probing.
+- `docs/observability.md` and Milestone 2 release evidence.
+- Read-only rendering regression tests (parameters and batch-norm statistics).
+
+### Changed
+
+- Trainer now exposes `event_stream`, `recording_policy`, `run_id`, `snapshots` and `snapshot_summary()`.
+- Test count increased from 202 to 214.
+
 ## Unreleased — Milestone 1 hardening
 
 ### Added

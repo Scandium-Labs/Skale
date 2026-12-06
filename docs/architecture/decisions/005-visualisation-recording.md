@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (recording policy partially implemented).
+Accepted (recording policy implemented in Milestone 2).
 
 ## Decision
 
@@ -24,9 +24,10 @@ RecordingPolicy(
 )
 ```
 
-The trainer currently records loss, metric, learning-rate, gradient-norm and
-parameter-norm history every epoch. Activation/weight snapshot recording with
-sampling and size limits is planned for Milestone 2.
+The trainer records loss, metric, learning-rate, gradient-norm and
+parameter-norm history every epoch. Milestone 2 added `RecordingPolicy`,
+`Snapshot`, `SnapshotStore` and selected-layer activation capture with sampling
+and a byte budget. Activation capture runs in evaluation mode.
 
 ## Snapshot schema
 

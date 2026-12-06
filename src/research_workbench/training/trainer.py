@@ -12,6 +12,7 @@ extension.
 from __future__ import annotations
 
 import time
+import uuid
 from collections.abc import Callable
 
 import numpy as np
@@ -22,7 +23,9 @@ from ..neural_networks.sequential import Sequential
 from ..neural_networks.targets import align_target
 from ..neural_networks.tensor import Tensor, no_grad
 from .callbacks import Callback
+from .events import EventStream, EventType
 from .history import History
+from .recording import RecordingPolicy, Snapshot, SnapshotStore
 
 __all__ = ["Trainer"]
 
@@ -46,6 +49,15 @@ class Trainer:
         Optional global gradient-norm limit.
     seed:
         Seed for batch shuffling.
+    event_stream:
+        Optional :class:`EventStream`.  A stream is created by default so every
+        run is observable; pass a shared stream to aggregate runs.
+    recording_policy:
+        Optional :class:`RecordingPolicy`.  Detailed snapshots are off by
+        default because they cost memory.
+    run_id:
+        Optional explicit run identifier.  A new one is generated per fit
+        otherwise.
     """
 
     def __init__(
@@ -57,6 +69,9 @@ class Trainer:
         callbacks: list[Callback] | None = None,
         grad_clip: float | None = None,
         seed: int | None = None,
+        event_stream: EventStream | None = None,
+        recording_policy: RecordingPolicy | None = None,
+        run_id: str | None = None,
     ) -> None:
         if grad_clip is not None and grad_clip <= 0:
             raise ValueError("grad_clip must be positive")
@@ -71,6 +86,10 @@ class Trainer:
         self.stop_training = False
         self.status = "idle"
         self.last_error: Exception | None = None
+        self.event_stream = event_stream if event_stream is not None else EventStream()
+        self.recording_policy = recording_policy or RecordingPolicy()
+        self.run_id = run_id
+        self.snapshots = SnapshotStore(self.recording_policy.max_snapshot_bytes)
 
     # ------------------------------------------------------------------ fit
     def fit(
@@ -98,6 +117,19 @@ class Trainer:
         self.stop_training = False
         self.status = "running"
         self.last_error = None
+        if self.run_id is None:
+            self.run_id = f"run_{uuid.uuid4().hex[:12]}"
+        self.snapshots = SnapshotStore(self.recording_policy.max_snapshot_bytes)
+        self._emit(
+            EventType.RUN_STARTED,
+            n_samples=int(X_arr.shape[0]),
+            n_features=int(X_arr.shape[1]),
+            epochs=epochs,
+            batch_size=batch_size,
+            model=type(self.model).__name__,
+            parameters=int(getattr(self.model, "n_parameters", 0)),
+            recording_policy=self.recording_policy.to_dict(),
+        )
         try:
             result = self._run_fit(
                 X_arr, y_arr, validation_data, epochs, batch_size, shuffle, verbose
@@ -105,8 +137,20 @@ class Trainer:
         except Exception as exc:
             self.status = "failed"
             self.last_error = exc
+            self._emit(
+                EventType.RUN_FAILED,
+                error_type=type(exc).__name__,
+                error=str(exc),
+            )
             raise
         self.status = "stopped" if self.stop_training else "completed"
+        final_event = EventType.RUN_STOPPED if self.stop_training else EventType.RUN_COMPLETED
+        self._emit(
+            final_event,
+            epochs_completed=len(self.history.epochs),
+            best_val_loss=min(self.history.val_loss) if self.history.val_loss else None,
+            status=self.status,
+        )
         return result
 
     def _run_fit(
@@ -123,9 +167,15 @@ class Trainer:
             callback.on_train_begin(self)
 
         n_samples = X_arr.shape[0]
+        step = 0
         for epoch in range(1, epochs + 1):
             started = time.perf_counter()
             self.model.train()
+            self._emit(
+                EventType.EPOCH_STARTED,
+                epoch=epoch,
+                n_batches=int(np.ceil(n_samples / batch_size)),
+            )
             order = self.rng.permutation(n_samples) if shuffle else np.arange(n_samples)
             grad_norms: list[float] = []
             batch_losses: list[float] = []
@@ -145,6 +195,15 @@ class Trainer:
                     grad_norms.append(_gradient_norm(self.model.parameters()))
                 self.optimizer.step()
                 batch_losses.append(float(loss.data))
+                step += 1
+                if self.recording_policy.batch_events:
+                    self._emit(
+                        EventType.BATCH_COMPLETED,
+                        epoch=epoch,
+                        step=step,
+                        loss=float(loss.data),
+                        batch_size=int(indices.size),
+                    )
 
             train_loss = float(np.average(batch_losses))
             val_loss = None
@@ -176,11 +235,39 @@ class Trainer:
             self.history.parameter_norm.append(_parameter_norm(self.model.parameters()))
             self.history.epoch_time.append(elapsed)
 
+            if validation_data is not None:
+                self._emit(
+                    EventType.VALIDATION_COMPLETED,
+                    epoch=epoch,
+                    val_loss=val_loss,
+                    metrics={
+                        name: value for name, value in logs.items() if name.startswith("val_")
+                    },
+                )
+
+            self._capture_snapshots(X_arr, epoch)
+
             if verbose and (verbose == 1 or epoch % verbose == 0):
                 message = f"epoch {epoch:3d}  train={train_loss:.6f}"
                 if val_loss is not None:
                     message += f"  val={val_loss:.6f}"
                 print(message)
+
+            self._emit(
+                EventType.EPOCH_COMPLETED,
+                epoch=epoch,
+                train_loss=train_loss,
+                val_loss=val_loss,
+                learning_rate=float(self.optimizer.learning_rate),
+                gradient_norm=float(np.mean(grad_norms)),
+                parameter_norm=float(_parameter_norm(self.model.parameters())),
+                duration=float(elapsed),
+                metrics={
+                    name: value
+                    for name, value in logs.items()
+                    if name not in {"epoch", "train_loss", "val_loss"}
+                },
+            )
 
             for callback in self.callbacks:
                 callback.on_epoch_end(self, logs)
@@ -190,6 +277,59 @@ class Trainer:
         for callback in self.callbacks:
             callback.on_train_end(self)
         return self.history
+
+    # ------------------------------------------------------------- observability
+    def _emit(
+        self, event_type: str, *, epoch: int | None = None, step: int | None = None, **payload
+    ):
+        return self.event_stream.emit(
+            event_type, self.run_id or "run_unassigned", epoch=epoch, step=step, **payload
+        )
+
+    def _capture_snapshots(self, X_arr: np.ndarray, epoch: int) -> None:
+        policy = self.recording_policy
+        if policy.should_record("weights", epoch):
+            for name, parameter in self.model.named_parameters():
+                self._store_snapshot("weights", name, parameter.data, epoch)
+        if policy.should_record("gradients", epoch):
+            for name, parameter in self.model.named_parameters():
+                if parameter.grad is not None:
+                    self._store_snapshot("gradients", name, parameter.grad, epoch)
+        if policy.should_record("activations", epoch):
+            self._capture_activations(X_arr, epoch)
+
+    def _capture_activations(self, X_arr: np.ndarray, epoch: int) -> None:
+        layers = getattr(self.model, "layers", None)
+        if not layers:
+            return
+        policy = self.recording_policy
+        sample = X_arr[: policy.activation_sample_size]
+        was_training = self.model.training
+        self.model.eval()
+        try:
+            with no_grad():
+                current = Tensor(sample)
+                for index, layer in enumerate(layers):
+                    current = layer(current)
+                    if policy.layer_selected(index):
+                        name = f"layer_{index}_{type(layer).__name__}"
+                        self._store_snapshot("activations", name, current.data, epoch)
+        finally:
+            if was_training:
+                self.model.train()
+
+    def _store_snapshot(self, kind: str, name: str, values: np.ndarray, epoch: int) -> None:
+        snapshot = Snapshot(kind=kind, name=name, epoch=epoch, step=None, values=values)
+        if not self.snapshots.add(snapshot):
+            message = (
+                f"snapshot {kind}:{name} at epoch {epoch} exceeded the "
+                f"{self.recording_policy.max_snapshot_bytes}-byte budget"
+            )
+            if message not in self.history.warnings:
+                self.history.warnings.append(message)
+
+    def snapshot_summary(self) -> dict:
+        return self.snapshots.to_dict()
 
     # -------------------------------------------------------------- evaluate
     def evaluate(self, X: np.ndarray, y: np.ndarray) -> dict[str, float]:

@@ -21,16 +21,16 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **Optimisation** | ✅ | SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adam, AdamW for both math functions and tensors |
 | **Training** | ✅ | Mini-batch trainer, history, callbacks, early stopping, JSON/NPZ checkpoints, event stream, bounded snapshot recording |
 | **Visualisation** | ✅ | 2-D functions and tangents, decision boundaries, loss curves, 3-D Plotly surfaces, optimiser animations, activation/weight/gradient plots, architecture diagrams |
-| **Evaluation** | ✅ | Classification, regression, clustering, calibration and robustness-oriented metrics |
+| **Evaluation** | ✅ | Classification, regression, clustering and calibration metrics; typed results with split identity |
 | **Benchmarking** | ✅ | Shared-split protocol, repeated seeds, timing/memory, Markdown/HTML reports |
-| **Diagnostics** | ✅ | 12 evidence-based rules, severity/confidence, ranked experiment proposals |
-| **Experiments** | ✅ | SQLite registry, dataset hashing, environment snapshots, ablation grids |
+| **Diagnostics** | ✅ | 12 evidence-based rules, severity/confidence, limitations, ranked experiment proposals |
+| **Experiments** | ✅ | Manifest schema, split hashes, artifact checksums, versioned SQLite registry, ablation grids |
 | **AI assistant** | ✅ | Provider-independent, offline by default, evidence-grounded, never executes code |
 | **Reporting** | ✅ | Markdown, standalone HTML, JSON |
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 | **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-**244 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+**262 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
 ### Deliberately not built yet
 
@@ -46,7 +46,7 @@ cd ai-research-workbench
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"  # includes all test extras
 
-pytest                       # 244 tests
+pytest                       # 262 tests
 rw version
 ```
 
@@ -234,7 +234,7 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 244 tests
+pytest                                   # 262 tests
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting

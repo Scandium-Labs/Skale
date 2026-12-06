@@ -17,6 +17,7 @@ __all__ = [
     "reproducibility_record",
     "seed_everything",
     "ReproducibilityRecord",
+    "split_manifest",
 ]
 
 
@@ -86,3 +87,38 @@ def reproducibility_record(
         config_json=config_snapshot(config or {}),
         environment=environment_snapshot(),
     )
+
+
+def split_manifest(
+    splits: dict[str, tuple[np.ndarray, np.ndarray | None]],
+    seed: int,
+) -> dict[str, object]:
+    """Describe each split by size, feature count, hash and class counts.
+
+    ``splits`` maps a split name (``train``, ``validation``, ``test``) to
+    ``(X, y)`` arrays.  Class counts are included only when the target has at
+    most 20 distinct values; continuous targets only get count/min/max.
+    """
+
+    manifest: dict[str, object] = {"seed": int(seed), "splits": {}}
+    for name, (X, y) in splits.items():
+        X_arr = np.asarray(X, dtype=float)
+        y_arr = None if y is None else np.asarray(y)
+        entry: dict[str, object] = {
+            "n_samples": int(X_arr.shape[0]),
+            "n_features": int(X_arr.shape[1]) if X_arr.ndim == 2 else None,
+            "dataset_hash": dataset_hash(X_arr, y_arr),
+        }
+        if y_arr is not None:
+            entry["target_shape"] = list(y_arr.shape)
+            if y_arr.ndim == 1:
+                unique, counts = np.unique(y_arr, return_counts=True)
+                if unique.size <= 20:
+                    entry["class_counts"] = {
+                        str(label): int(count) for label, count in zip(unique, counts, strict=True)
+                    }
+                else:
+                    entry["target_min"] = float(np.min(y_arr.astype(float)))
+                    entry["target_max"] = float(np.max(y_arr.astype(float)))
+        manifest["splits"][name] = entry  # type: ignore[index]
+    return manifest

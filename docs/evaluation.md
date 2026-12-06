@@ -57,3 +57,63 @@ samples are used, and report effect size alongside p-values.
 Evaluation answers *how well*. Diagnostics answers *what pattern in the recorded
 evidence suggests a problem*. Neither proves a cause. A recommendation is
 validated only by a new run measured under the same protocol.
+
+## Typed evaluators (0.4.0)
+
+Metrics return numbers; `EvaluationResult` carries the context those numbers
+need in order to be interpreted.
+
+```python
+from research_workbench.evaluation import ClassificationEvaluator
+
+result = ClassificationEvaluator(threshold=0.5).evaluate(
+    y_test,
+    model_probabilities,
+    split="test",
+    metadata={"model": "mlp", "seed": 42},
+)
+
+print(result.summary())
+print(result["accuracy"], result["roc_auc"])
+result.to_json()
+```
+
+Every `MetricRecord` records:
+
+- metric name and value;
+- split (`train`, `validation`, `test`, `external`);
+- task (`classification`, `regression`, `clustering`);
+- whether higher is better;
+- sample count and optional notes.
+
+`EvaluationResult` rejects a metric whose split differs from the result split, so
+a single object cannot silently mix validation and test numbers.
+
+Available evaluators:
+
+| Evaluator | Required input | Details |
+| --- | --- | --- |
+| `ClassificationEvaluator` | labels and probabilities or predictions | confusion matrix, classification report, calibration curve |
+| `RegressionEvaluator` | targets and predictions | residual summary, zero-target warning |
+| `ClusteringEvaluator` | features and labels, optional truth | cluster sizes; ARI/NMI only with truth |
+
+### Interpreting a result
+
+- `result.summary()` is human-readable.
+- `result.to_dict()` is JSON-compatible and includes `schema_version`.
+- `result.warnings` records skipped or unstable metrics (single class, zero
+  targets, missing probabilities).
+- `result.details` holds non-scalar evidence such as confusion matrices.
+
+Do not compare metrics across different splits. Do not use test-set results for
+model selection.
+
+## Experiment attachment
+
+```python
+experiment.record_evaluation(result)
+manifest = experiment.to_manifest()
+```
+
+The manifest stores the evaluation under `evaluation.results`, alongside the
+legacy flat `metrics` mapping.

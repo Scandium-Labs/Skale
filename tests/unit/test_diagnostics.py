@@ -170,3 +170,41 @@ def test_diagnostic_result_validates_confidence_and_severity():
     result = DiagnosticResult(issue="x", severity="high", confidence=2.0, evidence={})
     assert result.confidence == 1.0
     assert result.severity is Severity.HIGH
+
+
+def test_analysis_serialises_thresholds_and_limitations():
+    analysis = diagnose(
+        [1.0, 0.8, 0.6, 0.45, 0.3, 0.2, 0.15, 0.1],
+        [1.05, 0.9, 0.8, 0.85, 1.0, 1.2, 1.4, 1.6],
+    )
+    payload = analysis.to_dict()
+    assert payload["thresholds"]["min_epochs"] == 5
+    finding = payload["report"]["results"][0]
+    assert finding["code"] == finding["issue"]
+    assert finding["limitations"]
+    assert finding["schema_version"] == 1
+
+
+def test_gap_only_leakage_is_medium_severity():
+    analysis = diagnose([1.0, 0.9, 0.8, 0.7], [0.5, 0.45, 0.4, 0.35])
+    finding = next(
+        result for result in analysis.report.results if result.issue == "possible_data_leakage"
+    )
+    assert finding.severity is Severity.MEDIUM
+    assert finding.confidence < 0.6
+    assert any("not proof" in limitation for limitation in finding.limitations)
+
+
+def test_overlapping_rows_are_high_severity_leakage():
+    X = np.array([[1.0, 2.0], [3.0, 4.0]])
+    analysis = diagnose([1.0] * 6, [1.0] * 6, train_X=X, test_X=X)
+    finding = next(
+        result for result in analysis.report.results if result.issue == "possible_data_leakage"
+    )
+    assert finding.severity is Severity.HIGH
+    assert finding.confidence >= 0.8
+
+
+def test_insufficient_history_produces_no_findings():
+    analysis = diagnose([1.0, 0.9], [0.95, 0.85])
+    assert not analysis.report.results

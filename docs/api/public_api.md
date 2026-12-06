@@ -105,8 +105,9 @@ must reject unsupported versions rather than silently reinterpret data.
 | calibration (`reliability_curve`, `brier_score`, `expected_calibration_error`, `maximum_calibration_error`, `CalibrationCurve`) | stable |
 | statistical tests (`paired_t_test`, `welch_t_test`, `bootstrap_ci`, `confidence_interval`, `cohens_d`) | stable |
 
-`EvaluationResult` is **not yet a public class**; metrics return floats and
-structured dictionaries. A typed evaluator/result object is planned for 0.4.0.
+`EvaluationResult`, `MetricRecord`, `ClassificationEvaluator`,
+`RegressionEvaluator` and `ClusteringEvaluator` are stable as of 0.4.0. Results
+carry split identity, task, metric direction, sample count and schema version.
 
 ## `diagnostics`
 
@@ -125,6 +126,10 @@ structured dictionaries. A typed evaluator/result object is planned for 0.4.0.
 | Entry point | Status |
 | --- | --- |
 | `Experiment`, `new_experiment_id`, `utc_now` | stable (`schema_version: 1`) |
+| `Experiment.to_manifest()` | stable (`schema_version: 1`) |
+| `Experiment.record_evaluation`, `Experiment.record_artifact` | stable |
+| `split_manifest` | stable |
+| `verify_artifact` | stable |
 | `ExperimentTracker`, `ExperimentRegistry` | stable; SQLite schema is internal |
 | `dataset_hash`, `config_snapshot`, `reproducibility_record`, `seed_everything` | stable |
 | `save_artifact`, `save_array`, `save_json`, `artifact_checksum`, `Artifact` | stable |
@@ -193,3 +198,11 @@ structured dictionaries. A typed evaluator/result object is planned for 0.4.0.
 - `optimization` is a compatibility alias for `optimisation`.
 - `propose_experiments` is retained but `ExperimentProposal` is the preferred
   record for review workflows.
+
+## Compatibility notes for 0.4.0
+
+- Evaluation now has typed `EvaluationResult` and `MetricRecord` objects.
+- Experiment records carry `package_version`, `split_manifest`, `artifacts`,
+  `evaluations` and `parent_experiment_id`.
+- The registry records `schema_version` and rejects unsupported versions.
+- Artifact integrity is explicit through `verify_artifact`.

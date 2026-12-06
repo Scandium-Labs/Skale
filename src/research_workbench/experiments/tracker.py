@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS experiments (
 );
 CREATE INDEX IF NOT EXISTS idx_experiments_name ON experiments(name);
 CREATE INDEX IF NOT EXISTS idx_experiments_created ON experiments(created_at);
+CREATE TABLE IF NOT EXISTS schema_info (version INTEGER NOT NULL);
 """
 
 
@@ -39,6 +40,19 @@ class ExperimentTracker:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as connection:
             connection.executescript(_SCHEMA)
+            row = connection.execute("SELECT version FROM schema_info").fetchone()
+            if row is None:
+                connection.execute("INSERT INTO schema_info (version) VALUES (1)")
+            elif int(row[0]) > 1:
+                raise ExperimentError(
+                    f"unsupported registry schema version: {row[0]} (this library supports 1)"
+                )
+
+    @property
+    def schema_version(self) -> int:
+        with self._connect() as connection:
+            row = connection.execute("SELECT version FROM schema_info").fetchone()
+        return int(row[0]) if row else 0
 
     @contextmanager
     def _connect(self):

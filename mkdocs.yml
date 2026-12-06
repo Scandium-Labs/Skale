@@ -15,6 +15,7 @@ nav:
   - Algorithms:
       - Logistic regression: algorithms/logistic_regression.md
   - Evaluation guidance: evaluation.md
+  - Experiments and artifacts: experiments.md
   - Interactive Research Lab: dashboard.md
   - Neural networks:
       - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
@@ -32,6 +33,8 @@ nav:
       - Release 0.2.0: release-evidence/release-0.2.md
       - 0.3.0 baseline: release-evidence/0.3-baseline.md
       - Release 0.3.0: release-evidence/release-0.3.md
+      - Release 0.4.0: release-evidence/release-0.4.md
+      - 0.4.0 baseline: release-evidence/0.4-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

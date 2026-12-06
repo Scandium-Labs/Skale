@@ -28,6 +28,7 @@ def main() -> int:
 
     from research_workbench.data import make_xor
     from research_workbench.evaluation import accuracy_score
+    from research_workbench.math_engine import stable_sigmoid
     from research_workbench.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
     from research_workbench.training import Trainer
 
@@ -38,12 +39,16 @@ def main() -> int:
         Adam(model.parameters(), 0.01),
         BCEWithLogitsLoss(),
         metrics={
-            "accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))
+            "accuracy": lambda y, p: accuracy_score(
+                y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+            )
         },
         seed=0,
     )
     history = trainer.fit(dataset.X, dataset.y.astype(float), epochs=40, batch_size=32)
-    accuracy = accuracy_score(dataset.y, (model.predict(dataset.X).ravel() >= 0.5).astype(int))
+    accuracy = accuracy_score(
+        dataset.y, (stable_sigmoid(model.predict(dataset.X).ravel()) >= 0.5).astype(int)
+    )
     loss = history.train_loss[-1]
     print(f"\nsmoke test: final loss={loss:.4f}, accuracy={accuracy:.3f}")
     if not np.isfinite(loss) or accuracy < 0.8:

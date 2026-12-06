@@ -7,6 +7,7 @@ from research_workbench.data import StandardScaler, make_moons, stratified_split
 from research_workbench.diagnostics import ModelDiagnostics
 from research_workbench.evaluation import accuracy_score, roc_auc_score
 from research_workbench.experiments import Experiment, ExperimentRegistry, dataset_hash
+from research_workbench.math_engine import stable_sigmoid
 from research_workbench.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
 from research_workbench.reporting import build_report
 from research_workbench.training import Trainer
@@ -36,7 +37,9 @@ def test_complete_workflow(tmp_path):
         Adam(model.parameters(), 0.01),
         BCEWithLogitsLoss(),
         metrics={
-            "accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))
+            "accuracy": lambda y, p: accuracy_score(
+                y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+            )
         },
         seed=seed,
     )
@@ -49,7 +52,7 @@ def test_complete_workflow(tmp_path):
     )
     assert history.train_loss[-1] < 0.2
 
-    probabilities = model.predict(test_X).ravel()
+    probabilities = stable_sigmoid(model.predict(test_X).ravel())
     predictions = (probabilities >= 0.5).astype(int)
     metrics = {
         "accuracy": accuracy_score(test.y, predictions),
@@ -61,7 +64,7 @@ def test_complete_workflow(tmp_path):
     analysis = ModelDiagnostics().analyze(
         history,
         y_true=validation.y,
-        y_pred=(model.predict(validation_X).ravel() >= 0.5).astype(int),
+        y_pred=(stable_sigmoid(model.predict(validation_X).ravel()) >= 0.5).astype(int),
         train_X=train_X,
         test_X=validation_X,
     )

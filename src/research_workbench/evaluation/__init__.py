@@ -29,6 +29,7 @@ from .clustering import (
     normalized_mutual_info_score,
     silhouette_score,
 )
+from .evaluators import ClassificationEvaluator, ClusteringEvaluator, RegressionEvaluator
 from .regression import (
     explained_variance_score,
     mean_absolute_error,
@@ -39,6 +40,7 @@ from .regression import (
     residual_summary,
     root_mean_squared_error,
 )
+from .results import ALLOWED_SPLITS, EVALUATION_SCHEMA_VERSION, EvaluationResult, MetricRecord
 from .statistical_tests import (
     bootstrap_ci,
     cohens_d,
@@ -53,6 +55,13 @@ __all__ = [
     "expected_calibration_error",
     "maximum_calibration_error",
     "reliability_curve",
+    "ClassificationEvaluator",
+    "ClusteringEvaluator",
+    "RegressionEvaluator",
+    "ALLOWED_SPLITS",
+    "EVALUATION_SCHEMA_VERSION",
+    "EvaluationResult",
+    "MetricRecord",
     "accuracy_score",
     "average_precision_score",
     "balanced_accuracy_score",

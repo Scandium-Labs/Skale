@@ -8,6 +8,7 @@ import pytest
 from research_workbench.data import make_xor
 from research_workbench.evaluation import accuracy_score
 from research_workbench.exceptions import ExperimentError
+from research_workbench.math_engine import stable_sigmoid
 from research_workbench.neural_networks import (
     Adam,
     BatchNorm1d,
@@ -47,7 +48,9 @@ def test_trainer_learns_xor_and_records_history():
         Adam(model.parameters(), 0.01),
         BCEWithLogitsLoss(),
         metrics={
-            "accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))
+            "accuracy": lambda y, p: accuracy_score(
+                y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+            )
         },
         seed=0,
     )
@@ -86,7 +89,9 @@ def test_evaluate_returns_loss_and_metrics():
         Adam(model.parameters(), 0.01),
         BCEWithLogitsLoss(),
         metrics={
-            "accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))
+            "accuracy": lambda y, p: accuracy_score(
+                y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+            )
         },
     )
     trainer.fit(dataset.X, dataset.y.astype(float), epochs=3, batch_size=32)

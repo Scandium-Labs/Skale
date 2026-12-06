@@ -10,6 +10,7 @@ from pathlib import Path
 
 from research_workbench.data import StandardScaler, make_moons, stratified_split
 from research_workbench.evaluation import accuracy_score, roc_auc_score
+from research_workbench.math_engine import stable_sigmoid
 from research_workbench.neural_networks import (
     Adam,
     BCEWithLogitsLoss,
@@ -49,7 +50,11 @@ trainer = Trainer(
     model,
     Adam(model.parameters(), learning_rate=0.01),
     BCEWithLogitsLoss(),
-    metrics={"accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))},
+    metrics={
+        "accuracy": lambda y, p: accuracy_score(
+            y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+        )
+    },
     callbacks=[EarlyStopping(patience=25, restore_best=True)],
     seed=11,
 )
@@ -62,7 +67,7 @@ history = trainer.fit(
 )
 print(history.summary())
 
-probabilities = model.predict(scaler.transform(test.X)).ravel()
+probabilities = stable_sigmoid(model.predict(scaler.transform(test.X)).ravel())
 print("test accuracy:", round(accuracy_score(test.y, (probabilities >= 0.5).astype(int)), 4))
 print("test ROC AUC:", round(roc_auc_score(test.y, probabilities), 4))
 

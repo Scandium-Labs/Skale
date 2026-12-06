@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.4.0 — Research Workflow
+
+### Added
+
+- Typed `EvaluationResult` and `MetricRecord` objects with split identity, task,
+  metric direction, sample count and schema version.
+- `ClassificationEvaluator`, `RegressionEvaluator` and `ClusteringEvaluator`.
+- Evaluation results reject mixed splits and expose summary, markdown, JSON and
+  non-scalar details.
+- `Experiment.to_manifest()` with code, environment, data, training, evaluation,
+  diagnostics and artifact sections.
+- `split_manifest()` records per-split size, feature count, content hash and
+  discrete class counts.
+- `Experiment.record_evaluation` and `record_artifact`.
+- `verify_artifact()` for explicit checksum verification.
+- SQLite registry schema versioning with rejection of future versions.
+- Diagnostic results carry `code`, `limitations` and `schema_version`; analyses
+  serialise thresholds.
+- ADR 009 and `docs/experiments.md`.
+
+### Fixed
+
+- Model outputs are logits; examples, CLI, facade, verification script and tests
+  now apply stable sigmoid before thresholding or computing probability metrics.
+- Data-leakage findings based only on a validation-loss gap are medium severity;
+  row overlap remains high severity.
+
+### Changed
+
+- Test count increased from 244 to 262.
+- Evaluation metrics remain available as functions; typed results are the
+  recommended research record.
 ## 0.3.0 — Python Library Engineering
 
 ### Added

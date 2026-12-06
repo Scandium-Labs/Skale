@@ -16,7 +16,14 @@ import numpy as np
 
 from ..exceptions import ExperimentError
 
-__all__ = ["Artifact", "artifact_checksum", "save_artifact", "save_array", "save_json"]
+__all__ = [
+    "Artifact",
+    "artifact_checksum",
+    "save_artifact",
+    "save_array",
+    "save_json",
+    "verify_artifact",
+]
 
 
 @dataclass(slots=True)
@@ -25,6 +32,14 @@ class Artifact:
     artifact_type: str
     checksum: str
     size_bytes: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "path": self.path,
+            "artifact_type": self.artifact_type,
+            "checksum": self.checksum,
+            "size_bytes": self.size_bytes,
+        }
 
 
 def artifact_checksum(path: str | Path) -> str:
@@ -82,3 +97,13 @@ def save_json(path: str | Path, payload: dict | list) -> Artifact:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
     return Artifact(str(path), "json", artifact_checksum(path), path.stat().st_size)
+
+
+def verify_artifact(artifact: Artifact | dict[str, Any]) -> bool:
+    """Check that an artifact exists and its checksum still matches."""
+
+    payload = artifact.to_dict() if hasattr(artifact, "to_dict") else dict(artifact)
+    path = Path(payload["path"])
+    if not path.exists():
+        return False
+    return artifact_checksum(path) == payload["checksum"]

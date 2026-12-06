@@ -93,6 +93,7 @@ def demo(
     from ..diagnostics import ModelDiagnostics
     from ..evaluation import accuracy_score, roc_auc_score
     from ..experiments import Experiment, ExperimentRegistry, dataset_hash
+    from ..math_engine import stable_sigmoid
     from ..neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
     from ..reporting import build_report
     from ..training import Trainer
@@ -122,7 +123,9 @@ def demo(
         optimizer=Adam(model.parameters(), learning_rate=0.01),
         loss=BCEWithLogitsLoss(),
         metrics={
-            "accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))
+            "accuracy": lambda y, p: accuracy_score(
+                y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+            )
         },
         seed=seed,
     )
@@ -135,7 +138,7 @@ def demo(
         verbose=0,
     )
 
-    probabilities = model.predict(test_X).ravel()
+    probabilities = stable_sigmoid(model.predict(test_X).ravel())
     predictions = (probabilities >= 0.5).astype(int)
     metrics = {
         "accuracy": accuracy_score(test_set.y, predictions),

@@ -23,12 +23,18 @@ from research_workbench.data import (
     stratified_split,
 )
 from research_workbench.diagnostics import ModelDiagnostics, diagnose
-from research_workbench.evaluation import accuracy_score, roc_auc_score
-from research_workbench.experiments import Experiment, ExperimentRegistry, dataset_hash
+from research_workbench.evaluation import ClassificationEvaluator, accuracy_score
+from research_workbench.experiments import (
+    Experiment,
+    ExperimentRegistry,
+    dataset_hash,
+    split_manifest,
+)
 from research_workbench.math_engine import (
     Calculus,
     get_objective,
     gradient_descent,
+    stable_sigmoid,
     tangent_line,
 )
 from research_workbench.neural_networks import (
@@ -257,7 +263,9 @@ def run_training(config: dict[str, Any], save: bool = True) -> TrainingRunView:
         Adam(model.parameters(), learning_rate=learning_rate),
         BCEWithLogitsLoss(),
         metrics={
-            "accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))
+            "accuracy": lambda y, p: accuracy_score(
+                y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+            )
         },
         event_stream=stream,
         recording_policy=policy,
@@ -271,14 +279,19 @@ def run_training(config: dict[str, Any], save: bool = True) -> TrainingRunView:
         batch_size=batch_size,
     )
 
-    probabilities = model.predict(test_X).ravel()
-    predictions = (probabilities >= 0.5).astype(int)
+    probabilities = stable_sigmoid(model.predict(test_X).ravel())
+    evaluation = ClassificationEvaluator().evaluate(
+        test.y,
+        probabilities,
+        split="test",
+        metadata={"model": "mlp", "seed": seed, "dataset": dataset_name},
+    )
     metrics = {
-        "test_accuracy": accuracy_score(test.y, predictions),
-        "test_roc_auc": roc_auc_score(test.y, probabilities),
+        "test_accuracy": evaluation["accuracy"],
+        "test_roc_auc": evaluation["roc_auc"],
         "val_loss": float(history.val_loss[-1]) if history.val_loss else float("nan"),
     }
-    validation_probabilities = model.predict(validation_X).ravel()
+    validation_probabilities = stable_sigmoid(model.predict(validation_X).ravel())
     analysis = ModelDiagnostics().analyze(
         history,
         y_true=validation.y,
@@ -318,8 +331,17 @@ def run_training(config: dict[str, Any], save: bool = True) -> TrainingRunView:
         metrics=metrics,
         history=history.to_dict(),
         diagnostics=analysis.to_dict(),
+        split_manifest=split_manifest(
+            {
+                "train": (train_X, train.y),
+                "validation": (validation_X, validation.y),
+                "test": (test_X, test.y),
+            },
+            seed,
+        ),
         notes=["Dashboard experiment; synthetic data; not a production benchmark."],
     )
+    experiment.record_evaluation(evaluation)
 
     report_path = REPORT_DIR / f"{experiment.id}.html"
     if save:

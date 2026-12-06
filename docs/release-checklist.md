@@ -1,20 +1,20 @@
-# Release checklist — 0.3.0 (Python Library Engineering)
+# Release checklist — 0.4.0 (Research Workflow)
 
 ## Gate A — Installability
 
 - [x] Base wheel installs in a clean virtual environment.
 - [x] Core imports without Streamlit, Matplotlib, Plotly, Torch or scikit-learn.
-- [x] `visualization` and `dashboard` extras are separate.
-- [x] Wheel metadata lists only NumPy, SciPy, Pandas and Typer as core deps.
+- [x] Optional extras install independently.
+- [x] Wheel metadata lists only core runtime dependencies.
 - [x] Sdist and wheel build.
 
 ## Gate B — API quality
 
 - [x] `docs/api/public_api.md` marks stable/experimental/internal surfaces.
-- [x] Public imports are tested in a subprocess with optional packages blocked.
-- [x] Optional dependency errors name the extra to install.
+- [x] Public import tests pass with optional packages blocked.
+- [x] Typed evaluation result schema is documented.
+- [x] Experiment manifest schema is documented.
 - [x] Runtime version matches distribution metadata.
-- [x] Canonical `optimisation` module has a US-spelling alias.
 
 ## Gate C — Numerical correctness
 
@@ -22,38 +22,35 @@
 - [x] Hand-derived optimiser tests pass.
 - [x] Extreme-logit loss tests pass.
 - [x] Target-shape policy tests pass.
-- [x] Reference comparisons are optional and configured correctly.
+- [x] Logits are converted with stable sigmoid before probability thresholds.
 
 ## Gate D — Research workflow
 
-- [x] Python-only quickstart: data → train → observe → evaluate → diagnose →
-  experiment record → report.
-- [x] Quickstart runs in CI without Streamlit or plotting.
-- [x] Events and snapshots are usable without the dashboard.
-- [x] Diagnostics provide evidence, causes and limitations.
-- [x] Proposal schema requires approval and validation-only selection.
+- [x] Python-only quickstart runs end to end.
+- [x] Evaluation results carry split identity and metric metadata.
+- [x] Diagnostics provide evidence, limitations and proposed experiments.
+- [x] Experiment records include split manifest and artifact references.
+- [x] Proposals require approval and never execute themselves.
 
 ## Gate E — Observability
 
-- [x] Event schema is versioned and JSONL-persistable.
-- [x] Snapshot metadata is versioned and checksummed.
-- [x] Snapshot memory is bounded by policy.
+- [x] Events are versioned and JSONL-persistable.
+- [x] Snapshots are bounded, checksummed and versioned.
 - [x] Capture and rendering are read-only.
 
 ## Gate F — Documentation
 
-- [x] Installation/quickstart documented.
-- [x] Public API inventory documented.
-- [x] Architecture module map and ADRs exist.
-- [x] Release evidence recorded for 0.3.0.
-- [ ] Typed `EvaluationResult` tutorial (0.4.0).
+- [x] Evaluation tutorial updated for typed results.
+- [x] Experiment/artifact guide added.
+- [x] ADR 009 records the typed-result/manifest decision.
+- [x] Release evidence recorded.
 - [ ] Benchmark statistics tutorial (0.5.0).
+- [ ] Assistant context API guide (0.6.0).
 
 ## Gate G — Release integrity
 
 - [x] No secrets tracked; secret scan clean.
 - [x] Attribution and licence present.
 - [x] Changelog updated.
-- [x] Release evidence stored.
-- [ ] Hosted deployment smoke test (out of scope for the library release).
+- [ ] Hosted deployment smoke test (out of scope for library release).
 - [ ] Safe training cancellation (documented limitation).

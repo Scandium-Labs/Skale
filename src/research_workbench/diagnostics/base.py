@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any
 
@@ -47,14 +47,26 @@ class DiagnosticResult:
     suggested_experiments: list[str] = field(default_factory=list)
     recommendation: str = ""
     rule: str = ""
+    limitations: list[str] = field(default_factory=list)
+    schema_version: int = 1
 
     def __post_init__(self) -> None:
+        if self.schema_version != 1:
+            raise ValueError(f"unsupported diagnostic schema version: {self.schema_version}")
         self.confidence = float(np.clip(self.confidence, 0.0, 1.0))
         if isinstance(self.severity, str):
             self.severity = Severity(self.severity)
 
+    @property
+    def code(self) -> str:
+        """Alias for the issue identifier used by persisted reports."""
+
+        return self.issue
+
     def to_dict(self) -> dict[str, Any]:
         return {
+            "schema_version": self.schema_version,
+            "code": self.code,
             "issue": self.issue,
             "severity": self.severity.value,
             "confidence": self.confidence,
@@ -63,6 +75,7 @@ class DiagnosticResult:
             "suggested_experiments": list(self.suggested_experiments),
             "recommendation": self.recommendation,
             "rule": self.rule,
+            "limitations": list(self.limitations),
         }
 
     def summary(self) -> str:
@@ -93,6 +106,9 @@ class DiagnosticThresholds:
     stalled_window: int = 10
     stalled_improvement_ratio: float = 0.01
     dead_activation_fraction: float = 0.5
+
+    def to_dict(self) -> dict[str, float | int]:
+        return asdict(self)
 
 
 @dataclass(slots=True)

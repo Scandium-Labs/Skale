@@ -133,3 +133,58 @@ def test_experiment_schema_version_and_backward_compatibility():
     assert Experiment.from_dict(legacy).schema_version == 1
     with pytest.raises(ValueError):
         Experiment.from_dict({**payload, "schema_version": 99})
+
+
+def test_experiment_manifest_and_artifact_lifecycle(tmp_path):
+    from research_workbench.evaluation import RegressionEvaluator
+    from research_workbench.experiments import save_artifact, split_manifest, verify_artifact
+
+    X = np.arange(12.0).reshape(6, 2)
+    y = np.array([0, 1, 0, 1, 0, 1])
+    manifest = split_manifest({"train": (X[:4], y[:4]), "test": (X[4:], y[4:])}, seed=42)
+    assert manifest["splits"]["train"]["n_samples"] == 4
+    assert "class_counts" in manifest["splits"]["test"]
+
+    experiment = make_experiment()
+    experiment.split_manifest = manifest
+    experiment.parent_experiment_id = "exp_parent"
+    artifact = save_artifact(tmp_path / "history.npy", np.arange(4))
+    experiment.record_artifact(artifact)
+    evaluation = RegressionEvaluator().evaluate([1.0, 2.0, 3.0], [1.1, 1.9, 3.2])
+    experiment.record_evaluation(evaluation)
+
+    payload = experiment.to_manifest()
+    assert payload["experiment_id"] == experiment.id
+    assert payload["data"]["split_manifest"]["seed"] == 42
+    assert payload["artifacts"][0]["checksum"] == artifact.checksum
+    assert payload["evaluation"]["results"][0]["split"] == "test"
+    assert payload["code"]["package_version"] == experiment.package_version
+    assert verify_artifact(artifact) is True
+    (tmp_path / "history.npy").write_bytes(b"corrupted")
+    assert verify_artifact(artifact) is False
+
+
+def test_record_artifact_requires_integrity_fields():
+    experiment = make_experiment()
+    with pytest.raises(ValueError):
+        experiment.record_artifact({"path": "x"})
+
+
+def test_registry_reports_schema_version_and_rejects_future(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "experiments.sqlite"
+    registry = ExperimentRegistry(path)
+    assert registry.schema_version == 1
+    with sqlite3.connect(path) as connection:
+        connection.execute("UPDATE schema_info SET version = 2")
+        connection.commit()
+    with pytest.raises(Exception, match="unsupported registry schema"):
+        ExperimentRegistry(path)
+
+
+def test_experiment_rejects_unknown_status():
+    from research_workbench.experiments import Experiment
+
+    with pytest.raises(ValueError):
+        Experiment(name="x", status="finished")

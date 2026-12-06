@@ -60,6 +60,9 @@ required for CSV loading.
 | --- | --- |
 | `LinearRegression`, `LogisticRegression` | stable |
 | `KMeans`, `PCA` | stable |
+| `KNeighborsClassifier`, `KNeighborsRegressor` | stable |
+| `GaussianNB` | stable |
+| `DecisionTreeClassifier`, `RandomForestClassifier` | stable |
 | `Sequential` (re-export) | stable |
 | `RegressionHistory`, `LogisticHistory`, `KMeansHistory` | stable (history attributes are part of the result contract) |
 
@@ -70,6 +73,9 @@ required for CSV loading.
 | `Tensor`, `Parameter`, `no_grad`, `grad_enabled` | stable |
 | `Module`, `Sequential` | stable |
 | `Dense`, `Dropout`, `Flatten`, `BatchNorm1d`, `LayerNorm` | stable |
+| `Embedding` | stable |
+| `Conv2D`, `MaxPool2D` | stable, explicit-loop research implementation |
+| `scaled_dot_product_attention`, `MultiHeadAttention` | stable |
 | `ReLU`, `LeakyReLU`, `Sigmoid`, `Tanh`, `ELU`, `GELU`, `Softmax` and functional forms | stable |
 | `MSELoss`, `MAELoss`, `HuberLoss`, `BCELoss`, `BCEWithLogitsLoss`, `CrossEntropyLoss`, `HingeLoss`, `KLDivergenceLoss` | stable |
 | `SGD`, `Momentum`, `AdaGrad`, `RMSProp`, `Adam`, `AdamW`, `get_optimizer`, `clip_grad_norm` | stable |
@@ -218,3 +224,12 @@ carry split identity, task, metric direction, sample count and schema version.
   model is supplied.
 - Timing summaries use median/p95 in addition to means.
 - Protocol metadata records split hashes, metric definitions and environment.
+
+
+## Compatibility notes for 0.7.0
+
+- Added KNN, Gaussian NB, decision tree and random forest estimators.
+- Added Embedding, Conv2D, MaxPool2D and attention layers.
+- Corrected `.score()` inheritance across all classical estimators.
+- Convolution and pooling use Python loops; they are correctness-first, not
+  performance kernels.

@@ -24,7 +24,18 @@ from .activations import (
 )
 from .graph import graph_description, topological_order
 from .initializers import INITIALIZERS, get_initializer
-from .layers import BatchNorm1d, Dense, Dropout, Flatten, LayerNorm
+from .layers import (
+    BatchNorm1d,
+    Conv2D,
+    Dense,
+    Dropout,
+    Embedding,
+    Flatten,
+    LayerNorm,
+    MaxPool2D,
+    MultiHeadAttention,
+    scaled_dot_product_attention,
+)
 from .losses import (
     BCELoss,
     BCEWithLogitsLoss,
@@ -73,8 +84,13 @@ __all__ = [
     "BatchNorm1d",
     "Dense",
     "Dropout",
+    "Embedding",
     "Flatten",
     "LayerNorm",
+    "Conv2D",
+    "MaxPool2D",
+    "MultiHeadAttention",
+    "scaled_dot_product_attention",
     "BCELoss",
     "BCEWithLogitsLoss",
     "CrossEntropyLoss",

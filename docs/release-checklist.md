@@ -1,58 +1,36 @@
-# Release checklist — 0.5.0 (Benchmarking and Statistical Comparison)
+# Release checklist — 0.7.0 (Model Breadth)
 
 ## Gate A — Installability
 
-- [x] Base wheel installs in a clean virtual environment.
-- [x] Core imports without Streamlit, Matplotlib, Plotly, Torch or scikit-learn.
-- [x] Optional extras install independently.
-- [x] Wheel metadata lists only core runtime dependencies.
-- [x] Sdist and wheel build.
+- [x] Base wheel installs without optional visual/dashboard packages.
+- [x] Optional extras remain separate.
+- [x] Wheel and sdist build.
 
 ## Gate B — API quality
 
-- [x] `docs/api/public_api.md` marks stable/experimental/internal surfaces.
-- [x] Public import tests pass with optional packages blocked.
-- [x] Typed evaluation result schema is documented.
-- [x] Experiment manifest schema is documented.
-- [x] Runtime version matches distribution metadata.
+- [x] New estimators follow `fit` / `predict` / `score`.
+- [x] New layers follow `Module`, `output_shape` and `get_config`.
+- [x] Public API inventory updated.
+- [x] `.score()` contract tested across classical estimators.
 
 ## Gate C — Numerical correctness
 
-- [x] Finite-difference gradient tests pass.
-- [x] Hand-derived optimiser tests pass.
-- [x] Extreme-logit loss tests pass.
-- [x] Target-shape policy tests pass.
-- [x] Logits are converted with stable sigmoid before probability thresholds.
+- [x] Convolution gradients match finite differences.
+- [x] Attention Q/K/V gradients match finite differences.
+- [x] Embedding scatter-add gradients tested.
+- [x] Max-pool routing tested.
+- [x] Causal mask verified.
+- [x] Random forest reproducibility tested.
 
 ## Gate D — Research workflow
 
-- [x] Python-only quickstart runs end to end.
-- [x] Evaluation results carry split identity and metric metadata.
-- [x] Diagnostics provide evidence, limitations and proposed experiments.
-- [x] Experiment records include split manifest and artifact references.
-- [x] Benchmarks use paired seeds with confidence intervals and effect sizes.
-- [x] Multiple comparisons receive Holm correction within each metric.
-- [x] Proposals require approval and never execute themselves.
+- [x] Classical breadth example executes.
+- [x] Convolution/attention shapes documented.
+- [x] Limitations of loop-based convolution stated.
 
-## Gate E — Observability
+## Gate E — Release integrity
 
-- [x] Events are versioned and JSONL-persistable.
-- [x] Snapshots are bounded, checksummed and versioned.
-- [x] Capture and rendering are read-only.
-
-## Gate F — Documentation
-
-- [x] Evaluation tutorial updated for typed results.
-- [x] Experiment/artifact guide added.
-- [x] ADR 009 records the typed-result/manifest decision.
-- [x] Release evidence recorded.
-- [x] Benchmark statistics tutorial (0.5.0).
-- [ ] Assistant context API guide (0.6.0).
-
-## Gate G — Release integrity
-
-- [x] No secrets tracked; secret scan clean.
-- [x] Attribution and licence present.
-- [x] Changelog updated.
-- [ ] Hosted deployment smoke test (out of scope for library release).
-- [ ] Safe training cancellation (documented limitation).
+- [x] Tests, lint, format, compile and secret scan pass.
+- [x] Changelog and release evidence recorded.
+- [ ] Performance kernels (0.8.0).
+- [ ] Full transformer block (later).

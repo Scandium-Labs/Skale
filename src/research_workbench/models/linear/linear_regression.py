@@ -31,7 +31,7 @@ class RegressionHistory:
         return {"loss": self.losses, "weight_norm": self.weight_norms}
 
 
-class LinearRegression(BaseModel, RegressorMixin):
+class LinearRegression(RegressorMixin, BaseModel):
     """Ordinary least squares with optional L2 penalty.
 
     Parameters

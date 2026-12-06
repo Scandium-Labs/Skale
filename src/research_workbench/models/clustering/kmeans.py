@@ -23,7 +23,7 @@ class KMeansHistory:
     inertia: list[float] = field(default_factory=list)
 
 
-class KMeans(BaseModel, ClusterMixin):
+class KMeans(ClusterMixin, BaseModel):
     """Hard k-means with multiple restarts.
 
     Parameters

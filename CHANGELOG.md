@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.7.0 — Model Breadth
+
+### Added
+
+- Classical estimators: `KNeighborsClassifier`, `KNeighborsRegressor`,
+  `GaussianNB`, `DecisionTreeClassifier`, `RandomForestClassifier`.
+- Neural layers: `Embedding`, `Conv2D`, `MaxPool2D`,
+  `scaled_dot_product_attention`, `MultiHeadAttention`.
+- Finite-difference gradient tests for convolution and attention; embedding
+  scatter-add gradient tests; max-pool routing tests.
+- Causal-mask test proving future tokens do not affect earlier outputs.
+- `examples/model_breadth.py` and two new guides.
+- Regression tests for the model `.score()` contract.
+
+### Fixed
+
+- Estimators inherited `BaseModel` before their scoring mixins, so `.score()`
+  raised `NotImplementedError`; inheritance order is corrected across all
+  classical models.
+
+### Changed
+
+- Test count increased from 270 to 287.
+- Conv2D/MaxPool2D are explicit-loop research implementations, not performance
+  kernels.
 ## 0.5.0 — Benchmarking and Statistical Comparison
 
 ### Added

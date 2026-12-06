@@ -14,11 +14,13 @@ nav:
   - Mathematical foundations: mathematical_foundations.md
   - Algorithms:
       - Logistic regression: algorithms/logistic_regression.md
+      - Classical breadth: algorithms/classical_breadth.md
   - Evaluation guidance: evaluation.md
   - Experiments and artifacts: experiments.md
   - Interactive Research Lab: dashboard.md
   - Neural networks:
       - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
+      - Convolution and attention: neural_networks/convolution_attention.md
   - Observability: observability.md
   - Diagnostics: diagnostics.md
   - Benchmarking: benchmarking.md
@@ -37,6 +39,8 @@ nav:
       - 0.4.0 baseline: release-evidence/0.4-baseline.md
       - Release 0.5.0: release-evidence/release-0.5.md
       - 0.5.0 baseline: release-evidence/0.5-baseline.md
+      - Release 0.7.0: release-evidence/release-0.7.md
+      - 0.7.0 baseline: release-evidence/0.7-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

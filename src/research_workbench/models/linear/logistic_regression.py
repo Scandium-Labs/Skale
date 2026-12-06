@@ -34,7 +34,7 @@ class LogisticHistory:
         }
 
 
-class LogisticRegression(BaseModel, ClassifierMixin):
+class LogisticRegression(ClassifierMixin, BaseModel):
     """Binary logistic regression fitted by full-batch gradient descent.
 
     Parameters

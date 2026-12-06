@@ -80,6 +80,8 @@ required for CSV loading.
 | `scaled_dot_product_attention`, `MultiHeadAttention` | stable |
 | `PositionalEncoding`, `PositionwiseFeedForward` | stable |
 | `TransformerEncoderBlock`, `TransformerEncoder` | stable |
+| `TransformerDecoderBlock`, `TransformerDecoder` | stable |
+| `RNNCell`, `GRUCell`, `LSTMCell`, `RNN` | stable (Python-loop research implementation) |
 | `ReLU`, `LeakyReLU`, `Sigmoid`, `Tanh`, `ELU`, `GELU`, `Softmax` and functional forms | stable |
 | `MSELoss`, `MAELoss`, `HuberLoss`, `BCELoss`, `BCEWithLogitsLoss`, `CrossEntropyLoss`, `HingeLoss`, `KLDivergenceLoss` | stable |
 | `SGD`, `Momentum`, `AdaGrad`, `RMSProp`, `Adam`, `AdamW`, `get_optimizer`, `clip_grad_norm` | stable |
@@ -114,6 +116,7 @@ must reject unsupported versions rather than silently reinterpret data.
 | clustering metrics (`silhouette_score`, `davies_bouldin_score`, `calinski_harabasz_score`, `adjusted_rand_score`, `normalized_mutual_info_score`) | stable |
 | calibration (`reliability_curve`, `brier_score`, `expected_calibration_error`, `maximum_calibration_error`, `CalibrationCurve`) | stable |
 | `cross_validate`, `CrossValidationResult` | stable |
+| `missing_value_robustness`, `distribution_shift_evaluation`, `ShiftResult` | stable |
 | `noise_robustness`, `RobustnessResult` | stable |
 | statistical tests (`paired_t_test`, `welch_t_test`, `bootstrap_ci`, `confidence_interval`, `cohens_d`) | stable |
 
@@ -146,6 +149,7 @@ carry split identity, task, metric direction, sample count and schema version.
 | `dataset_hash`, `config_snapshot`, `reproducibility_record`, `seed_everything` | stable |
 | `save_artifact`, `save_array`, `save_json`, `artifact_checksum`, `Artifact` | stable |
 | `ablation_grid` | experimental |
+| `grid_search`, `random_search`, `SearchResult` | stable |
 | SQLite table definitions and JSON columns | internal |
 
 ## `benchmarking`
@@ -308,3 +312,13 @@ carry split identity, task, metric direction, sample count and schema version.
 - Added cross-validation, model-agnostic interpretability and noise robustness.
 - Added tabular RL foundations; scope is finite deterministic grid worlds.
 - Interpretability is not causal; robustness is one perturbation family.
+
+
+## Compatibility notes for 1.5.0
+
+- Added recurrent layers (RNN/GRU/LSTM), decoder/cross-attention, grid/random
+  search and extended robustness checks.
+- Recurrent layers use Python sequence loops; not optimised for long sequences.
+- Search uses cross-validation; test data is never used for selection.
+- Robustness remains perturbation-family specific; adversarial attacks are
+  deferred.

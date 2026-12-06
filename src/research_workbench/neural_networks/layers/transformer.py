@@ -16,6 +16,8 @@ from .normalization import LayerNorm
 
 __all__ = [
     "PositionalEncoding",
+    "TransformerDecoder",
+    "TransformerDecoderBlock",
     "PositionwiseFeedForward",
     "TransformerEncoderBlock",
     "TransformerEncoder",
@@ -193,6 +195,112 @@ class TransformerEncoder(Module):
     def forward(self, x: Tensor, mask: Tensor | np.ndarray | None = None) -> Tensor:
         for block in self.blocks:
             x = block(x, mask=mask)
+        return x
+
+    def output_shape(self, input_shape: tuple[int, ...]) -> tuple[int, ...]:
+        return input_shape
+
+    def get_config(self) -> dict:
+        return {
+            "num_layers": self.num_layers,
+            "d_model": self.d_model,
+            "num_heads": self.num_heads,
+            "d_ff": self.d_ff,
+            "dropout": self.dropout,
+        }
+
+
+class TransformerDecoderBlock(Module):
+    """Pre-norm decoder block with self-attention, cross-attention and FFN."""
+
+    def __init__(
+        self,
+        d_model: int,
+        num_heads: int,
+        d_ff: int | None = None,
+        dropout: float = 0.0,
+        seed: int | None = None,
+    ) -> None:
+        if d_model % num_heads != 0:
+            raise ValueError("d_model must be divisible by num_heads")
+        self.training = True
+        self.d_model = int(d_model)
+        self.num_heads = int(num_heads)
+        self.d_ff = int(d_ff or 4 * d_model)
+        base = 0 if seed is None else int(seed)
+        self.norm1 = LayerNorm(d_model)
+        self.self_attention = MultiHeadAttention(d_model, num_heads, seed=base)
+        self.dropout1 = Dropout(dropout, seed=base + 1)
+        self.norm2 = LayerNorm(d_model)
+        self.cross_attention = MultiHeadAttention(d_model, num_heads, seed=base + 2)
+        self.dropout2 = Dropout(dropout, seed=base + 3)
+        self.norm3 = LayerNorm(d_model)
+        self.feed_forward = PositionwiseFeedForward(
+            d_model, self.d_ff, dropout=dropout, seed=base + 4
+        )
+        self.dropout3 = Dropout(dropout, seed=base + 5)
+
+    def forward(
+        self,
+        x: Tensor,
+        memory: Tensor,
+        self_mask: Tensor | np.ndarray | None = None,
+        cross_mask: Tensor | np.ndarray | None = None,
+    ) -> Tensor:
+        x = x + self.dropout1(self.self_attention(self.norm1(x), mask=self_mask))
+        x = x + self.dropout2(self.cross_attention(self.norm2(x), mask=cross_mask, context=memory))
+        x = x + self.dropout3(self.feed_forward(self.norm3(x)))
+        return x
+
+    def output_shape(self, input_shape: tuple[int, ...]) -> tuple[int, ...]:
+        return input_shape
+
+    def get_config(self) -> dict:
+        return {
+            "d_model": self.d_model,
+            "num_heads": self.num_heads,
+            "d_ff": self.d_ff,
+            "dropout": self.dropout1.p,
+        }
+
+
+class TransformerDecoder(Module):
+    """Stack of decoder blocks."""
+
+    def __init__(
+        self,
+        num_layers: int,
+        d_model: int,
+        num_heads: int,
+        d_ff: int | None = None,
+        dropout: float = 0.0,
+        seed: int | None = None,
+    ) -> None:
+        if num_layers < 1:
+            raise ValueError("num_layers must be >= 1")
+        self.training = True
+        self.num_layers = int(num_layers)
+        self.d_model = int(d_model)
+        self.num_heads = int(num_heads)
+        self.d_ff = d_ff
+        self.dropout = float(dropout)
+        base = 0 if seed is None else int(seed)
+        self.blocks = [
+            TransformerDecoderBlock(
+                d_model, num_heads, d_ff=d_ff, dropout=dropout, seed=base + index * 10
+            )
+            for index in range(num_layers)
+        ]
+
+    def forward(
+        self,
+        x: Tensor,
+        memory: Tensor,
+        self_mask: Tensor | np.ndarray | None = None,
+        cross_mask: Tensor | np.ndarray | None = None,
+    ) -> Tensor:
+        for block in self.blocks:
+            x = block(x, memory, self_mask=self_mask, cross_mask=cross_mask)
         return x
 
     def output_shape(self, input_shape: tuple[int, ...]) -> tuple[int, ...]:

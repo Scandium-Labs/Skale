@@ -78,3 +78,28 @@ def test_noise_robustness_reports_degradation():
     assert result.to_dict()["schema_version"] == 1
     with pytest.raises(ValueError):
         noise_robustness(model, X, dataset.y, accuracy_score, noise_std=-1)
+
+
+def test_missing_value_robustness_and_distribution_shift():
+    from research_workbench.evaluation import (
+        distribution_shift_evaluation,
+        missing_value_robustness,
+    )
+
+    dataset = make_blobs(n_samples=200, centers=2, cluster_std=0.8, seed=4)
+    scaler = StandardScaler().fit(dataset.X)
+    X = scaler.transform(dataset.X)
+    model = LogisticRegression(learning_rate=0.5, epochs=200).fit(X, dataset.y)
+    missing = missing_value_robustness(
+        model, X, dataset.y, accuracy_score, missing_fraction=0.2, n_repeats=3, seed=4
+    )
+    assert missing.perturbation == "missing_values"
+    assert missing.clean > 0.9
+    assert missing.to_dict()["details"]["missing_fraction"] == 0.2
+
+    shifted_X = scaler.transform(dataset.X + 2.0)
+    shift = distribution_shift_evaluation(model, X, dataset.y, shifted_X, dataset.y, accuracy_score)
+    assert shift.delta < 0
+    assert shift.degradation > 0
+    assert "reference" in shift.summary()
+    assert shift.to_dict()["schema_version"] == 1

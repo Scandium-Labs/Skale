@@ -46,6 +46,25 @@ verified by changing future tokens and asserting earlier outputs are unchanged.
 
 `TransformerEncoder(num_layers, ...)` stacks blocks with independent parameters.
 
+## Decoder and cross-attention
+
+`MultiHeadAttention` accepts an optional `context`:
+
+```python
+attended = attention(decoder_state, context=encoder_memory, mask=cross_mask)
+```
+
+`TransformerDecoderBlock` performs:
+
+1. masked self-attention (causal);
+2. cross-attention over encoder memory;
+3. position-wise feed-forward.
+
+Each sublayer is residual and pre-norm. `TransformerDecoder` stacks blocks and
+accepts `self_mask` and `cross_mask`. Cross-attention changes when the memory
+changes; causal self-attention leaves earlier positions unchanged when future
+tokens change.
+
 ## Example
 
 ```bash

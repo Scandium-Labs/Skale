@@ -79,12 +79,23 @@ class MultiHeadAttention(Module):
         batch, heads, sequence, head_dim = tensor.data.shape
         return tensor.transpose(0, 2, 1, 3).reshape(batch, sequence, heads * head_dim)
 
-    def forward(self, x: Tensor, mask: Tensor | np.ndarray | None = None) -> Tensor:
+    def forward(
+        self,
+        x: Tensor,
+        mask: Tensor | np.ndarray | None = None,
+        context: Tensor | None = None,
+    ) -> Tensor:
         if x.data.ndim != 3 or x.data.shape[-1] != self.d_model:
             raise ValueError(f"expected (batch, sequence, {self.d_model}), got {x.data.shape}")
+        context_tensor = x if context is None else context
+        if context_tensor.data.ndim != 3 or context_tensor.data.shape[-1] != self.d_model:
+            raise ValueError(
+                f"expected context (batch, sequence, {self.d_model}), "
+                f"got {context_tensor.data.shape}"
+            )
         query = self._split_heads(self.query(x))
-        key = self._split_heads(self.key(x))
-        value = self._split_heads(self.value(x))
+        key = self._split_heads(self.key(context_tensor))
+        value = self._split_heads(self.value(context_tensor))
         attended = scaled_dot_product_attention(query, key, value, mask=mask)
         return self.output(self._merge_heads(attended))
 

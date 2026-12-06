@@ -75,3 +75,28 @@ noise level is a screen, not a full robustness audit.
 - Permutation and partial dependence are model-agnostic approximations.
 - Robustness is tested under one perturbation family, not all shifts.
 - Report seeds, metric direction and split identity with every number.
+
+
+## Missing values and distribution shift
+
+```python
+from research_workbench.evaluation import (
+    missing_value_robustness,
+    distribution_shift_evaluation,
+)
+
+missing = missing_value_robustness(
+    model, X_scaled, y, accuracy_score,
+    missing_fraction=0.2, n_repeats=3, seed=0,
+)
+shift = distribution_shift_evaluation(
+    model, X_reference, y_reference, X_shifted, y_shifted, accuracy_score,
+)
+```
+
+- Missing-value robustness replaces random entries with a configurable fill value
+  and reports the metric drop.
+- Distribution-shift evaluation compares one model on reference and shifted
+  samples. The cause/type of shift is not inferred.
+- Neither method is an adversarial attack. Adversarial evaluation is deferred
+  until a threat model is specified.

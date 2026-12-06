@@ -11,6 +11,8 @@ EXAMPLES = [
     "assistant_context.py",
     "classical_completion.py",
     "transformer_blocks.py",
+    "recurrent_layers.py",
+    "hyperparameter_search.py",
     "research_workflow.py",
     "rl_gridworld.py",
     "model_breadth.py",

@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.5.0 — Recurrent Layers, Decoders, Search and Robustness
+
+### Added
+
+- Vanilla `RNNCell`/`RNN`, `GRUCell` and `LSTMCell` sequence wrappers.
+- Cross-attention support in `MultiHeadAttention`.
+- `TransformerDecoderBlock` and `TransformerDecoder`.
+- `grid_search` and `random_search` with cross-validated `SearchResult`.
+- `missing_value_robustness` and `distribution_shift_evaluation`.
+- Recurrent/search examples and documentation.
+- Tests for recurrent gradients, decoder masking/memory dependence, search and
+  extended robustness.
+
+### Changed
+
+- Test count increased from 338 to 353.
+
+### Deferred
+
+- Variable-length sequence packing and truncated BPTT.
+- Large-scale transformer training and tokenisers.
+- Bayesian/evolutionary hyperparameter search.
+- Adversarial attacks and formal threat models.
 ## 1.4.0 — Research Workflow, Interpretability, Robustness and RL Foundations
 
 ### Added

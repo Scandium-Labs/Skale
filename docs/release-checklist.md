@@ -1,30 +1,35 @@
-# Release checklist — 1.4.0 (Research Workflow and RL Foundations)
+# Release checklist — 1.5.0 (Recurrent, Decoder, Search, Robustness)
 
 ## Gate A — Installability
 
 - [x] Base wheel installs without optional packages.
-- [x] Optional extras remain separate.
+- [x] Extras remain separate.
 - [x] Wheel and sdist build.
 
-## Gate B — Research workflow
+## Gate B — Neural contracts
 
-- [x] Cross-validation returns per-fold metrics and aggregate.
-- [x] Permutation importance distinguishes signal from noise in a test.
-- [x] Partial dependence shape/probability contract tested.
-- [x] Noise robustness reports degradation and metadata.
-- [x] Limits documented (no causality, one perturbation family).
+- [x] RNN/GRU/LSTM shapes, final-only output and initial state.
+- [x] Finite recurrent gradients and a finite-difference check.
+- [x] Cross-attention shapes and memory dependence.
+- [x] Decoder causal mask and finite gradients.
+- [x] Scope documented (Python loops, no packing).
 
-## Gate C — RL foundations
+## Gate C — Research workflow
 
-- [x] Grid-world transitions/walls tested.
-- [x] Value and policy iteration agree.
-- [x] Greedy policy reaches the goal.
-- [x] Q-learning and SARSA reach the goal with a seed.
-- [x] Scope documented as tabular only.
+- [x] Grid and random search use cross-validation.
+- [x] SearchResult records metric/direction/best config.
+- [x] Missing-value robustness reports drop.
+- [x] Distribution-shift evaluation reports reference/shifted/delta.
 
 ## Gate D — Release integrity
 
 - [x] Tests, lint, format, compile and secret scan pass.
-- [x] Both examples execute.
+- [x] Examples execute.
 - [x] Changelog and release evidence recorded.
 - [x] API inventory and docs updated.
+
+## Deferred
+
+- Adversarial attacks with a formal threat model.
+- Bayesian/evolutionary search and nested CV.
+- Variable-length sequence packing and large-scale transformer training.

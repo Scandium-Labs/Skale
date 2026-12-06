@@ -84,3 +84,51 @@ def test_transformer_encoder_stack():
 def test_transformer_block_rejects_bad_head_count():
     with pytest.raises(ValueError):
         TransformerEncoderBlock(7, 2)
+
+
+def test_cross_attention_and_decoder_shapes():
+    from research_workbench.neural_networks import TransformerDecoder, TransformerDecoderBlock
+
+    rng = np.random.default_rng(7)
+    memory = Tensor(rng.normal(size=(2, 5, 8)))
+    x_values = rng.normal(size=(2, 4, 8))
+    block = TransformerDecoderBlock(8, 2, d_ff=16, seed=0)
+    output = block(Tensor(x_values), memory)
+    assert output.shape == (2, 4, 8)
+    decoder = TransformerDecoder(2, 8, 2, d_ff=16, seed=0)
+    assert decoder(Tensor(x_values), memory).shape == (2, 4, 8)
+
+
+def test_decoder_causal_mask_and_memory_dependence():
+    from research_workbench.neural_networks import TransformerDecoderBlock
+
+    rng = np.random.default_rng(8)
+    memory = Tensor(rng.normal(size=(2, 5, 8)))
+    changed_memory = Tensor(memory.data + 2.0)
+    x_values = rng.normal(size=(2, 4, 8))
+    changed_x = x_values.copy()
+    changed_x[:, 3, :] += 5.0
+    mask = np.triu(np.ones((4, 4)), k=1) * -1e9
+    block = TransformerDecoderBlock(8, 2, d_ff=16, seed=0)
+    first = block(Tensor(x_values), memory, self_mask=mask).data
+    second = block(Tensor(changed_x), memory, self_mask=mask).data
+    assert np.allclose(first[:, :3], second[:, :3])
+    assert not np.allclose(first[:, 3], second[:, 3])
+
+    direct = block(Tensor(np.zeros((2, 4, 8))), memory).data
+    changed = block(Tensor(np.zeros((2, 4, 8))), changed_memory).data
+    assert not np.allclose(direct, changed)
+
+
+def test_decoder_gradients_are_finite():
+    from research_workbench.neural_networks import TransformerDecoder
+
+    rng = np.random.default_rng(9)
+    decoder = TransformerDecoder(2, 8, 2, d_ff=16, seed=0)
+    x = Tensor(rng.normal(size=(2, 3, 8)), requires_grad=True)
+    memory = Tensor(rng.normal(size=(2, 4, 8)))
+    (decoder(x, memory) ** 2).sum().backward()
+    assert np.all(np.isfinite(x.grad))
+    for _, parameter in decoder.named_parameters():
+        assert parameter.grad is not None
+        assert np.all(np.isfinite(parameter.grad))

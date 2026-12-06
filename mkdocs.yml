@@ -8,6 +8,7 @@ theme:
     - content.code.copy
 nav:
   - Home: index.md
+  - Installation: installation.md
   - Getting started: getting_started.md
   - Quickstart (Python): quickstart.md
   - Architecture: architecture.md
@@ -22,12 +23,14 @@ nav:
   - Compatibility and migration: compatibility.md
   - Performance notes: performance.md
   - Research workflow: research_workflow.md
+  - Hyperparameter search: hyperparameter_search.md
   - Reinforcement learning: rl.md
   - Interactive Research Lab: dashboard.md
   - Neural networks:
       - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
       - Convolution and attention: neural_networks/convolution_attention.md
       - Transformer blocks: neural_networks/transformer_blocks.md
+      - Recurrent layers: neural_networks/recurrent_layers.md
   - Observability: observability.md
   - Diagnostics: diagnostics.md
   - Benchmarking: benchmarking.md
@@ -35,6 +38,7 @@ nav:
   - Security and privacy: security-and-privacy.md
   - API reference: api.md
   - Public API inventory: api/public_api.md
+  - Development: development.md
   - Release evidence:
       - Baseline: release-evidence/baseline.md
       - Milestone 1 hardening: release-evidence/milestone-1.md
@@ -61,6 +65,8 @@ nav:
       - 1.3.0 baseline: release-evidence/1.3-baseline.md
       - Release 1.4.0: release-evidence/release-1.4.md
       - 1.4.0 baseline: release-evidence/1.4-baseline.md
+      - Release 1.5.0: release-evidence/release-1.5.md
+      - 1.5.0 baseline: release-evidence/1.5-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

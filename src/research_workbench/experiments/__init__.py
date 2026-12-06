@@ -18,6 +18,7 @@ from .reproducibility import (
     seed_everything,
     split_manifest,
 )
+from .search import SearchResult, grid_search, random_search
 from .tracker import ExperimentTracker
 
 __all__ = [
@@ -39,4 +40,7 @@ __all__ = [
     "seed_everything",
     "split_manifest",
     "ExperimentTracker",
+    "SearchResult",
+    "grid_search",
+    "random_search",
 ]

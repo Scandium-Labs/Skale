@@ -318,6 +318,39 @@ class Tensor:
         return out
 
     # ------------------------------------------------------------- backward
+    def __getitem__(self, index) -> Tensor:
+        """Basic NumPy indexing with a scatter backward pass."""
+
+        out = Tensor._wrap(np.asarray(self.data[index]), (self,), "getitem")
+        if out.requires_grad:
+
+            def _backward() -> None:
+                gradient = np.zeros_like(self.data)
+                gradient[index] += out.grad
+                _accumulate(self, gradient)
+
+            out._backward = _backward
+        return out
+
+    @staticmethod
+    def stack(tensors, axis: int = 0) -> Tensor:
+        """Stack tensors along a new/existing axis with per-slice gradients."""
+
+        items = list(tensors)
+        if not items:
+            raise ValueError("stack requires at least one tensor")
+        data = np.stack([item.data for item in items], axis=axis)
+        out = Tensor._wrap(data, tuple(items), "stack")
+        if out.requires_grad:
+
+            def _backward() -> None:
+                for index, item in enumerate(items):
+                    _accumulate(item, np.take(out.grad, index, axis=axis))
+
+            out._backward = _backward
+        return out
+
+    # ------------------------------------------------------------- backward
     def backward(self) -> None:
         """Backpropagate from this (usually scalar) tensor."""
 

@@ -42,7 +42,13 @@ from .regression import (
     root_mean_squared_error,
 )
 from .results import ALLOWED_SPLITS, EVALUATION_SCHEMA_VERSION, EvaluationResult, MetricRecord
-from .robustness import RobustnessResult, noise_robustness
+from .robustness import (
+    RobustnessResult,
+    ShiftResult,
+    distribution_shift_evaluation,
+    missing_value_robustness,
+    noise_robustness,
+)
 from .statistical_tests import (
     bootstrap_ci,
     cohens_d,
@@ -67,6 +73,9 @@ __all__ = [
     "EvaluationResult",
     "MetricRecord",
     "RobustnessResult",
+    "ShiftResult",
+    "distribution_shift_evaluation",
+    "missing_value_robustness",
     "noise_robustness",
     "accuracy_score",
     "average_precision_score",

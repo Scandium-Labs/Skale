@@ -31,4 +31,6 @@ print("saved", output / "saddle_surface.png")
 
 for method in ("gd", "momentum", "rmsprop", "adam"):
     run = gradient_descent("rosenbrock", learning_rate=0.01, iterations=500, method=method, seed=42)
-    print(f"{method:9s} final loss = {run.final_loss:.5f}  iterations = {run.iterations}  converged = {run.converged}")
+    print(
+        f"{method:9s} final loss = {run.final_loss:.5f}  iterations = {run.iterations}  converged = {run.converged}"
+    )

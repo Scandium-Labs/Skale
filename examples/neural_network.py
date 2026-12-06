@@ -8,8 +8,6 @@ matplotlib.use("Agg")
 
 from pathlib import Path
 
-import numpy as np
-
 from research_workbench.data import StandardScaler, make_moons, stratified_split
 from research_workbench.evaluation import accuracy_score, roc_auc_score
 from research_workbench.neural_networks import (

@@ -301,7 +301,7 @@ Experiment.create(name, config=None, seed=42, **metadata)
 | Assistant | offline routing, provider fallback, approval semantics |
 | Integration | complete workflow to report |
 
-Current result: **144 passed**.
+Current result: **202 passed**.
 
 Run:
 
@@ -326,6 +326,7 @@ ruff check src tests
 - [x] Experiment registry + reproducibility metadata.
 - [x] Offline-capable assistant with optional providers.
 - [x] CLI and documentation.
+- [x] Target-shape policy, extreme-logit tests, optimiser state isolation, trainer lifecycle status, property-based tests and optional reference comparisons (Milestone 1).
 - [ ] Optional dashboard (Phase 8).
 
 ---

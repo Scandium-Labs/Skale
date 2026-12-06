@@ -46,6 +46,9 @@ class Optimizer:
     def set_learning_rate(self, learning_rate: float) -> None:
         self.learning_rate = float(learning_rate)
 
+    def reset_state(self) -> None:
+        """Forget accumulated optimiser state (moments, accumulators, step count)."""
+
     def state_dict(self) -> dict:
         return {}
 
@@ -84,6 +87,9 @@ class SGD(Optimizer):
                 gradient = self.velocity[index]
             parameter.data -= self.learning_rate * gradient
 
+    def reset_state(self) -> None:
+        self.velocity = [np.zeros_like(parameter.data) for parameter in self.parameters]
+
 
 class Momentum(SGD):
     """SGD with a non-zero default momentum."""
@@ -119,6 +125,9 @@ class AdaGrad(Optimizer):
                 self.learning_rate * parameter.grad / (np.sqrt(self.accumulator[index]) + self.eps)
             )
 
+    def reset_state(self) -> None:
+        self.accumulator = [np.zeros_like(parameter.data) for parameter in self.parameters]
+
 
 class RMSProp(Optimizer):
     """Exponentially decayed squared-gradient accumulator."""
@@ -147,6 +156,9 @@ class RMSProp(Optimizer):
             parameter.data -= (
                 self.learning_rate * parameter.grad / (np.sqrt(self.accumulator[index]) + self.eps)
             )
+
+    def reset_state(self) -> None:
+        self.accumulator = [np.zeros_like(parameter.data) for parameter in self.parameters]
 
 
 class Adam(Optimizer):
@@ -198,6 +210,11 @@ class Adam(Optimizer):
             "first": [array.copy() for array in self.first],
             "second": [array.copy() for array in self.second],
         }
+
+    def reset_state(self) -> None:
+        self.first = [np.zeros_like(parameter.data) for parameter in self.parameters]
+        self.second = [np.zeros_like(parameter.data) for parameter in self.parameters]
+        self.t = 0
 
 
 class AdamW(Adam):

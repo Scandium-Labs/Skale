@@ -192,3 +192,75 @@ def test_checkpoint_roundtrip(tmp_path):
 def test_loading_missing_checkpoint_raises(tmp_path):
     with pytest.raises(ExperimentError):
         load_checkpoint(tmp_path / "missing.npz")
+
+
+def test_trainer_status_transitions_completed():
+    dataset = make_xor(n_samples=60, seed=0)
+    model = build_model()
+    trainer = Trainer(model, Adam(model.parameters(), 0.01), BCEWithLogitsLoss(), seed=0)
+    assert trainer.status == "idle"
+    trainer.fit(dataset.X, dataset.y.astype(float), epochs=2, batch_size=16)
+    assert trainer.status == "completed"
+    assert trainer.last_error is None
+
+
+def test_failed_run_records_failure_status():
+    class RaisingLoss:
+        def __call__(self, prediction, target):
+            raise RuntimeError("deliberate loss failure")
+
+    dataset = make_xor(n_samples=40, seed=0)
+    model = build_model()
+    trainer = Trainer(model, Adam(model.parameters(), 0.01), RaisingLoss(), seed=0)
+    with pytest.raises(RuntimeError, match="deliberate loss failure"):
+        trainer.fit(dataset.X, dataset.y.astype(float), epochs=2, batch_size=16)
+    assert trainer.status == "failed"
+    assert isinstance(trainer.last_error, RuntimeError)
+
+
+def test_early_stopping_marks_run_as_stopped():
+    dataset = make_xor(n_samples=80, seed=0)
+    model = build_model()
+    stopper = EarlyStopping(monitor="val_loss", patience=1, min_delta=1e9)
+    trainer = Trainer(
+        model,
+        Adam(model.parameters(), 0.01),
+        BCEWithLogitsLoss(),
+        callbacks=[stopper],
+    )
+    trainer.fit(
+        dataset.X,
+        dataset.y.astype(float),
+        validation_data=(dataset.X, dataset.y.astype(float)),
+        epochs=20,
+        batch_size=16,
+    )
+    assert trainer.status == "stopped"
+
+
+def test_prediction_does_not_mutate_model_state():
+    dataset = make_xor(n_samples=50, seed=1)
+    model = build_model()
+    model.layers.insert(2, Dropout(p=0.3, seed=0))
+    trainer = Trainer(model, Adam(model.parameters(), 0.01), BCEWithLogitsLoss(), seed=1)
+    trainer.fit(dataset.X, dataset.y.astype(float), epochs=2, batch_size=16)
+
+    before = {name: value.copy() for name, value in model.state_dict().items()}
+    first = model.predict(dataset.X)
+    second = model.predict(dataset.X)
+    after = model.state_dict()
+
+    assert np.allclose(first, second)  # inference mode disables dropout
+    for name, value in before.items():
+        assert np.array_equal(after[name], value)
+
+
+def test_changing_optimizer_learning_rate_is_recorded():
+    dataset = make_xor(n_samples=40, seed=0)
+    model = build_model()
+    optimizer = Adam(model.parameters(), 0.01)
+    trainer = Trainer(model, optimizer, BCEWithLogitsLoss())
+    trainer.fit(dataset.X, dataset.y.astype(float), epochs=2, batch_size=16)
+    optimizer.set_learning_rate(0.001)
+    history = trainer.fit(dataset.X, dataset.y.astype(float), epochs=2, batch_size=16)
+    assert history.learning_rate[-1] == pytest.approx(0.001)

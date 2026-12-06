@@ -13,12 +13,16 @@ nav:
   - Mathematical foundations: mathematical_foundations.md
   - Algorithms:
       - Logistic regression: algorithms/logistic_regression.md
+  - Evaluation guidance: evaluation.md
   - Neural networks:
       - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
   - Diagnostics: diagnostics.md
   - Benchmarking: benchmarking.md
   - AI assistant: assistant.md
   - API reference: api.md
+  - Release evidence:
+      - Baseline: release-evidence/baseline.md
+      - Milestone 1 hardening: release-evidence/milestone-1.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

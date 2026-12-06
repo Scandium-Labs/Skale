@@ -29,7 +29,9 @@ def main() -> int:
         model,
         Adam(model.parameters(), 0.01),
         BCEWithLogitsLoss(),
-        metrics={"accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))},
+        metrics={
+            "accuracy": lambda y, p: accuracy_score(y.ravel(), (p.ravel() >= 0.5).astype(int))
+        },
         seed=0,
     )
     history = trainer.fit(dataset.X, dataset.y.astype(float), epochs=40, batch_size=32)

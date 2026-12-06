@@ -29,7 +29,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **Reporting** | ✅ | Markdown, standalone HTML, JSON |
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 
-**144 tests pass**, including finite-difference gradient checks for every tensor operation and loss.
+**202 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
 ### Deliberately not built yet
 
@@ -45,7 +45,7 @@ cd ai-research-workbench
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest                       # 144 tests
+pytest                       # 202 tests
 rw version
 ```
 
@@ -216,7 +216,7 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 144 tests
+pytest                                   # 202 tests
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting

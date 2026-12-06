@@ -19,6 +19,7 @@ import numpy as np
 from ..exceptions import DataError
 from ..neural_networks.optimizers import clip_grad_norm
 from ..neural_networks.sequential import Sequential
+from ..neural_networks.targets import align_target
 from ..neural_networks.tensor import Tensor, no_grad
 from .callbacks import Callback
 from .history import History
@@ -68,6 +69,8 @@ class Trainer:
         self.rng = np.random.default_rng(seed)
         self.history = History()
         self.stop_training = False
+        self.status = "idle"
+        self.last_error: Exception | None = None
 
     # ------------------------------------------------------------------ fit
     def fit(
@@ -93,6 +96,29 @@ class Trainer:
 
         self.history = History()
         self.stop_training = False
+        self.status = "running"
+        self.last_error = None
+        try:
+            result = self._run_fit(
+                X_arr, y_arr, validation_data, epochs, batch_size, shuffle, verbose
+            )
+        except Exception as exc:
+            self.status = "failed"
+            self.last_error = exc
+            raise
+        self.status = "stopped" if self.stop_training else "completed"
+        return result
+
+    def _run_fit(
+        self,
+        X_arr: np.ndarray,
+        y_arr: np.ndarray,
+        validation_data,
+        epochs: int,
+        batch_size: int,
+        shuffle: bool,
+        verbose: int,
+    ) -> History:
         for callback in self.callbacks:
             callback.on_train_begin(self)
 
@@ -109,14 +135,8 @@ class Trainer:
                 X_batch = Tensor(X_arr[indices])
                 self.optimizer.zero_grad()
                 predictions = self.model(X_batch)
-                batch_target = y_arr[indices]
-                if (
-                    predictions.data.ndim == 2
-                    and predictions.data.shape[1] == 1
-                    and batch_target.ndim == 1
-                ):
-                    batch_target = batch_target.reshape(-1, 1)
-                loss = self.loss(predictions, Tensor(batch_target))
+                batch_target = align_target(predictions, Tensor(y_arr[indices]))
+                loss = self.loss(predictions, batch_target)
                 loss.backward()
                 if self.grad_clip is not None:
                     clip_grad_norm(self.model.parameters(), self.grad_clip)
@@ -184,14 +204,8 @@ class Trainer:
         try:
             with no_grad():
                 predictions = self.model(Tensor(X_arr))
-                targets = y_arr
-                if (
-                    predictions.data.ndim == 2
-                    and predictions.data.shape[1] == 1
-                    and targets.ndim == 1
-                ):
-                    targets = targets.reshape(-1, 1)
-                loss = float(self.loss(predictions, Tensor(targets)).data)
+                targets = align_target(predictions, Tensor(y_arr))
+                loss = float(self.loss(predictions, targets).data)
                 prediction_array = predictions.data
         finally:
             if was_training:

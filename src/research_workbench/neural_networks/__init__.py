@@ -49,6 +49,7 @@ from .optimizers import (
 )
 from .parameter import Parameter
 from .sequential import Sequential
+from .targets import align_target, aligned_shape, prepare_targets
 from .tensor import Tensor, grad_enabled, no_grad
 
 __all__ = [
@@ -97,4 +98,7 @@ __all__ = [
     "Tensor",
     "grad_enabled",
     "no_grad",
+    "align_target",
+    "aligned_shape",
+    "prepare_targets",
 ]

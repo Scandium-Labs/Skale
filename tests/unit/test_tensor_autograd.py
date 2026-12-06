@@ -153,3 +153,41 @@ def test_state_dict_roundtrip():
     model2.load_state_dict(state)
     X = np.random.default_rng(0).normal(size=(4, 2))
     assert np.allclose(model.predict(X), model2.predict(X))
+
+
+def test_max_reduction_splits_gradient_on_ties():
+    tensor = Tensor(np.array([1.0, 3.0, 3.0, 2.0]), requires_grad=True)
+    tensor.max().backward()
+    assert np.allclose(tensor.grad, [0.0, 0.5, 0.5, 0.0])
+
+
+def test_clip_masks_outside_gradient():
+    tensor = Tensor(np.array([-2.0, -0.5, 0.5, 2.0]), requires_grad=True)
+    tensor.clip(-1.0, 1.0).sum().backward()
+    assert np.allclose(tensor.grad, [0.0, 1.0, 1.0, 0.0])
+
+
+def test_repeated_use_accumulates_gradient():
+    x = Tensor(np.array([2.0, -1.0]), requires_grad=True)
+    (x * x + x).sum().backward()
+    assert np.allclose(x.grad, 2 * x.data + 1)
+
+
+def test_repeated_backward_accumulates_by_design():
+    """Calling backward twice adds gradients; callers must zero them between steps."""
+
+    x = Tensor(np.array([2.0]), requires_grad=True)
+    y = (x * x).sum()
+    y.backward()
+    first = x.grad.copy()
+    y.backward()
+    assert np.allclose(first, [4.0])
+    assert np.allclose(x.grad, [8.0])
+
+
+def test_scalar_tensor_operations():
+    x = Tensor(2.0, requires_grad=True)
+    y = (x * 3.0 + 1.0) ** 2
+    y.backward()
+    assert y.data.shape == ()
+    assert x.grad == pytest.approx(42.0)

@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased — Milestone 1 hardening
+
+### Added
+
+- Explicit target/prediction shape policy (`neural_networks.targets`) used by every loss and the trainer. The previous silent `(n,)` × `(n,1)` broadcast into `(n,n)` is no longer possible.
+- Property-based tests for sigmoid bounds, softmax distributions, log-sum-exp, shape promotion and broadcast gradient shapes.
+- Optional scikit-learn reference comparisons for classification metrics, ROC-AUC with ties, log loss, linear regression coefficients and logistic accuracy.
+- `Trainer.status` (`idle`, `running`, `completed`, `stopped`, `failed`) and `Trainer.last_error`.
+- `reset_state()` for SGD, AdaGrad, RMSProp and Adam (AdamW inherits).
+- `scripts/scan_secrets.py`, `.env.example`, whole-repository lint/format checks in CI.
+- Architecture module map and ADRs 001–007.
+- Baseline and Milestone 1 release evidence.
+
+### Changed
+
+- Repeated `Tensor.backward()` recomputes intermediate buffers while accumulating on leaf tensors.
+- Losses reject incompatible target shapes with `ShapeError`.
+- `ruff check .` and `ruff format --check` are now clean across source, tests, examples and scripts.
+- Test count increased from 144 to 202.
+
+### Fixed
+
+- Cross-entropy integer-label gradient sign and mean scaling (covered by finite differences).
+- Explicit tests for BCE-with-logits and cross-entropy at logits of magnitude 1000.
+
 ## 0.1.0 — first working release
 
 ### Added

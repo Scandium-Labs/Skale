@@ -335,6 +335,11 @@ class Tensor:
             topological.append(node)
 
         build(self)
+        # Recompute intermediate gradients from scratch so repeated backward
+        # calls accumulate only on leaf tensors, not on stale graph buffers.
+        for node in topological:
+            if node._prev:
+                node.grad = None
         if self.grad is None:
             self.grad = np.ones_like(self.data)
         for node in reversed(topological):

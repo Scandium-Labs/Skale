@@ -137,3 +137,34 @@ def test_null_provider_raises_if_called_directly():
     assert provider.available is False
     with pytest.raises(RuntimeError):
         provider.generate([Message("user", "hi")])
+
+
+def test_openai_provider_without_key_is_unavailable_and_raises(monkeypatch):
+    from research_workbench.assistant import OpenAICompatibleProvider
+    from research_workbench.exceptions import ProviderError
+
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("RW_API_KEY", raising=False)
+    provider = OpenAICompatibleProvider(api_key=None)
+    assert provider.available is False
+    with pytest.raises(ProviderError, match="no API key"):
+        provider.generate([Message("user", "hello")])
+
+
+def test_failed_provider_does_not_become_offline_silently():
+    class FailingProvider(AIProvider):
+        name = "failing"
+
+        @property
+        def available(self):
+            return True
+
+        def generate(self, messages, context=None):
+            from research_workbench.exceptions import ProviderError
+
+            raise ProviderError("timeout")
+
+    assistant = ResearchAssistant(provider=FailingProvider())
+    answer = assistant.explain_concept("sigmoid")
+    assert "provider unavailable" in answer.lower()
+    assert "timeout" in answer

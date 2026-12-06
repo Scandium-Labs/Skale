@@ -5,6 +5,7 @@ from __future__ import annotations
 from research_workbench.assistant import ResearchAssistant, format_proposals, propose_experiments
 from research_workbench.diagnostics import ModelDiagnostics
 from research_workbench.experiments import Experiment
+from research_workbench.neural_networks import Dense, ReLU, Sequential
 
 assistant = ResearchAssistant(use_provider=False)
 
@@ -12,8 +13,6 @@ print("=== concept ===")
 print(assistant.explain_concept("adam"))
 
 print("\n=== model ===")
-from research_workbench.neural_networks import Dense, ReLU, Sequential
-
 model = Sequential([Dense(2, 16, seed=0), ReLU(), Dense(16, 1, seed=1)])
 print(assistant.explain_model(model))
 

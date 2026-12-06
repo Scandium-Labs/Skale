@@ -46,3 +46,22 @@ jobs:
           python -m pip install -e ".[dev,ui]"
       - name: UI smoke tests
         run: python -m pytest tests/integration/test_app_pages.py
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install build tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: Import the built wheel
+        run: |
+          python -m pip install --no-deps --target /tmp/rw_wheel dist/*.whl
+          cd /tmp
+          PYTHONPATH=/tmp/rw_wheel python -c "import research_workbench; print(research_workbench.__version__)"

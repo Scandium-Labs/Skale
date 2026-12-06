@@ -168,3 +168,87 @@ def test_failed_provider_does_not_become_offline_silently():
     answer = assistant.explain_concept("sigmoid")
     assert "provider unavailable" in answer.lower()
     assert "timeout" in answer
+
+
+def test_proposal_schema_validates_safety_rules():
+    from research_workbench.assistant import ExperimentProposal, validate_proposal
+
+    proposal = ExperimentProposal(
+        issue="possible_overfitting",
+        experiment="increase weight decay",
+        reason="validation loss diverges",
+        expected_observation="smaller train/validation gap",
+        evaluation_metric="val_loss",
+    )
+    proposal.validate()
+    assert proposal.approval_required is True
+    assert proposal.status == "proposed"
+
+    with pytest.raises(ValueError):
+        validate_proposal(
+            ExperimentProposal(
+                issue="x",
+                experiment="y",
+                reason="z",
+                expected_observation="w",
+                approval_required=False,
+            )
+        )
+    with pytest.raises(ValueError):
+        validate_proposal(
+            ExperimentProposal(
+                issue="x",
+                experiment="y",
+                reason="z",
+                expected_observation="w",
+                evaluation_split="test",
+            )
+        )
+    with pytest.raises(ValueError):
+        validate_proposal(
+            ExperimentProposal(
+                issue="x",
+                experiment="y",
+                reason="z",
+                expected_observation="w",
+                status="executed",
+            )
+        )
+
+
+def test_proposals_from_experiment_are_reviewable():
+    from research_workbench.assistant import proposals_from_experiment
+
+    payload = {
+        "id": "exp_demo",
+        "metrics": {"val_loss": 0.4, "test_accuracy": 0.9},
+        "diagnostics": {
+            "recommendations": [
+                {
+                    "issue": "possible_overfitting",
+                    "experiment": "add dropout",
+                    "reason": "validation loss diverges",
+                    "expected_observation": "smaller gap",
+                },
+                {
+                    "issue": "possible_overfitting",
+                    "experiment": "add dropout",
+                    "reason": "duplicate",
+                    "expected_observation": "duplicate",
+                },
+            ]
+        },
+    }
+    proposals = proposals_from_experiment(payload)
+    assert len(proposals) == 1
+    assert proposals[0].baseline_experiment_id == "exp_demo"
+    assert proposals[0].evaluation_metric == "val_loss"
+    assert proposals[0].evaluation_split == "validation"
+    assert proposals[0].approval_required is True
+
+
+def test_proposals_absent_without_diagnostics():
+    from research_workbench.assistant import proposals_from_experiment
+
+    assert proposals_from_experiment({"id": "x", "metrics": {}, "diagnostics": {}}) == []
+    assert proposals_from_experiment({"id": "x", "metrics": {}}) == []

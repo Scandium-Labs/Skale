@@ -18,7 +18,7 @@ Quick start::
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # Import the stable public surface lazily-adjacent modules.  These imports are
 # intentionally explicit: they are the API contract.

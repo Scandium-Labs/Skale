@@ -15,6 +15,7 @@ import streamlit as st
 from services.workbench_facade import (
     assistant_concepts,
     assistant_explanation,
+    experiment_proposals,
     list_experiments,
 )
 
@@ -52,6 +53,50 @@ if experiments:
             st.code(assistant.explain_experiment(experiment), language="text")
         except Exception as exc:
             st.error(f"Assistant unavailable: {exc}")
+
+    st.subheader("Proposed next experiments")
+    proposals = experiment_proposals(experiment)
+    if not proposals:
+        st.info("No diagnostic recommendations were recorded for this experiment.")
+    else:
+        st.dataframe(
+            [
+                {
+                    "issue": proposal.issue,
+                    "experiment": proposal.experiment,
+                    "expected observation": proposal.expected_observation,
+                    "evaluate on": proposal.evaluation_split,
+                    "metric": proposal.evaluation_metric or "unspecified",
+                    "status": proposal.status,
+                    "approval": "required" if proposal.approval_required else "missing",
+                }
+                for proposal in proposals
+            ],
+            width="stretch",
+            hide_index=True,
+        )
+        selected_proposal = st.selectbox(
+            "Review one proposal",
+            [proposal.experiment for proposal in proposals],
+        )
+        proposal = next(item for item in proposals if item.experiment == selected_proposal)
+        with st.expander("Full proposal", expanded=True):
+            st.markdown(f"**Baseline:** `{proposal.baseline_experiment_id}`")
+            st.markdown(f"**Hypothesis:** {proposal.reason}")
+            st.markdown(f"**Expected observation:** {proposal.expected_observation}")
+            st.markdown(
+                f"**Evaluation:** `{proposal.evaluation_metric}` on `{proposal.evaluation_split}`"
+            )
+            st.markdown(
+                f"**Configuration diff:** `{proposal.config_change or 'user must define it'}`"
+            )
+        reviewed = st.checkbox("I have reviewed this proposal")
+        if reviewed:
+            st.success(
+                "Reviewed. No training has been started and the experiment record is unchanged. "
+                "Open Model Studio to configure and run the agreed change."
+            )
+            st.page_link("pages/03_Model_Studio.py", label="Open Model Studio")
 else:
     st.info("Train an experiment in Model Studio to enable experiment explanations.")
 

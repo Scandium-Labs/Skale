@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 
 from research_workbench.assistant import ResearchAssistant
+from research_workbench.assistant.proposals import proposals_from_experiment
 from research_workbench.config import set_seed
 from research_workbench.data import (
     StandardScaler,
@@ -393,6 +394,10 @@ def assistant_explanation(concept: str) -> str:
 
 def assistant_concepts() -> list[str]:
     return ResearchAssistant(use_provider=False).list_concepts()
+
+
+def experiment_proposals(experiment):
+    return proposals_from_experiment(experiment)
 
 
 def architecture_figure(model, input_features: int):

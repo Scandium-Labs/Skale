@@ -13,6 +13,9 @@ streamlit run app/Home.py
 
 The default path is fully offline. No API key is required.
 
+> The Streamlit launcher lives outside `src/`. Run it from a repository checkout.
+> The PyPI wheel ships the library and CLI; it does not ship the dashboard pages.
+
 ## Pages
 
 | Page | Purpose | Data source |

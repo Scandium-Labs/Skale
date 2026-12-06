@@ -15,6 +15,12 @@ from .context import (
 from .diagnostics import SAFETY_NOTE, explain_diagnostic_report
 from .explanations import CONCEPTS, ConceptExplanation, explain, get_explanation, list_concepts
 from .interface import AIProvider, Message, NullProvider
+from .proposals import (
+    ExperimentProposal,
+    proposal_from_recommendation,
+    proposals_from_experiment,
+    validate_proposal,
+)
 from .providers import OllamaProvider, OpenAICompatibleProvider, default_provider
 from .recommendations import format_proposals, propose_experiments
 
@@ -38,6 +44,10 @@ __all__ = [
     "OllamaProvider",
     "OpenAICompatibleProvider",
     "default_provider",
+    "ExperimentProposal",
+    "proposal_from_recommendation",
+    "proposals_from_experiment",
+    "validate_proposal",
     "format_proposals",
     "propose_experiments",
 ]

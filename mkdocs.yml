@@ -27,6 +27,7 @@ nav:
       - Milestone 1 hardening: release-evidence/milestone-1.md
       - Milestone 2 observability: release-evidence/milestone-2.md
       - Milestone 3 interactive lab: release-evidence/milestone-3.md
+      - Release 0.2.0: release-evidence/release-0.2.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

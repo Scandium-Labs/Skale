@@ -1,36 +1,34 @@
-# Release checklist — 0.7.0 (Model Breadth)
+# Release checklist — 0.8.0 (Compatibility and Performance)
 
 ## Gate A — Installability
 
-- [x] Base wheel installs without optional visual/dashboard packages.
-- [x] Optional extras remain separate.
+- [x] Base wheel installs without optional packages.
+- [x] Extras install independently.
 - [x] Wheel and sdist build.
 
-## Gate B — API quality
+## Gate B — Compatibility
 
-- [x] New estimators follow `fit` / `predict` / `score`.
-- [x] New layers follow `Module`, `output_shape` and `get_config`.
-- [x] Public API inventory updated.
-- [x] `.score()` contract tested across classical estimators.
+- [x] Legacy experiment/event payloads load with documented defaults.
+- [x] Legacy import paths and `optimization` alias work.
+- [x] Extras names are documented; removed names are not silently reintroduced.
+- [x] Migration and deprecation policy documented.
+- [x] Future schema versions fail explicitly.
 
 ## Gate C — Numerical correctness
 
-- [x] Convolution gradients match finite differences.
-- [x] Attention Q/K/V gradients match finite differences.
-- [x] Embedding scatter-add gradients tested.
-- [x] Max-pool routing tested.
-- [x] Causal mask verified.
-- [x] Random forest reproducibility tested.
+- [x] K-means fast distance matches brute force.
+- [x] All previous numerical tests still pass.
+- [x] Breadth layers retain gradient tests.
 
-## Gate D — Research workflow
+## Gate D — Performance
 
-- [x] Classical breadth example executes.
-- [x] Convolution/attention shapes documented.
-- [x] Limitations of loop-based convolution stated.
+- [x] K-means avoids the 3-D distance temporary.
+- [x] Performance smoke script exists.
+- [x] Performance limitations documented (loop convolution, snapshot policy).
+- [ ] CI timing thresholds (deliberately not added; environment not pinned).
 
 ## Gate E — Release integrity
 
 - [x] Tests, lint, format, compile and secret scan pass.
 - [x] Changelog and release evidence recorded.
-- [ ] Performance kernels (0.8.0).
-- [ ] Full transformer block (later).
+- [ ] 1.0.0 API freeze and stability declaration.

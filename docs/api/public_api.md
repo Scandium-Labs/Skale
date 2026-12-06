@@ -233,3 +233,13 @@ carry split identity, task, metric direction, sample count and schema version.
 - Corrected `.score()` inheritance across all classical estimators.
 - Convolution and pooling use Python loops; they are correctness-first, not
   performance kernels.
+
+
+## Compatibility notes for 0.8.0
+
+- K-means distance computation uses the norm identity; results are validated
+  against brute force.
+- Legacy experiment/event JSON and import paths are covered by compatibility
+  tests.
+- Supported extras are `visualization`, `dashboard`, `reference`, `dev`, `all`.
+- Performance is correctness-first; Conv2D/MaxPool2D remain loop-based.

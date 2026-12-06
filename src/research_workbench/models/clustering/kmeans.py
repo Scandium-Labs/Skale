@@ -18,6 +18,19 @@ from ..base import BaseModel, ClusterMixin
 __all__ = ["KMeans", "KMeansHistory"]
 
 
+def _squared_distances(X: np.ndarray, centers: np.ndarray) -> np.ndarray:
+    """Pairwise squared distances using the norm identity, without 3-D arrays.
+
+    ``||x - c||² = ||x||² + ||c||² - 2x·c``.  This avoids allocating an
+    ``(n_samples, n_clusters, n_features)`` temporary.
+    """
+
+    x_norm = np.einsum("ij,ij->i", X, X)[:, None]
+    c_norm = np.einsum("ij,ij->i", centers, centers)[None, :]
+    distances = x_norm + c_norm - 2.0 * (X @ centers.T)
+    return np.maximum(distances, 0.0)
+
+
 @dataclass(slots=True)
 class KMeansHistory:
     inertia: list[float] = field(default_factory=list)
@@ -96,8 +109,8 @@ class KMeans(ClusterMixin, BaseModel):
         iterations = self.max_iter
         for step in range(1, self.max_iter + 1):
             iterations = step
-            distances = np.linalg.norm(X[:, None, :] - centers[None, :, :], axis=2)
-            labels = np.argmin(distances, axis=1)
+            squared = _squared_distances(X, centers)
+            labels = np.argmin(squared, axis=1)
             new_centers = centers.copy()
             for k in range(self.n_clusters):
                 members = X[labels == k]
@@ -105,11 +118,7 @@ class KMeans(ClusterMixin, BaseModel):
                     new_centers[k] = members.mean(axis=0)
             shift = float(np.sum((new_centers - centers) ** 2))
             centers = new_centers
-            inertia = float(
-                np.sum(
-                    np.min(np.linalg.norm(X[:, None, :] - centers[None, :, :], axis=2), axis=1) ** 2
-                )
-            )
+            inertia = float(np.sum(np.min(_squared_distances(X, centers), axis=1)))
             trace.append(inertia)
             if shift <= self.tol:
                 break
@@ -119,8 +128,7 @@ class KMeans(ClusterMixin, BaseModel):
         if self.cluster_centers_ is None:
             raise DataError("call fit before predict")
         X_arr = self._check_X(X)
-        distances = np.linalg.norm(X_arr[:, None, :] - self.cluster_centers_[None, :, :], axis=2)
-        return np.argmin(distances, axis=1)
+        return np.argmin(_squared_distances(X_arr, self.cluster_centers_), axis=1)
 
     def fit_predict(self, X: np.ndarray) -> np.ndarray:
         self.fit(X)

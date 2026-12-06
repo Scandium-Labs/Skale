@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.0 — Compatibility and Performance
+
+### Added
+
+- Compatibility tests for legacy experiment payloads, event JSON, import paths,
+  aliases and extras.
+- `docs/compatibility.md` with migration notes and deprecation policy.
+- `scripts/benchmark_performance.py` and `docs/performance.md`.
+
+### Changed
+
+- K-means now computes pairwise distances with the norm identity, replacing an
+  `O(n_samples × n_clusters × n_features)` temporary with an
+  `O(n_samples × n_clusters)` matrix. Results are validated against brute force.
+- Test count increased from 287 to 296.
+
+### Compatibility
+
+- `visualization`, `dashboard`, `reference`, `dev` and `all` are the supported
+  extras; `ui` and `app` remain removed.
+- `optimization` remains a US-spelling alias for `optimisation`.
+- Old experiment records and event JSON without schema versions load as version 1.
 ## 0.7.0 — Model Breadth
 
 ### Added

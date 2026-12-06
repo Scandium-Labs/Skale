@@ -17,6 +17,8 @@ nav:
       - Classical breadth: algorithms/classical_breadth.md
   - Evaluation guidance: evaluation.md
   - Experiments and artifacts: experiments.md
+  - Compatibility and migration: compatibility.md
+  - Performance notes: performance.md
   - Interactive Research Lab: dashboard.md
   - Neural networks:
       - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
@@ -41,6 +43,8 @@ nav:
       - 0.5.0 baseline: release-evidence/0.5-baseline.md
       - Release 0.7.0: release-evidence/release-0.7.md
       - 0.7.0 baseline: release-evidence/0.7-baseline.md
+      - Release 0.8.0: release-evidence/release-0.8.md
+      - 0.8.0 baseline: release-evidence/0.8-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

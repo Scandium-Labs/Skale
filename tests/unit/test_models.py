@@ -93,3 +93,14 @@ def test_pca_reconstruction_and_variance():
     reduced = PCA(n_components=2).fit(X)
     assert reduced.transform(X).shape == (200, 2)
     assert reduced.cumulative_variance_ratio[-1] <= 1.0 + 1e-9
+
+
+def test_kmeans_squared_distance_identity_matches_bruteforce():
+    from research_workbench.models.clustering.kmeans import _squared_distances
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(37, 5))
+    centers = rng.normal(size=(4, 5))
+    fast = _squared_distances(X, centers)
+    brute = np.sum((X[:, None, :] - centers[None, :, :]) ** 2, axis=2)
+    assert np.allclose(fast, brute, atol=1e-10)

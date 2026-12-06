@@ -22,10 +22,12 @@ from typing import Any
 
 import numpy as np
 
+from ..config import environment_snapshot
 from ..data.dataset import Dataset
 from ..data.splitting import stratified_split, train_test_split
 from ..evaluation.classification import accuracy_score, f1_score
 from ..evaluation.regression import mean_squared_error, r2_score
+from ..experiments.reproducibility import dataset_hash
 
 __all__ = ["Benchmark", "BenchmarkResults", "ModelRun", "default_metrics"]
 
@@ -95,6 +97,53 @@ class BenchmarkResults:
             for model, metrics in timing.items()
         }
 
+    def timing_summary(self) -> dict[str, dict[str, float]]:
+        """Distribution summaries for fitting and inference time (milliseconds)."""
+
+        summary: dict[str, dict[str, float]] = {}
+        for model in sorted({run.model for run in self.runs}):
+            rows = [run for run in self.runs if run.model == model]
+            train = np.array([run.train_seconds for run in rows], dtype=float) * 1000
+            predict = np.array([run.predict_seconds for run in rows], dtype=float) * 1000
+            memory = np.array(
+                [run.peak_memory_mb for run in rows if run.peak_memory_mb is not None],
+                dtype=float,
+            )
+            summary[model] = {
+                "train_mean_ms": float(np.mean(train)),
+                "train_median_ms": float(np.median(train)),
+                "train_p95_ms": float(np.quantile(train, 0.95)),
+                "predict_mean_ms": float(np.mean(predict)),
+                "predict_median_ms": float(np.median(predict)),
+                "predict_p95_ms": float(np.quantile(predict, 0.95)),
+                "peak_memory_mb": float(np.mean(memory)) if memory.size else float("nan"),
+                "n_runs": float(len(rows)),
+            }
+        return summary
+
+    def statistical_compare(
+        self,
+        baseline_model: str,
+        metrics: list[str] | None = None,
+        alpha: float = 0.05,
+        correction: str = "holm",
+        bootstrap_repetitions: int = 5000,
+        seed: int | None = 0,
+    ):
+        """Paired comparisons against a baseline model, corrected per metric."""
+
+        from .statistics import compare_models
+
+        return compare_models(
+            self,
+            baseline_model=baseline_model,
+            metrics=metrics,
+            alpha=alpha,
+            correction=correction,
+            bootstrap_repetitions=bootstrap_repetitions,
+            seed=seed,
+        )
+
     def compare(self) -> str:
         """Plain-text comparison table: ``mean ± std`` per metric."""
 
@@ -112,14 +161,19 @@ class BenchmarkResults:
                 row += f"{entry.get('mean', float('nan')):>12.4f} ± {entry.get('std', 0.0):<5.3f}"
             lines.append(row)
         lines.append("")
+        timing = self.timing_summary()
         for model in models:
-            rows = [run for run in self.runs if run.model == model]
-            train = np.mean([run.train_seconds for run in rows])
-            predict = np.mean([run.predict_seconds for run in rows])
-            memory = [run.peak_memory_mb for run in rows if run.peak_memory_mb is not None]
-            memory_text = f"{np.mean(memory):.1f} MB" if memory else "not measured"
+            values = timing[model]
+            memory_text = (
+                f"{values['peak_memory_mb']:.1f} MB"
+                if np.isfinite(values["peak_memory_mb"])
+                else "not measured"
+            )
             lines.append(
-                f"  {model}: train {train * 1000:.1f} ms, predict {predict * 1000:.2f} ms, peak {memory_text}"
+                f"  {model}: train median {values['train_median_ms']:.1f} ms "
+                f"(p95 {values['train_p95_ms']:.1f}), "
+                f"predict median {values['predict_median_ms']:.2f} ms "
+                f"(p95 {values['predict_p95_ms']:.2f}), peak {memory_text}"
             )
         return "\n".join(lines)
 
@@ -142,15 +196,27 @@ class BenchmarkResults:
         fig.tight_layout()
         return fig
 
-    def report(self, path: str | Path = "benchmark_report.html", fmt: str | None = None) -> Path:
+    def report(
+        self,
+        path: str | Path = "benchmark_report.html",
+        fmt: str | None = None,
+        baseline_model: str | None = None,
+        metrics: list[str] | None = None,
+        alpha: float = 0.05,
+    ) -> Path:
         from .reports import render_html, render_markdown
 
+        statistical = (
+            self.statistical_compare(baseline_model, metrics=metrics, alpha=alpha)
+            if baseline_model is not None
+            else None
+        )
         path = Path(path)
         fmt = fmt or path.suffix.lstrip(".").lower() or "html"
         if fmt in {"md", "markdown"}:
-            text = render_markdown(self)
+            text = render_markdown(self, statistical=statistical)
         elif fmt == "html":
-            text = render_html(self)
+            text = render_html(self, statistical=statistical)
         else:
             raise ValueError(f"unsupported report format {fmt!r}")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -165,6 +231,7 @@ class BenchmarkResults:
             "protocol": self.protocol,
             "runs": [run.to_dict() for run in self.runs],
             "aggregate": self.aggregate(),
+            "timing": self.timing_summary(),
         }
 
 
@@ -269,6 +336,13 @@ class Benchmark:
                 "n_train": self.train_set.n_samples,
                 "n_test": self.test_set.n_samples,
                 "same_split_for_all_models": True,
+                "train_dataset_hash": dataset_hash(self.train_set.X, self.train_set.y),
+                "test_dataset_hash": dataset_hash(self.test_set.X, self.test_set.y),
+                "environment": environment_snapshot(),
+                "metric_definitions": {
+                    name: getattr(metric, "__name__", repr(metric))
+                    for name, metric in self.metrics.items()
+                },
             },
         )
 

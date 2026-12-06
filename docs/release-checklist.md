@@ -1,4 +1,4 @@
-# Release checklist — 0.4.0 (Research Workflow)
+# Release checklist — 0.5.0 (Benchmarking and Statistical Comparison)
 
 ## Gate A — Installability
 
@@ -30,6 +30,8 @@
 - [x] Evaluation results carry split identity and metric metadata.
 - [x] Diagnostics provide evidence, limitations and proposed experiments.
 - [x] Experiment records include split manifest and artifact references.
+- [x] Benchmarks use paired seeds with confidence intervals and effect sizes.
+- [x] Multiple comparisons receive Holm correction within each metric.
 - [x] Proposals require approval and never execute themselves.
 
 ## Gate E — Observability

@@ -85,3 +85,54 @@ Mean and standard deviation are descriptive. With few repetitions they do not es
 5. Never tune on the test set.
 
 The workbench provides `paired_t_test`, `welch_t_test`, `bootstrap_ci` and `cohens_d` in `research_workbench.evaluation`.
+
+## Statistical comparison (0.5.0)
+
+Aggregates are descriptive. For paired comparisons, use seeds as pairs and report
+an interval and effect size, not only a p-value.
+
+```python
+comparison = results.statistical_compare(
+    baseline_model="logistic-fast",
+    metrics=["accuracy"],
+    alpha=0.05,
+    correction="holm",
+)
+print(comparison["accuracy"].summary())
+
+results.report("benchmark.html", baseline_model="logistic-fast")
+```
+
+What is computed for each candidate:
+
+- mean paired difference (candidate − baseline);
+- bootstrap percentile confidence interval for that difference;
+- paired t-test p-value;
+- paired effect size `d_z = mean(difference) / std(difference)`;
+- Holm–Bonferroni adjusted p-value across candidates within the same metric.
+
+Requirements and limits:
+
+- models must share the same seed schedule; comparisons are matched by seed;
+- at least two paired runs are required;
+- small repetition counts give wide intervals and unstable p-values;
+- correction is applied within one metric, not across unrelated metrics;
+- statistical significance is **not** practical importance;
+- test data must not be reused for model selection.
+
+## Timing distributions
+
+`results.timing_summary()` reports mean, median and p95 for fitting and inference,
+plus mean peak memory where measured. The text report shows median and p95 rather
+than a single wall-clock number. Timing remains sensitive to machine load.
+
+## Protocol metadata
+
+Every result stores:
+
+- train/test dataset hashes;
+- split sizes and test fraction;
+- seed, repetitions and warm-up policy;
+- metric callable names;
+- environment snapshot (Python, libraries, platform, GPU availability);
+- the fact that one split is reused by every model.

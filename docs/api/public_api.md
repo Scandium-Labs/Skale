@@ -142,7 +142,11 @@ carry split identity, task, metric direction, sample count and schema version.
 | --- | --- |
 | `Benchmark`, `BenchmarkResults`, `ModelRun`, `default_metrics` | stable |
 | `BenchmarkResults.compare`, `.plot`, `.report`, `.to_dict` | stable; JSON includes `schema_version: 1` |
-| statistical comparison helpers | not yet integrated; use `evaluation` tests directly |
+| `BenchmarkResults.statistical_compare`, `.timing_summary` | stable |
+| `StatisticalComparison`, `ModelComparison` | experimental |
+| `paired_difference_statistics`, `holm_bonferroni`, `compare_models` | experimental |
+| Protocol hashes, metric definitions, environment snapshot | stable fields |
+| Statistical significance semantics | documented; not practical importance |
 | timing/memory fields | stable; semantics documented as machine-load sensitive |
 
 ## `visualization`
@@ -206,3 +210,11 @@ carry split identity, task, metric direction, sample count and schema version.
   `evaluations` and `parent_experiment_id`.
 - The registry records `schema_version` and rejects unsupported versions.
 - Artifact integrity is explicit through `verify_artifact`.
+
+
+## Compatibility notes for 0.5.0
+
+- Benchmark reports can include paired statistical comparisons when a baseline
+  model is supplied.
+- Timing summaries use median/p95 in addition to means.
+- Protocol metadata records split hashes, metric definitions and environment.

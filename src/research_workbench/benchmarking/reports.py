@@ -7,7 +7,7 @@ from html import escape
 __all__ = ["render_markdown", "render_html"]
 
 
-def render_markdown(results) -> str:
+def render_markdown(results, statistical=None) -> str:
     aggregate = results.aggregate()
     models = sorted(aggregate)
     lines = [
@@ -41,6 +41,29 @@ def render_markdown(results) -> str:
         memories = [run.peak_memory_mb for run in rows if run.peak_memory_mb is not None]
         memory = f"{sum(memories) / len(memories):.1f} MB" if memories else "not measured"
         lines.append(f"| {model} | {train:.1f} | {predict:.2f} | {memory} |")
+    if statistical:
+        lines += [
+            "",
+            "## Statistical comparison",
+            "",
+            "| Metric | Baseline | Candidate | Δ | 95% CI | p | adjusted p | d_z | significant |",
+            "|---|---|---|---:|---|---:|---:|---:|:---:|",
+        ]
+        for metric, comparison in statistical.items():
+            for row in comparison.comparisons:
+                lines.append(
+                    f"| {metric} | {row.baseline} | {row.candidate} | "
+                    f"{row.mean_difference:+.4f} | "
+                    f"[{row.ci_lower:+.4f}, {row.ci_upper:+.4f}] | "
+                    f"{row.p_value:.4g} | {row.adjusted_p_value:.4g} | "
+                    f"{row.effect_size:+.2f} | {'yes' if row.significant else 'no'} |"
+                )
+        lines += [
+            "",
+            "Paired by seed; Holm–Bonferroni correction applied within each metric. "
+            "Significance is not a claim of practical importance.",
+        ]
+
     lines += [
         "",
         "## Protocol notes",
@@ -53,7 +76,7 @@ def render_markdown(results) -> str:
     return "\n".join(lines)
 
 
-def render_html(results) -> str:
+def render_html(results, statistical=None) -> str:
     aggregate = results.aggregate()
     models = sorted(aggregate)
     header = "".join(f"<th>{escape(name)}</th>" for name in results.metric_names)
@@ -73,6 +96,32 @@ def render_html(results) -> str:
         timing_rows.append(
             f"<tr><th>{escape(model)}</th><td>{train:.1f}</td><td>{predict:.2f}</td></tr>"
         )
+    statistical_html = ""
+    if statistical:
+        rows_html = []
+        for metric, comparison in statistical.items():
+            for row in comparison.comparisons:
+                rows_html.append(
+                    "<tr>"
+                    f"<td>{escape(metric)}</td><td>{escape(row.baseline)}</td>"
+                    f"<td>{escape(row.candidate)}</td>"
+                    f"<td>{row.mean_difference:+.4f}</td>"
+                    f"<td>[{row.ci_lower:+.4f}, {row.ci_upper:+.4f}]</td>"
+                    f"<td>{row.p_value:.4g}</td><td>{row.adjusted_p_value:.4g}</td>"
+                    f"<td>{row.effect_size:+.2f}</td>"
+                    f"<td>{'yes' if row.significant else 'no'}</td>"
+                    "</tr>"
+                )
+        statistical_html = (
+            "<h2>Statistical comparison</h2>"
+            "<table><thead><tr><th>Metric</th><th>Baseline</th><th>Candidate</th>"
+            "<th>Δ</th><th>95% CI</th><th>p</th><th>adjusted p</th><th>d_z</th>"
+            "<th>significant</th></tr></thead><tbody>"
+            + "".join(rows_html)
+            + "</tbody></table><p class='note'>Paired by seed; Holm–Bonferroni "
+            "correction within each metric. Significance is not practical importance.</p>"
+        )
+
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Benchmark report</title>
@@ -90,6 +139,7 @@ thead th {{ background: #eef2f7; }}
 <p class="note">{results.repetitions} repetitions, {results.protocol.get("n_train")} train /
 {results.protocol.get("n_test")} test rows, identical split for every model.</p>
 <table><thead><tr><th>Model</th>{header}</tr></thead><tbody>{"".join(rows)}</tbody></table>
+{statistical_html}
 <h2>Timing (mean)</h2>
 <table><thead><tr><th>Model</th><th>Train (ms)</th><th>Predict (ms)</th></tr></thead>
 <tbody>{"".join(timing_rows)}</tbody></table>

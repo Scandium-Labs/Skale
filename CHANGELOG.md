@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.5.0 — Benchmarking and Statistical Comparison
+
+### Added
+
+- Paired benchmark comparisons by seed with bootstrap confidence intervals,
+  paired t-tests and effect size `d_z`.
+- Holm–Bonferroni correction within each metric for multiple model comparisons.
+- `BenchmarkResults.statistical_compare()` and statistical sections in
+  Markdown/HTML reports.
+- Timing distributions: mean, median and p95 for fitting/inference, plus mean
+  peak memory.
+- Benchmark protocol metadata: train/test hashes, metric definitions and an
+  environment snapshot.
+- ADR 010 and updated benchmarking documentation.
+
+### Changed
+
+- Benchmark text reports show median and p95 timing rather than only means.
+- Test count increased from 262 to 270.
+
+### Notes
+
+- Statistical significance is not practical importance.
+- Comparisons require the same seed schedule and at least two paired runs.
+- Test data remains excluded from model selection.
 ## 0.4.0 — Research Workflow
 
 ### Added

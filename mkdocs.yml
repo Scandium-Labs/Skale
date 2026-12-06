@@ -69,6 +69,7 @@ nav:
       - Release 1.5.0: release-evidence/release-1.5.md
       - 1.5.0 baseline: release-evidence/1.5-baseline.md
       - Release 1.6.0: release-evidence/release-1.6.md
+      - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md
 markdown_extensions:
   - admonition

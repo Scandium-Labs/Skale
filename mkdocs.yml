@@ -19,6 +19,7 @@ nav:
       - Classical completion: algorithms/classical_completion.md
   - Evaluation guidance: evaluation.md
   - Experiments and artifacts: experiments.md
+  - Model cards: model_cards.md
   - Stability policy: stability.md
   - Compatibility and migration: compatibility.md
   - Performance notes: performance.md
@@ -67,6 +68,8 @@ nav:
       - 1.4.0 baseline: release-evidence/1.4-baseline.md
       - Release 1.5.0: release-evidence/release-1.5.md
       - 1.5.0 baseline: release-evidence/1.5-baseline.md
+      - Release 1.6.0: release-evidence/release-1.6.md
+      - 1.6.0 baseline: release-evidence/1.6-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

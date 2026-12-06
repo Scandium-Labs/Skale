@@ -18,6 +18,7 @@ __all__ = [
     "seed_everything",
     "ReproducibilityRecord",
     "split_manifest",
+    "compare_split_manifests",
 ]
 
 
@@ -122,3 +123,37 @@ def split_manifest(
                     entry["target_max"] = float(np.max(y_arr.astype(float)))
         manifest["splits"][name] = entry  # type: ignore[index]
     return manifest
+
+
+def compare_split_manifests(
+    left: dict[str, object],
+    right: dict[str, object],
+) -> dict[str, object]:
+    """Compare two split manifests field by field.
+
+    Returns per-split differences in hash, sample count and class counts.  A
+    difference means the runs are not directly comparable under the same split.
+    """
+
+    left_splits = left.get("splits", {}) if isinstance(left, dict) else {}
+    right_splits = right.get("splits", {}) if isinstance(right, dict) else {}
+    names = sorted(set(left_splits) | set(right_splits))
+    differences: dict[str, object] = {}
+    for name in names:
+        left_entry = left_splits.get(name, {}) if isinstance(left_splits, dict) else {}
+        right_entry = right_splits.get(name, {}) if isinstance(right_splits, dict) else {}
+        fields = {}
+        for field_name in ("dataset_hash", "n_samples", "class_counts"):
+            if left_entry.get(field_name) != right_entry.get(field_name):
+                fields[field_name] = {
+                    "left": left_entry.get(field_name),
+                    "right": right_entry.get(field_name),
+                }
+        if fields:
+            differences[name] = fields
+    return {
+        "compatible": not differences,
+        "differences": differences,
+        "seed_left": left.get("seed") if isinstance(left, dict) else None,
+        "seed_right": right.get("seed") if isinstance(right, dict) else None,
+    }

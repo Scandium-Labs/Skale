@@ -142,6 +142,7 @@ carry split identity, task, metric direction, sample count and schema version.
 | --- | --- |
 | `Experiment`, `new_experiment_id`, `utc_now` | stable (`schema_version: 1`) |
 | `Experiment.to_manifest()` | stable (`schema_version: 1`) |
+| `compare_split_manifests` | stable |
 | `Experiment.record_evaluation`, `Experiment.record_artifact` | stable |
 | `split_manifest` | stable |
 | `verify_artifact` | stable |
@@ -195,6 +196,7 @@ carry split identity, task, metric direction, sample count and schema version.
 | --- | --- |
 | `build_report`, `ExperimentReport` | stable |
 | `render_experiment_markdown`, `render_experiment_html`, `render_json` | stable |
+| `render_model_card`, `save_model_card` | stable |
 | `to_serialisable` | experimental helper |
 
 ## `cli`
@@ -322,3 +324,10 @@ carry split identity, task, metric direction, sample count and schema version.
 - Search uses cross-validation; test data is never used for selection.
 - Robustness remains perturbation-family specific; adversarial attacks are
   deferred.
+
+
+## Compatibility notes for 1.6.0
+
+- Added evidence-based model cards and split-manifest comparison.
+- Model cards format recorded evidence only; they do not compute metrics or claim
+  causality.

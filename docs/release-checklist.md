@@ -1,4 +1,4 @@
-# Release checklist — 1.5.0 (Recurrent, Decoder, Search, Robustness)
+# Release checklist — 1.6.0 (Model Cards and Split Comparison)
 
 ## Gate A — Installability
 
@@ -6,30 +6,24 @@
 - [x] Extras remain separate.
 - [x] Wheel and sdist build.
 
-## Gate B — Neural contracts
+## Gate B — Reporting
 
-- [x] RNN/GRU/LSTM shapes, final-only output and initial state.
-- [x] Finite recurrent gradients and a finite-difference check.
-- [x] Cross-attention shapes and memory dependence.
-- [x] Decoder causal mask and finite gradients.
-- [x] Scope documented (Python loops, no packing).
+- [x] Model card uses recorded evidence only.
+- [x] Missing evidence is reported as missing.
+- [x] Config, metrics, diagnostics, artifacts and limitations are included.
+- [x] Save-to-file works.
+- [x] Split comparison detects hash/count/seed differences.
 
-## Gate C — Research workflow
+## Gate C — Correctness
 
-- [x] Grid and random search use cross-validation.
-- [x] SearchResult records metric/direction/best config.
-- [x] Missing-value robustness reports drop.
-- [x] Distribution-shift evaluation reports reference/shifted/delta.
+- [x] Card content tested.
+- [x] Optional evaluation inclusion tested.
+- [x] Missing-diagnostics path tested.
+- [x] Split comparison compatibility tested.
+- [x] No metrics recalculated during rendering.
 
 ## Gate D — Release integrity
 
 - [x] Tests, lint, format, compile and secret scan pass.
-- [x] Examples execute.
 - [x] Changelog and release evidence recorded.
 - [x] API inventory and docs updated.
-
-## Deferred
-
-- Adversarial attacks with a formal threat model.
-- Bayesian/evolutionary search and nested CV.
-- Variable-length sequence packing and large-scale transformer training.

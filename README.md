@@ -2,7 +2,7 @@
 
 A transparent, from-scratch research environment for **understanding, implementing, visualising, evaluating, and diagnosing** machine learning models.
 
-**Current release: 1.5.0** — API-stable Python research library with recurrent layers, decoder/cross-attention, hyperparameter search and extended robustness. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 1.6.0** — API-stable Python research library with recurrent layers, decoder/cross-attention, hyperparameter search and extended robustness. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 
@@ -30,11 +30,11 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **Diagnostics** | ✅ | 12 evidence-based rules, severity/confidence, limitations, ranked experiment proposals |
 | **Experiments** | ✅ | Manifest schema, split hashes, artifacts, registry, ablation/grid/random search |
 | **AI assistant** | ✅ | Read-only context, validated structured explanations, offline by default, never executes code |
-| **Reporting** | ✅ | Markdown, standalone HTML, JSON |
+| **Reporting** | ✅ | Markdown, HTML, JSON and evidence-based model cards |
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 | **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-**353 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+**357 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
 ### Deliberately not built yet
 
@@ -50,7 +50,7 @@ cd ai-research-workbench
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"  # includes all test extras
 
-pytest                       # 353 tests
+pytest                       # 357 tests
 rw version
 ```
 
@@ -238,7 +238,7 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 353 tests
+pytest                                   # 357 tests
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting

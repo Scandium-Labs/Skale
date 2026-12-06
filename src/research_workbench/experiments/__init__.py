@@ -12,6 +12,7 @@ from .experiment import Experiment, new_experiment_id, utc_now
 from .registry import ExperimentRegistry, ablation_grid
 from .reproducibility import (
     ReproducibilityRecord,
+    compare_split_manifests,
     config_snapshot,
     dataset_hash,
     reproducibility_record,
@@ -34,6 +35,7 @@ __all__ = [
     "ExperimentRegistry",
     "ablation_grid",
     "ReproducibilityRecord",
+    "compare_split_manifests",
     "config_snapshot",
     "dataset_hash",
     "reproducibility_record",

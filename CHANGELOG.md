@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.6.0 — Model Cards and Split Comparison
+
+### Added
+
+- `render_model_card` / `save_model_card` generating Markdown from recorded
+  experiment evidence, metrics, diagnostics, artifacts and limitations.
+- `compare_split_manifests` for detecting incompatible dataset splits.
+- Tests for model cards and split comparison.
+- Model-card documentation and updated reporting API inventory.
+
+### Changed
+
+- Test count increased from 353 to 357.
+
+### Notes
+
+Model cards are generated from recorded evidence only. They do not compute new
+metrics, claim causality, or replace a reproducibility audit.
 ## 1.5.0 — Recurrent Layers, Decoders, Search and Robustness
 
 ### Added

@@ -1,0 +1,95 @@
+# Stability policy — 1.0.0
+
+1.0.0 marks the public Python contracts as stable. It does **not** claim that the
+library is a production-scale training framework.
+
+## What 1.0 means
+
+- Documented public imports will not be removed or renamed without a major
+  version bump.
+- Result schemas (`EvaluationResult`, `DiagnosticResult`, `Experiment` manifest,
+  events, snapshots) are versioned. Unsupported versions fail explicitly.
+- The core workflow — data, model, training, events, evaluation, diagnostics,
+  experiments, reports — is usable from Python without the dashboard or an AI
+  provider.
+- Behaviour changes that alter results (metric definitions, optimiser defaults,
+  threshold defaults) are documented in the changelog.
+
+## Stability tiers
+
+| Tier | Meaning |
+| --- | --- |
+| **stable** | Part of the 1.0 contract. Breaking changes require a major release. |
+| **experimental** | Usable, but may change in a minor release. Pin the version. |
+| **internal** | Implementation detail; no compatibility promise. |
+| **deprecated** | Kept for compatibility; removal is announced. |
+
+The authoritative list is [api/public_api.md](api/public_api.md).
+
+## Stable core
+
+- `math_engine`: numerical calculus, linear algebra, probability, statistics,
+  optimisation and stability helpers.
+- `data`: `Dataset`, splits, scalers, synthetic generators, validation.
+- `models`: linear/logistic regression, k-means, PCA, KNN, Gaussian NB, decision
+  trees, random forests.
+- `neural_networks`: `Tensor`, `Parameter`, `Module`, `Sequential`, layers,
+  activations, losses, initialisers, optimisers, target-shape policy.
+- `training`: `Trainer`, `History`, callbacks, checkpoints, event stream,
+  recording policy and snapshots (schema v1).
+- `evaluation`: metric functions, typed `EvaluationResult`, evaluators,
+  calibration.
+- `diagnostics`: deterministic rules, `DiagnosticResult`, thresholds,
+  limitations and recommendations.
+- `experiments`: `Experiment`, manifests, split manifests, registry, artifacts,
+  reproducibility helpers.
+- `benchmarking`: protocol, repeated-seed runner, paired statistics and reports.
+- `reporting`: Markdown, HTML, JSON.
+
+## Experimental surfaces
+
+- Optional AI provider adapters and assistant context construction.
+- Interactive visualisation convenience functions may gain new backends; existing
+  documented functions keep their return types.
+- `neural_networks.graph_description`/`topological_order` inspection helpers.
+- `ablation_grid` convenience helper.
+- Dashboard (`app/`) is a demonstration client, not a stable package API.
+
+## Internal surfaces
+
+- `Tensor._prev` / `_backward` graph internals.
+- SQLite table definitions and migration internals.
+- `visualization._deps`.
+- Provider transport details.
+- Private helper functions not exported from a package `__init__`.
+
+## Versioning
+
+- **Major:** breaking public API or result-schema changes.
+- **Minor:** additive features; experimental APIs may change.
+- **Patch:** bug fixes and compatible corrections.
+
+During 0.x we already documented migrations. From 1.0 onward, deprecations remain
+functional for at least one minor release and are listed in `CHANGELOG.md` and
+`docs/compatibility.md`.
+
+## Support matrix
+
+- Python 3.11, 3.12, 3.13.
+- Core dependencies: NumPy, SciPy, Pandas, Typer.
+- Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
+- Windows/macOS are not part of the tested CI matrix; the code avoids platform
+  specific paths but this is not a guarantee.
+
+## Reproducibility
+
+Seeds, dataset hashes, split manifests, package versions and environment
+snapshots are recorded. Bitwise reproduction across hardware, BLAS versions,
+thread counts or GPU kernels is not guaranteed.
+
+## Non-goals
+
+- Production distributed training.
+- A replacement for PyTorch or scikit-learn.
+- Autonomous AI changes to models or experiments.
+- Bit-for-bit reproducibility across all platforms.

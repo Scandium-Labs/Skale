@@ -92,11 +92,11 @@ required for CSV loading.
 | `Trainer`, `History` | stable |
 | `Callback`, `EarlyStopping`, `ProgressLogger` | stable |
 | `Checkpoint`, `save_checkpoint`, `load_checkpoint` | stable |
-| `EventStream`, `EventType`, `TrainingEvent` | experimental (schema v1) |
-| `RecordingPolicy`, `Snapshot`, `SnapshotStore` | experimental (schema v1) |
-| `Trainer.event_stream`, `Trainer.snapshots`, `Trainer.status`, `Trainer.last_error` | stable accessors; event/snapshot payloads experimental |
-| `training.events` JSONL format | experimental, versioned |
-| `training.recording` NPZ layout | experimental, versioned |
+| `EventStream`, `EventType`, `TrainingEvent` | stable (schema v1) |
+| `RecordingPolicy`, `Snapshot`, `SnapshotStore` | stable (schema v1) |
+| `Trainer.event_stream`, `Trainer.snapshots`, `Trainer.status`, `Trainer.last_error` | stable; payloads versioned (schema v1) |
+| `training.events` JSONL format | stable, versioned |
+| `training.recording` NPZ layout | stable, versioned |
 
 Events and snapshots are versioned (`schema_version: 1`). A future schema change
 must reject unsupported versions rather than silently reinterpret data.
@@ -149,8 +149,8 @@ carry split identity, task, metric direction, sample count and schema version.
 | `Benchmark`, `BenchmarkResults`, `ModelRun`, `default_metrics` | stable |
 | `BenchmarkResults.compare`, `.plot`, `.report`, `.to_dict` | stable; JSON includes `schema_version: 1` |
 | `BenchmarkResults.statistical_compare`, `.timing_summary` | stable |
-| `StatisticalComparison`, `ModelComparison` | experimental |
-| `paired_difference_statistics`, `holm_bonferroni`, `compare_models` | experimental |
+| `StatisticalComparison`, `ModelComparison` | stable (assumptions documented) |
+| `paired_difference_statistics`, `holm_bonferroni`, `compare_models` | stable (assumptions documented) |
 | Protocol hashes, metric definitions, environment snapshot | stable fields |
 | Statistical significance semantics | documented; not practical importance |
 | timing/memory fields | stable; semantics documented as machine-load sensitive |
@@ -159,7 +159,7 @@ carry split identity, task, metric direction, sample count and schema version.
 
 | Entry point | Status |
 | --- | --- |
-| plotting functions exported from `research_workbench.visualization` | experimental |
+| plotting functions exported from `research_workbench.visualization` | stable API; backends optional |
 | Matplotlib/Plotly imports | optional (`visualization` extra), loaded at call time |
 | returned Matplotlib/Plotly objects | backend-native; no Streamlit objects |
 | `visualization._deps` | internal |
@@ -243,3 +243,11 @@ carry split identity, task, metric direction, sample count and schema version.
   tests.
 - Supported extras are `visualization`, `dashboard`, `reference`, `dev`, `all`.
 - Performance is correctness-first; Conv2D/MaxPool2D remain loop-based.
+
+
+## Compatibility notes for 1.0.0
+
+- Core workflow, result schemas, event/snapshot model and documented extension
+  interfaces are stable.
+- Optional assistant context/proposals and the dashboard remain experimental.
+- `docs/stability.md` defines the stability tiers and support matrix.

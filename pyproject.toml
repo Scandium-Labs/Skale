@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-research-workbench"
-version = "0.8.0"
+version = "1.0.0"
 description = "A transparent, from-scratch research workbench for understanding, experimenting with, and diagnosing machine learning models."
 readme = "README.md"
 license = { text = "MIT" }
@@ -20,7 +20,7 @@ keywords = [
     "diagnostics",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Education",
     "License :: OSI Approved :: MIT License",

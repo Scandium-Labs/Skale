@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.0 — Stable Python Library
+
+### Stability
+
+- Public core APIs, result schemas, event/snapshot model and documented extension
+  interfaces are declared stable.
+- `docs/stability.md` defines stable/experimental/internal tiers, the support
+  matrix and the versioning policy.
+- A public stability test asserts that the documented stable inventory remains
+  importable.
+
+### Verification
+
+- Test count increased from 296 to 297.
+- Clean base wheel install requires only NumPy, SciPy, Pandas and Typer.
+- Dashboard and AI providers remain optional.
+- No breaking public API changes in this release.
+
+### Notes
+
+1.0 means the Python contracts are stable. It does not claim production-scale
+distributed training or a replacement for PyTorch/scikit-learn.
 ## 0.8.0 — Compatibility and Performance
 
 ### Added

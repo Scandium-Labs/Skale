@@ -199,10 +199,12 @@ src/research_workbench/
 - Evidence-grounded prompts with explicit safety rules.
 - Proposal-only recommendations.
 
-### Phase 8 — Product interface ⬜ (not started)
+### Phase 8 — Product interface ✅ MVP
 
-- Optional Streamlit dashboard (library must remain independent).
-- Architecture explorer, animation viewer, experiment comparison UI.
+- Optional Streamlit Lab in `app/`, calling a typed facade.
+- Math Explorer, Optimisation Lab, Model Studio, Diagnosis Lab, Experiment Compare, Assistant.
+- AppTest coverage for all pages and a full Model Studio run.
+- Remaining: cancellation, job queue, authentication, architecture editor.
 
 ### Later modules ⬜
 
@@ -301,7 +303,7 @@ Experiment.create(name, config=None, seed=42, **metadata)
 | Assistant | offline routing, provider fallback, approval semantics |
 | Integration | complete workflow to report |
 
-Current result: **214 passed**.
+Current result: **230 passed**.
 
 Run:
 
@@ -327,7 +329,7 @@ ruff check src tests
 - [x] Offline-capable assistant with optional providers.
 - [x] CLI and documentation.
 - [x] Target-shape policy, extreme-logit tests, optimiser state isolation, trainer lifecycle status, property-based tests and optional reference comparisons (Milestone 1).
-- [ ] Optional dashboard (Phase 8).
+- [x] Optional dashboard MVP (Phase 8): six workflows, facade boundary, AppTest coverage.
 
 ---
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — Milestone 3 interactive lab MVP
+
+### Added
+
+- Optional Streamlit Research Lab (`app/`) with Home, Math Explorer,
+  Optimisation Lab, Model Studio, Diagnosis Lab, Experiment Compare and Assistant.
+- Typed facade (`app/services/workbench_facade.py`) so pages never import tensor
+  internals or recompute metrics.
+- `ui` extra and `docs/dashboard.md`.
+- Facade tests and Streamlit AppTest coverage, including a full Model Studio run.
+
+### Fixed
+
+- `visualization.plot_loss_surface` now adapts an `Objective` vector function to
+  the scalar `f(x, y)` grid expected by the surface/contour helpers.
+
+### Changed
+
+- Test count increased from 214 to 230.
+
 ## Unreleased — Milestone 2 observability
 
 ### Added

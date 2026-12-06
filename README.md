@@ -28,12 +28,13 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **AI assistant** | ✅ | Provider-independent, offline by default, evidence-grounded, never executes code |
 | **Reporting** | ✅ | Markdown, standalone HTML, JSON |
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
+| **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-**214 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+**230 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
 ### Deliberately not built yet
 
-CNNs, RNNs, transformers, reinforcement learning, a Streamlit dashboard, SHAP/UMAP, distributed training, and autonomous AI agents. The architecture allows them; the first release prioritises correctness and transparency over breadth. See [GUIDE.md](GUIDE.md) for the full roadmap.
+CNNs, RNNs, transformers, reinforcement learning, SHAP/UMAP, distributed training, hyperparameter search and autonomous AI agents. The architecture allows them; the first release prioritises correctness and transparency over breadth. See [GUIDE.md](GUIDE.md) for the full roadmap.
 
 ---
 
@@ -45,7 +46,7 @@ cd ai-research-workbench
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest                       # 214 tests
+pytest                       # 230 tests
 rw version
 ```
 
@@ -177,6 +178,18 @@ rw benchmark --repetitions 3
 
 `rw demo` runs the complete workflow — synthetic data, train/validation/test splits, MLP training, evaluation, diagnostics, experiment registry, and an HTML report — in a few seconds.
 
+## Interactive Research Lab (optional)
+
+```bash
+pip install -e ".[ui]"
+streamlit run app/Home.py
+```
+
+Pages: Math Explorer, Optimisation Lab, Model Studio, Diagnosis Lab, Experiment
+Compare and an offline Assistant. The dashboard calls a service facade; it never
+recomputes metrics or reaches into tensor internals. Training starts only from an
+explicit click, and AI is disabled by default. See `docs/dashboard.md`.
+
 ---
 
 ## Design principles
@@ -207,6 +220,11 @@ src/research_workbench/
 ├── assistant/        providers, context builders, offline explanations
 ├── reporting/        Markdown, HTML, JSON reports
 └── cli/              Typer commands
+
+app/                    Optional Streamlit interface (Phase 8 MVP)
+├── Home.py
+├── pages/              six focused workflows
+└── services/           typed facade and view models
 ```
 
 See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
@@ -216,7 +234,7 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 214 tests
+pytest                                   # 230 tests
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting

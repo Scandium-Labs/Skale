@@ -14,6 +14,7 @@ nav:
   - Algorithms:
       - Logistic regression: algorithms/logistic_regression.md
   - Evaluation guidance: evaluation.md
+  - Interactive Research Lab: dashboard.md
   - Neural networks:
       - Autodiff and MLPs: neural_networks/autodiff_and_mlp.md
   - Observability: observability.md
@@ -25,6 +26,7 @@ nav:
       - Baseline: release-evidence/baseline.md
       - Milestone 1 hardening: release-evidence/milestone-1.md
       - Milestone 2 observability: release-evidence/milestone-2.md
+      - Milestone 3 interactive lab: release-evidence/milestone-3.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

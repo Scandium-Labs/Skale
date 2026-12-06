@@ -1,4 +1,4 @@
-.PHONY: install test test-numerical lint format check examples verify scan-secrets clean
+.PHONY: install test test-numerical test-ui ui lint format check examples verify scan-secrets clean
 
 install:
 	python -m pip install -e ".[dev]"
@@ -8,6 +8,12 @@ test:
 
 test-numerical:
 	python -m pytest tests/numerical
+
+test-ui:
+	python -m pytest tests/integration/test_app_pages.py
+
+ui:
+	streamlit run app/Home.py
 
 lint:
 	python -m ruff check .

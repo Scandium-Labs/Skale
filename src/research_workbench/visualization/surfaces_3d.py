@@ -102,11 +102,15 @@ def plot_loss_surface(
     from ..math_engine.optimisation import get_objective
 
     obj = get_objective(objective)
+
+    def scalar_objective(a, b):
+        return obj.value(np.array([a, b]))
+
     if kind == "contour":
-        return plot_contour_2d(obj.function, obj.domain, obj.domain, resolution, path)
+        return plot_contour_2d(scalar_objective, obj.domain, obj.domain, resolution, path)
 
     go = _go()
-    xx, yy, zz = _grid(obj.function, obj.domain, obj.domain, resolution)
+    xx, yy, zz = _grid(scalar_objective, obj.domain, obj.domain, resolution)
     figure = go.Figure(data=[go.Surface(x=xx, y=yy, z=zz, colorscale="Viridis", opacity=0.9)])
     if path is not None:
         path = np.asarray(path)

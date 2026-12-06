@@ -50,7 +50,7 @@ dev = [
 reference = ["scikit-learn>=1.3", "torch>=2.0"]
 app = ["streamlit>=1.30"]
 ui = ["streamlit>=1.30"]
-all = ["ai-research-workbench[dev,reference,app]"]
+all = ["ai-research-workbench[dev,reference,app,ui]"]
 
 [project.scripts]
 rw = "research_workbench.cli.main:app"
@@ -80,3 +80,5 @@ ignore = ["E501", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/numerical/test_reference_implementations.py" = ["E402", "I001"]
+"app/*.py" = ["E402"]
+"app/pages/*.py" = ["E402"]

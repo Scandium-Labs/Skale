@@ -113,17 +113,55 @@ class OneHotEncoder:
 
 
 class Pipeline:
-    """Apply a sequence of transformers to a :class:`Dataset`."""
+    """Apply feature transformers in order.
+
+    Steps must implement ``fit(X)`` and ``transform(X)`` on numeric feature
+    arrays.  Target encoders are not part of this pipeline.  ``fit`` learns every
+    step on training features only; ``transform`` never refits.
+    """
 
     def __init__(self, *steps) -> None:
+        if not steps:
+            raise ValueError("Pipeline requires at least one step")
+        for step in steps:
+            if not hasattr(step, "fit") or not hasattr(step, "transform"):
+                raise TypeError("each pipeline step needs fit() and transform()")
         self.steps = list(steps)
+        self.n_features_in_: int | None = None
+        self.n_features_out_: int | None = None
 
     def fit(self, dataset: Dataset) -> Pipeline:
+        if not isinstance(dataset, Dataset):
+            raise TypeError("Pipeline.fit expects a Dataset")
+        X = dataset.X
+        self.n_features_in_ = int(X.shape[1])
         for step in self.steps:
-            dataset = step.fit(dataset)
+            step.fit(X)
+            X = step.transform(X)
+        self.n_features_out_ = int(X.shape[1])
         return self
 
     def transform(self, dataset: Dataset) -> Dataset:
+        if not isinstance(dataset, Dataset):
+            raise TypeError("Pipeline.transform expects a Dataset")
+        if self.n_features_in_ is not None and dataset.X.shape[1] != self.n_features_in_:
+            raise DataError(
+                f"expected {self.n_features_in_} input features, got {dataset.X.shape[1]}"
+            )
+        X = dataset.X
         for step in self.steps:
-            dataset = step.transform(dataset)
-        return dataset
+            X = step.transform(X)
+        feature_names = list(dataset.feature_names)
+        if len(feature_names) != X.shape[1]:
+            feature_names = [f"x{i}" for i in range(X.shape[1])]
+        return Dataset(
+            X,
+            dataset.y,
+            feature_names=feature_names,
+            target_name=dataset.target_name,
+            name=dataset.name,
+            metadata={**dataset.metadata, "pipeline_steps": len(self.steps)},
+        )
+
+    def fit_transform(self, dataset: Dataset) -> Dataset:
+        return self.fit(dataset).transform(dataset)

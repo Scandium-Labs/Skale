@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.7.0 — Scientific Reliability
+
+### Added
+
+- Numerical correctness matrix mapping public components to tests.
+- Property tests for broadcast gradients, batched matmul, reductions,
+  `stack`/`getitem` and `no_grad`.
+- Stability suite for extreme softmax/log-sum-exp, ill-conditioned matrices,
+  zero-variance columns, constant targets, single-class evaluation, fully masked
+  attention and long recurrent sequences.
+- Reproducibility tests for seeds, generators, initialisation, splits, split
+  manifests, train-only scaling, benchmarks and k-means.
+- Stable-signature contract tests for major public APIs.
+
+### Fixed
+
+- `Pipeline` now fits feature transformers on training arrays and transforms
+  datasets without refitting statistics; previously it passed `Dataset` objects
+  to scalers that expect arrays.
+- Fully masked attention queries now raise a clear `ValueError` instead of
+  silently producing NaNs.
+
+### Changed
+
+- Test count increased from 357 to 384.
 ## 1.6.0 — Model Cards and Split Comparison
 
 ### Added

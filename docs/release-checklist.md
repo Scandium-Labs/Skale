@@ -1,29 +1,32 @@
-# Release checklist — 1.6.0 (Model Cards and Split Comparison)
+# Release checklist — 1.7.0 (Scientific Reliability)
 
-## Gate A — Installability
+## Gate A — Correctness
 
-- [x] Base wheel installs without optional packages.
-- [x] Extras remain separate.
-- [x] Wheel and sdist build.
+- [x] Correctness matrix maps components to tests.
+- [x] Broadcast/batched/reduction/stack/getitem gradients covered.
+- [x] Extreme logits, conditioning, zero variance, constant targets tested.
+- [x] Fully masked attention fails clearly.
+- [x] Long recurrent sequences remain finite.
+- [x] Pipeline fit/transform separation tested.
 
-## Gate B — Reporting
+## Gate B — Reproducibility
 
-- [x] Model card uses recorded evidence only.
-- [x] Missing evidence is reported as missing.
-- [x] Config, metrics, diagnostics, artifacts and limitations are included.
-- [x] Save-to-file works.
-- [x] Split comparison detects hash/count/seed differences.
+- [x] Seed repeatability tested.
+- [x] Independent generators tested.
+- [x] Model initialisation tested.
+- [x] Splits and split manifests deterministic.
+- [x] Train-only scaler statistics tested.
+- [x] Benchmark and k-means seeded repeatability tested.
 
-## Gate C — Correctness
+## Gate C — Public contracts
 
-- [x] Card content tested.
-- [x] Optional evaluation inclusion tested.
-- [x] Missing-diagnostics path tested.
-- [x] Split comparison compatibility tested.
-- [x] No metrics recalculated during rendering.
+- [x] Stable signatures protected.
+- [x] Imports/optional dependencies/schemas/compatibility tests pass.
+- [x] No stable signature drift.
 
 ## Gate D — Release integrity
 
 - [x] Tests, lint, format, compile and secret scan pass.
+- [x] Wheel/sdist build and pass twine.
+- [x] Clean install works.
 - [x] Changelog and release evidence recorded.
-- [x] API inventory and docs updated.

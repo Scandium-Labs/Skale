@@ -331,3 +331,11 @@ carry split identity, task, metric direction, sample count and schema version.
 - Added evidence-based model cards and split-manifest comparison.
 - Model cards format recorded evidence only; they do not compute metrics or claim
   causality.
+
+
+## Compatibility notes for 1.7.0
+
+- `Pipeline` now implements feature-array fit/transform semantics; the previous
+  implementation was unusable with the bundled scalers.
+- Fully masked attention queries raise `ValueError` instead of returning NaNs.
+- No stable public signatures changed; stable-signature tests now protect them.

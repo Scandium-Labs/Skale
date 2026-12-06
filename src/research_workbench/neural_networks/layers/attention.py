@@ -49,6 +49,8 @@ def scaled_dot_product_attention(
     scores = (query @ _swap_last_two(key)) * scale
     if mask is not None:
         scores = scores + _mask_tensor(mask, scores)
+    if np.any(np.all(np.isneginf(scores.data), axis=-1)):
+        raise ValueError("attention mask masks every key for at least one query")
     weights = softmax(scores, axis=-1)
     return weights @ value
 

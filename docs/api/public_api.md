@@ -62,7 +62,9 @@ required for CSV loading.
 | `KMeans`, `PCA` | stable |
 | `KNeighborsClassifier`, `KNeighborsRegressor` | stable |
 | `GaussianNB` | stable |
-| `DecisionTreeClassifier`, `RandomForestClassifier` | stable |
+| `DecisionTreeClassifier`, `DecisionTreeRegressor`, `RandomForestClassifier` | stable |
+| `LinearSVC` | stable (binary linear scope) |
+| `GradientBoostingRegressor` | stable (squared-error regression scope) |
 | `Sequential` (re-export) | stable |
 | `RegressionHistory`, `LogisticHistory`, `KMeansHistory` | stable (history attributes are part of the result contract) |
 
@@ -262,3 +264,10 @@ carry split identity, task, metric direction, sample count and schema version.
 - Added validated structured explanations and `AssistantResponseError`.
 - Provider output is rejected when malformed; provider failures stay distinct.
 - Core package still makes no network calls and requires no AI dependency.
+
+
+## Compatibility notes for 1.2.0
+
+- Added `LinearSVC`, `DecisionTreeRegressor` and `GradientBoostingRegressor`.
+- SVM scope is binary and linear; kernel/multiclass SVC and SVR are not included.
+- Boosting scope is squared-error regression; no classification/early stopping yet.

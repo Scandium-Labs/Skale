@@ -15,6 +15,7 @@ nav:
   - Algorithms:
       - Logistic regression: algorithms/logistic_regression.md
       - Classical breadth: algorithms/classical_breadth.md
+      - Classical completion: algorithms/classical_completion.md
   - Evaluation guidance: evaluation.md
   - Experiments and artifacts: experiments.md
   - Stability policy: stability.md
@@ -51,6 +52,8 @@ nav:
       - 1.0.0 baseline: release-evidence/1.0-baseline.md
       - Release 1.1.0: release-evidence/release-1.1.md
       - 1.1.0 baseline: release-evidence/1.1-baseline.md
+      - Release 1.2.0: release-evidence/release-1.2.md
+      - 1.2.0 baseline: release-evidence/1.2-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

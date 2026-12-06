@@ -8,9 +8,9 @@ from typing import Any
 import numpy as np
 
 from ..exceptions import DataError
-from .base import BaseModel, ClassifierMixin
+from .base import BaseModel, ClassifierMixin, RegressorMixin
 
-__all__ = ["DecisionTreeClassifier", "RandomForestClassifier"]
+__all__ = ["DecisionTreeClassifier", "DecisionTreeRegressor", "RandomForestClassifier"]
 
 
 @dataclass(slots=True)
@@ -300,3 +300,156 @@ class RandomForestClassifier(ClassifierMixin, BaseModel):
     @property
     def n_parameters(self) -> int:
         return sum(tree.n_parameters for tree in self.estimators_)
+
+
+class DecisionTreeRegressor(RegressorMixin, BaseModel):
+    """CART regression tree using squared-error reduction."""
+
+    name = "decision_tree_regressor"
+
+    def __init__(
+        self,
+        max_depth: int | None = None,
+        min_samples_split: int = 2,
+        min_samples_leaf: int = 1,
+        max_features: int | str | None = None,
+        seed: int | None = None,
+    ) -> None:
+        if max_depth is not None and max_depth < 1:
+            raise ValueError("max_depth must be >= 1 or None")
+        if min_samples_split < 2:
+            raise ValueError("min_samples_split must be >= 2")
+        if min_samples_leaf < 1:
+            raise ValueError("min_samples_leaf must be >= 1")
+        self.max_depth = max_depth
+        self.min_samples_split = int(min_samples_split)
+        self.min_samples_leaf = int(min_samples_leaf)
+        self.max_features = max_features
+        self.seed = seed
+        self.root_: _Node | None = None
+        self.feature_importances_: np.ndarray | None = None
+        self.n_features_: int = 0
+        self._rng = np.random.default_rng(seed)
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> DecisionTreeRegressor:
+        X_arr = np.asarray(X, dtype=float)
+        if X_arr.ndim != 2:
+            raise DataError("X must be 2-D")
+        y_arr = np.asarray(y, dtype=float).ravel()
+        if X_arr.shape[0] != y_arr.shape[0]:
+            raise DataError("X and y have different numbers of rows")
+        if X_arr.shape[0] == 0:
+            raise DataError("cannot fit an empty dataset")
+        self.n_features_ = X_arr.shape[1]
+        self.feature_importances_ = np.zeros(self.n_features_)
+        self._rng = np.random.default_rng(self.seed)
+        self.root_ = self._build(X_arr, y_arr, depth=0)
+        total = self.feature_importances_.sum()
+        if total > 0:
+            self.feature_importances_ = self.feature_importances_ / total
+        return self
+
+    def _candidate_features(self) -> np.ndarray:
+        features = np.arange(self.n_features_)
+        maximum = self.max_features
+        if maximum is None:
+            return features
+        if isinstance(maximum, str):
+            if maximum == "sqrt":
+                count = max(1, int(np.sqrt(self.n_features_)))
+            elif maximum == "log2":
+                count = max(1, int(np.log2(self.n_features_)))
+            else:
+                raise ValueError("max_features string must be 'sqrt' or 'log2'")
+            return self._rng.choice(features, size=min(count, self.n_features_), replace=False)
+        if isinstance(maximum, int | np.integer):
+            return self._rng.choice(
+                features, size=min(int(maximum), self.n_features_), replace=False
+            )
+        raise ValueError("max_features must be None, an int, 'sqrt' or 'log2'")
+
+    def _leaf(self, y: np.ndarray) -> _Node:
+        value = float(np.mean(y))
+        return _Node(
+            value=value,
+            n_samples=int(y.size),
+            impurity=float(np.sum((y - value) ** 2)),
+        )
+
+    def _best_split(self, X: np.ndarray, y: np.ndarray) -> tuple[int, float, float] | None:
+        n_samples = X.shape[0]
+        parent_sse = float(np.sum((y - y.mean()) ** 2))
+        best: tuple[int, float, float] | None = None
+        best_gain = 0.0
+        for feature in self._candidate_features():
+            values = X[:, feature]
+            order = np.argsort(values, kind="stable")
+            sorted_values = values[order]
+            sorted_y = y[order]
+            cumulative = np.cumsum(sorted_y)
+            cumulative_squares = np.cumsum(sorted_y * sorted_y)
+            total = cumulative[-1]
+            total_squares = cumulative_squares[-1]
+            for position in range(1, n_samples):
+                if sorted_values[position] == sorted_values[position - 1]:
+                    continue
+                left_size = position
+                right_size = n_samples - position
+                if left_size < self.min_samples_leaf or right_size < self.min_samples_leaf:
+                    continue
+                left_sum = cumulative[position - 1]
+                left_sq = cumulative_squares[position - 1]
+                left_sse = left_sq - left_sum * left_sum / left_size
+                right_sum = total - left_sum
+                right_sse = (total_squares - left_sq) - right_sum * right_sum / right_size
+                gain = parent_sse - (left_sse + right_sse)
+                if gain > best_gain + 1e-12:
+                    threshold = 0.5 * (sorted_values[position - 1] + sorted_values[position])
+                    best = (int(feature), float(threshold), float(gain))
+                    best_gain = gain
+        return best
+
+    def _build(self, X: np.ndarray, y: np.ndarray, depth: int) -> _Node:
+        if (
+            y.size < self.min_samples_split
+            or (self.max_depth is not None and depth >= self.max_depth)
+            or np.allclose(y, y[0])
+        ):
+            return self._leaf(y)
+        split = self._best_split(X, y)
+        if split is None:
+            return self._leaf(y)
+        feature, threshold, gain = split
+        left_mask = X[:, feature] <= threshold
+        right_mask = ~left_mask
+        if left_mask.sum() < self.min_samples_leaf or right_mask.sum() < self.min_samples_leaf:
+            return self._leaf(y)
+        if self.feature_importances_ is not None:
+            self.feature_importances_[feature] += y.size * gain
+        return _Node(
+            feature=feature,
+            threshold=threshold,
+            left=self._build(X[left_mask], y[left_mask], depth + 1),
+            right=self._build(X[right_mask], y[right_mask], depth + 1),
+            n_samples=int(y.size),
+            impurity=float(np.sum((y - y.mean()) ** 2)),
+        )
+
+    def _leaf_for(self, row: np.ndarray) -> _Node:
+        if self.root_ is None:
+            raise DataError("call fit before predict")
+        node = self.root_
+        while not node.is_leaf:
+            assert node.feature is not None and node.threshold is not None
+            node = node.left if row[node.feature] <= node.threshold else node.right  # type: ignore[assignment]
+        return node
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        X_arr = np.asarray(X, dtype=float)
+        if X_arr.ndim == 1:
+            X_arr = X_arr.reshape(1, -1)
+        if self.root_ is None:
+            raise DataError("call fit before predict")
+        if X_arr.shape[1] != self.n_features_:
+            raise DataError(f"expected {self.n_features_} features, got {X_arr.shape[1]}")
+        return np.array([float(self._leaf_for(row).value) for row in X_arr])

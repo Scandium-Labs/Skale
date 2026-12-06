@@ -2,7 +2,7 @@
 
 A transparent, from-scratch research environment for **understanding, implementing, visualising, evaluating, and diagnosing** machine learning models.
 
-**Current release: 1.1.0** — API-stable Python research library with an optional read-only assistant context API. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 1.2.0** — API-stable Python research library with read-only assistant context and completed classical baseline models. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 
@@ -18,7 +18,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | --- | --- | --- |
 | **Math engine** | ✅ | Numerical calculus, linear algebra, probability, statistics, test-function optimisation, numerical stability |
 | **Data engine** | ✅ | Synthetic datasets, stratified splits, k-fold, scalers, leakage checks |
-| **Classical ML** | ✅ | Linear/logistic regression, k-means, PCA, KNN, Gaussian NB, decision trees, random forests |
+| **Classical ML** | ✅ | Linear/logistic regression, linear SVM, k-means, PCA, KNN, Gaussian NB, trees, forests, gradient boosting |
 | **Neural network engine** | ✅ | Reverse-mode autograd, Dense/Dropout/BatchNorm/LayerNorm, Embedding, Conv2D, MaxPool2D, attention |
 | **Optimisation** | ✅ | SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adam, AdamW for both math functions and tensors |
 | **Training** | ✅ | Mini-batch trainer, history, callbacks, early stopping, JSON/NPZ checkpoints, event stream, bounded snapshot recording |
@@ -32,7 +32,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 | **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-**312 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+**322 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
 ### Deliberately not built yet
 
@@ -48,7 +48,7 @@ cd ai-research-workbench
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"  # includes all test extras
 
-pytest                       # 312 tests
+pytest                       # 322 tests
 rw version
 ```
 
@@ -236,7 +236,7 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 312 tests
+pytest                                   # 322 tests
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting

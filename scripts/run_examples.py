@@ -9,6 +9,7 @@ from pathlib import Path
 EXAMPLES = [
     "quickstart.py",
     "assistant_context.py",
+    "classical_completion.py",
     "model_breadth.py",
     "math_tour.py",
     "logistic_regression.py",

@@ -1,40 +1,30 @@
-# Release checklist — 1.1.0 (Read-Only Assistant Context)
+# Release checklist — 1.2.0 (Classical Completion)
 
 ## Gate A — Installability
 
 - [x] Base wheel installs without optional packages.
-- [x] Core imports make no network calls.
-- [x] Optional provider adapters remain separate.
+- [x] Optional extras remain separate.
+- [x] Wheel and sdist build.
 
-## Gate B — Context contract
+## Gate B — Algorithm contracts
 
-- [x] Requests select only supported fields.
-- [x] Unknown fields fail clearly.
-- [x] Raw datasets and weights are excluded.
-- [x] Sensitive keys are redacted.
-- [x] `max_chars` and truncation metadata are enforced.
-- [x] Evidence references and provenance are present.
-- [x] Context is deterministic for identical records.
+- [x] `LinearSVC` uses fit/predict/decision_function/score.
+- [x] `DecisionTreeRegressor` uses fit/predict/score.
+- [x] `GradientBoostingRegressor` uses fit/predict/score and staged predictions.
+- [x] Scope documented: linear binary SVM; squared-error regression boosting.
 
-## Gate C — Structured output
+## Gate C — Correctness
 
-- [x] Unknown keys are rejected.
-- [x] Missing/wrong-typed fields are rejected.
-- [x] Invalid proposals and test-split selection are rejected.
-- [x] Malformed provider JSON raises `AssistantResponseError`.
-- [x] Provider failures remain `ProviderError`.
-- [x] Offline mode returns validated structured explanations.
+- [x] SVM accuracy and reproducibility tested.
+- [x] Optional sklearn SVM accuracy comparison.
+- [x] Regression tree fit and importances tested.
+- [x] Boosting beats linear baseline on nonlinear target.
+- [x] Optional sklearn boosting sanity comparison.
+- [x] Parameter validation tested.
 
-## Gate D — Authority boundary
-
-- [x] Assistant cannot execute code or run training.
-- [x] Proposals require explicit approval.
-- [x] No experiment is mutated by explanation or review.
-- [x] No external transmission without provider configuration.
-
-## Gate E — Verification
+## Gate D — Release integrity
 
 - [x] Tests, lint, format, compile and secret scan pass.
-- [x] Offline context example executes.
-- [x] Wheel and sdist build.
+- [x] Example executes.
 - [x] Changelog and release evidence recorded.
+- [x] API inventory updated.

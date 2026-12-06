@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.0 — Classical Completion
+
+### Added
+
+- `LinearSVC`: binary linear hinge-loss SVM with L2 regularisation, decision
+  scores, loss history and explicit linear-only scope.
+- `DecisionTreeRegressor`: CART regression tree with squared-error reduction.
+- `GradientBoostingRegressor`: sequential residual fitting with shrinkage,
+  subsampling, staged predictions and feature importances.
+- Optional scikit-learn reference checks for linear-SVM accuracy and
+  gradient-boosting error range.
+- `examples/classical_completion.py` and a classical-completion guide.
+
+### Changed
+
+- Test count increased from 312 to 322.
+
+### Scope
+
+- No kernel SVM, multiclass SVC, SVR, boosting classification, early stopping or
+  quantile/Huber losses in this release.
 ## 1.1.0 — Read-Only Assistant Context API
 
 ### Added

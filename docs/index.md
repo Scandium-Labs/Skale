@@ -7,6 +7,7 @@ This documentation explains the mathematics, the implementation, the evaluation 
 ## Start here
 
 - [Getting started](getting_started.md) — install, first model, first diagnosis.
+- [Quickstart](quickstart.md) — one complete Python-only workflow.
 - [Architecture](architecture.md) — subsystems and dependency rules.
 - [Mathematical foundations](mathematical_foundations.md) — the equations the code implements.
 - [Logistic regression](algorithms/logistic_regression.md) — the full learning structure.

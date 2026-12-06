@@ -30,10 +30,12 @@ jobs:
         run: python scripts/scan_secrets.py
       - name: Tests
         run: python -m pytest
+      - name: Python quickstart
+        run: python examples/quickstart.py
       - name: Smoke check
         run: python scripts/verify_installation.py
 
-  ui:
+  dashboard:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +45,7 @@ jobs:
       - name: Install UI extras
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev,ui]"
+          python -m pip install -e ".[dev,dashboard]"
       - name: UI smoke tests
         run: python -m pytest tests/integration/test_app_pages.py
 

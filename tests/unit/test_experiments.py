@@ -119,3 +119,17 @@ def test_seed_control_is_repeatable():
     seed_everything(123)
     second = np.random.rand(3)
     assert np.allclose(first, second)
+
+
+def test_experiment_schema_version_and_backward_compatibility():
+    from research_workbench.experiments import Experiment
+
+    experiment = make_experiment()
+    assert experiment.schema_version == 1
+    payload = experiment.to_dict()
+    assert payload["schema_version"] == 1
+    legacy = dict(payload)
+    legacy.pop("schema_version")
+    assert Experiment.from_dict(legacy).schema_version == 1
+    with pytest.raises(ValueError):
+        Experiment.from_dict({**payload, "schema_version": 99})

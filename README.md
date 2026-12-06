@@ -30,7 +30,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 | **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-**233 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+**244 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
 ### Deliberately not built yet
 
@@ -44,13 +44,13 @@ CNNs, RNNs, transformers, reinforcement learning, SHAP/UMAP, distributed trainin
 git clone <this-repo>
 cd ai-research-workbench
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev]"  # includes all test extras
 
-pytest                       # 233 tests
+pytest                       # 244 tests
 rw version
 ```
 
-Python 3.11+ is required. NumPy, SciPy, Pandas, Matplotlib, Plotly, Pydantic and Typer are the core dependencies. scikit-learn and PyTorch are **optional reference implementations** used only in comparison tests — never as substitutes for the from-scratch code.
+Python 3.11+ is required. Core dependencies are NumPy, SciPy, Pandas and Typer. Matplotlib/Plotly live in the `visualization` extra, Streamlit in the `dashboard` extra, and scikit-learn/PyTorch are optional reference implementations used only in comparison tests — never as substitutes for the from-scratch code.
 
 ---
 
@@ -181,7 +181,7 @@ rw benchmark --repetitions 3
 ## Interactive Research Lab (optional)
 
 ```bash
-pip install -e ".[ui]"
+pip install -e ".[dashboard]"
 streamlit run app/Home.py
 ```
 
@@ -234,11 +234,12 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 233 tests
+pytest                                   # 244 tests
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting
 python scripts/verify_installation.py     # dependency + smoke check
+python examples/quickstart.py            # complete Python-only workflow
 python examples/neural_network.py        # end-to-end example
 ```
 

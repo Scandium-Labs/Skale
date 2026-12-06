@@ -15,9 +15,9 @@ __all__ = [
 
 
 def _go():
-    import plotly.graph_objects as go
+    from ._deps import require_plotly
 
-    return go
+    return require_plotly()
 
 
 def _grid(function: Callable, x_range, y_range, resolution: int):
@@ -141,8 +141,9 @@ def plot_surface_matplotlib(
 ):
     """Static Matplotlib surface (useful for reports and tests)."""
 
-    import matplotlib.pyplot as plt
+    from ._deps import require_matplotlib
 
+    plt = require_matplotlib()
     y_range = y_range or x_range
     xx, yy, zz = _grid(function, x_range, y_range, resolution)
     fig = plt.figure(figsize=(7, 5))

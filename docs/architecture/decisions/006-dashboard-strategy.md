@@ -9,7 +9,7 @@ Accepted.
 The Python library is the product. The dashboard is an optional interface built
 on stable service functions.
 
-- Framework: Streamlit initially, as an optional `ui` extra.
+- Framework: Streamlit initially, as an optional `dashboard` extra.
 - The UI must not import tensor internals, metrics implementations or the
   trainer directly. It calls a facade (`app/services/workbench_facade.py`).
 - The core package must import and test without Streamlit installed.

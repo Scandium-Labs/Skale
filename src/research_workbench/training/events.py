@@ -40,9 +40,11 @@ class TrainingEvent:
     epoch: int | None = None
     step: int | None = None
     payload: dict[str, Any] = field(default_factory=dict)
+    schema_version: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "schema_version": self.schema_version,
             "event_type": self.event_type,
             "run_id": self.run_id,
             "sequence": self.sequence,
@@ -54,7 +56,11 @@ class TrainingEvent:
 
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> TrainingEvent:
+        schema_version = int(payload.get("schema_version", 1))
+        if schema_version != 1:
+            raise ValueError(f"unsupported event schema version: {schema_version}")
         return cls(
+            schema_version=schema_version,
             event_type=payload["event_type"],
             run_id=payload["run_id"],
             sequence=int(payload["sequence"]),

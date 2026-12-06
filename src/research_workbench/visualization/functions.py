@@ -10,9 +10,9 @@ __all__ = ["plot_function", "plot_derivative"]
 
 
 def _pyplot():
-    import matplotlib.pyplot as plt
+    from ._deps import require_matplotlib
 
-    return plt
+    return require_matplotlib()
 
 
 def plot_function(

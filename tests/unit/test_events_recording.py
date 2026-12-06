@@ -254,3 +254,28 @@ def test_rendering_history_and_snapshots_is_read_only():
 
     for name, value in before.items():
         assert np.array_equal(after[name], value)
+
+
+def test_event_schema_version_and_roundtrip():
+    from research_workbench.training import EventStream, EventType, TrainingEvent
+
+    stream = EventStream()
+    event = stream.emit(EventType.EPOCH_COMPLETED, "run", epoch=1)
+    payload = event.to_dict()
+    assert payload["schema_version"] == 1
+    assert TrainingEvent.from_dict(payload).schema_version == 1
+    legacy = dict(payload)
+    legacy.pop("schema_version")
+    assert TrainingEvent.from_dict(legacy).schema_version == 1
+    with pytest.raises(ValueError):
+        TrainingEvent.from_dict({**payload, "schema_version": 2})
+
+
+def test_snapshot_metadata_has_schema_version(tmp_path):
+    from research_workbench.training import Snapshot, SnapshotStore
+
+    store = SnapshotStore()
+    store.add(Snapshot("weights", "w", 1, None, np.zeros(2)))
+    metadata = store.save(tmp_path / "snapshots")
+    assert metadata["schema_version"] == 1
+    assert metadata["snapshots"][0]["schema_version"] == 1

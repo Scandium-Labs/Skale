@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-research-workbench"
-version = "0.2.0"
+version = "0.3.0"
 description = "A transparent, from-scratch research workbench for understanding, experimenting with, and diagnosing machine learning models."
 readme = "README.md"
 license = { text = "MIT" }
@@ -34,9 +34,6 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "pandas>=2.0",
-    "matplotlib>=3.7",
-    "plotly>=5.0",
-    "pydantic>=2.0",
     "typer>=0.9",
 ]
 
@@ -47,11 +44,14 @@ dev = [
     "hypothesis>=6.0",
     "ruff>=0.6",
     "build>=1.0",
+    "matplotlib>=3.7",
+    "plotly>=5.0",
+    "streamlit>=1.30",
 ]
+visualization = ["matplotlib>=3.7", "plotly>=5.0"]
+dashboard = ["streamlit>=1.30"]
 reference = ["scikit-learn>=1.3", "torch>=2.0"]
-app = ["streamlit>=1.30"]
-ui = ["streamlit>=1.30"]
-all = ["ai-research-workbench[dev,reference,app,ui]"]
+all = ["ai-research-workbench[dev,reference,visualization,dashboard]"]
 
 [project.scripts]
 rw = "research_workbench.cli.main:app"

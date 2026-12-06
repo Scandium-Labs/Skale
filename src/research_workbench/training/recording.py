@@ -17,7 +17,9 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["RecordingPolicy", "Snapshot", "SnapshotStore"]
+__all__ = ["RecordingPolicy", "Snapshot", "SnapshotStore", "SNAPSHOT_SCHEMA_VERSION"]
+
+SNAPSHOT_SCHEMA_VERSION = 1
 
 
 @dataclass(slots=True)
@@ -114,6 +116,7 @@ class Snapshot:
 
     def metadata(self) -> dict[str, Any]:
         return {
+            "schema_version": SNAPSHOT_SCHEMA_VERSION,
             "kind": self.kind,
             "name": self.name,
             "epoch": self.epoch,
@@ -183,6 +186,7 @@ class SnapshotStore:
             record["path"] = str(path)
             records.append(record)
         metadata = {
+            "schema_version": SNAPSHOT_SCHEMA_VERSION,
             "max_bytes": self.max_bytes,
             "total_bytes": self.total_bytes,
             "skipped": self.skipped,

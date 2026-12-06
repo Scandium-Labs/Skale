@@ -18,8 +18,6 @@ Quick start::
 
 from __future__ import annotations
 
-__version__ = "0.2.0"
-
 # Import the stable public surface lazily-adjacent modules.  These imports are
 # intentionally explicit: they are the API contract.
 from . import (
@@ -35,6 +33,7 @@ from . import (
     training,
     visualization,
 )
+from ._version import __version__
 from .assistant import ResearchAssistant
 from .config import WorkbenchConfig, environment_snapshot, set_seed
 from .diagnostics import ModelDiagnostics, diagnose

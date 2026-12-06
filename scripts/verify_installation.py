@@ -9,7 +9,7 @@ import numpy as np
 
 def main() -> int:
     print(f"python: {sys.version.split()[0]}")
-    required = ["numpy", "scipy", "pandas", "matplotlib", "plotly", "pydantic", "typer"]
+    required = ["numpy", "scipy", "pandas", "typer"]
     for name in required:
         try:
             module = __import__(name)
@@ -17,6 +17,14 @@ def main() -> int:
         except Exception as exc:
             print(f"  {name:<12} MISSING ({exc})")
             return 1
+
+    optional = ["matplotlib", "plotly", "streamlit", "sklearn", "torch"]
+    for name in optional:
+        try:
+            module = __import__(name)
+            print(f"  {name:<12} {getattr(module, '__version__', 'ok')} (optional)")
+        except Exception:
+            print(f"  {name:<12} not installed (optional)")
 
     from research_workbench.data import make_xor
     from research_workbench.evaluation import accuracy_score

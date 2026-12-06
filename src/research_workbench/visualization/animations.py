@@ -37,7 +37,9 @@ def animate_optimizer(
     to export a GIF (requires Pillow).
     """
 
-    import matplotlib.pyplot as plt
+    from ._deps import require_matplotlib
+
+    plt = require_matplotlib()
     from matplotlib.animation import FuncAnimation
 
     objective = get_objective(function)

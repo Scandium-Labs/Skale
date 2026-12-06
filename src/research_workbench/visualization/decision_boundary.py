@@ -8,9 +8,9 @@ __all__ = ["plot_decision_boundary", "plot_regression_fit", "plot_confusion_matr
 
 
 def _pyplot():
-    import matplotlib.pyplot as plt
+    from ._deps import require_matplotlib
 
-    return plt
+    return require_matplotlib()
 
 
 def plot_decision_boundary(

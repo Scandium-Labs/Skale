@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 EXAMPLES = [
+    "quickstart.py",
     "math_tour.py",
     "logistic_regression.py",
     "optimiser_lab.py",

@@ -39,8 +39,11 @@ class Experiment:
     notes: list[str] = field(default_factory=list)
     id: str = field(default_factory=new_experiment_id)
     created_at: str = field(default_factory=utc_now)
+    schema_version: int = 1
 
     def __post_init__(self) -> None:
+        if self.schema_version != 1:
+            raise ValueError(f"unsupported experiment schema version: {self.schema_version}")
         if not self.environment:
             self.environment = environment_snapshot()
         if self.code_version is None:

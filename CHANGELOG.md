@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.3.0 — Python Library Engineering
+
+### Added
+
+- `docs/api/public_api.md` — stable/experimental/internal inventory for every
+  public subsystem.
+- Public import contract tests that block optional packages and verify the core
+  imports without them.
+- `visualization` and `dashboard` optional extras with actionable missing-package
+  errors.
+- Python-only quickstart (`examples/quickstart.py`, `docs/quickstart.md`) covering
+  data, training, events, snapshots, evaluation, diagnostics and an experiment
+  record without Streamlit or plotting.
+- Schema versions for experiments, training events, snapshots, diagnostic reports
+  and benchmark results (`schema_version: 1`).
+- `math_engine.optimization` compatibility alias for the canonical
+  `optimisation` module.
+- ADR 008: optional dependency boundaries.
+
+### Changed
+
+- Core dependencies are now NumPy, SciPy, Pandas and Typer. Matplotlib, Plotly,
+  Streamlit and Pydantic were removed from the base install.
+- The `ui` extra was renamed to `dashboard`; the unused `app` extra was removed.
+- Test count increased from 233 to 244.
+- The clean base wheel imports, trains and runs gradients with no optional
+  packages installed.
+
+### Fixed
+
+- Visualisation helpers now raise an `ImportError` that names the
+  `visualization` extra instead of a bare backend error.
+- Data-leakage evidence from a validation-loss gap alone is no longer reported as
+  high-severity; row overlap remains high-severity evidence.
+
 ## 0.2.0 — Interactive Research Lab
 
 This release turns the Phase 1–7 library into a verified, observable research
@@ -37,7 +72,7 @@ environment with an optional Streamlit interface.
 - Typed facade (`app/services/workbench_facade.py`); pages never import tensor
   internals or recompute metrics.
 - Streamlit AppTest coverage for every page, interactions and a full training run.
-- `ui` extra, `docs/dashboard.md` and `make ui`.
+- `dashboard` extra, `docs/dashboard.md` and `make ui`.
 
 **Assistant**
 

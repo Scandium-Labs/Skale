@@ -8,9 +8,9 @@ __all__ = ["plot_loss_curves", "plot_training_history", "plot_learning_rate", "p
 
 
 def _pyplot():
-    import matplotlib.pyplot as plt
+    from ._deps import require_matplotlib
 
-    return plt
+    return require_matplotlib()
 
 
 def plot_loss_curves(

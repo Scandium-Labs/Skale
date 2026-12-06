@@ -170,6 +170,7 @@ class DiagnosticsReport:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "schema_version": 1,
             "results": [result.to_dict() for result in self.results],
             "notes": list(self.notes),
             "summary": {

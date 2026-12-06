@@ -7,7 +7,7 @@ facade in `app/services/workbench_facade.py`.
 ## Run locally
 
 ```bash
-python -m pip install -e ".[ui]"
+python -m pip install -e ".[dashboard]"
 streamlit run app/Home.py
 ```
 
@@ -53,7 +53,7 @@ The default path is fully offline. No API key is required.
 
 ```bash
 pytest tests/unit/test_facade.py          # no Streamlit needed
-pytest tests/integration/test_app_pages.py  # AppTest; skipped without the ui extra
+pytest tests/integration/test_app_pages.py  # AppTest; skipped without the dashboard extra
 ```
 
 AppTest covers every page loading, a Math Explorer interaction, a Diagnosis Lab
@@ -61,7 +61,7 @@ scenario switch and a full Model Studio training run.
 
 ## Deployment checklist
 
-- [x] Declared `ui` extra (`streamlit`).
+- [x] Declared `dashboard` extra (`streamlit`).
 - [x] No absolute local paths required.
 - [x] No secrets in the repository; `.env.example` contains placeholders only.
 - [x] Default demo works without API keys or internet.

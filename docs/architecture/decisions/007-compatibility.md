@@ -7,8 +7,9 @@ Accepted.
 ## Decision
 
 - Supported Python: 3.11, 3.12, 3.13.
-- Core runtime dependencies: NumPy, SciPy, Pandas, Matplotlib, Plotly, Pydantic,
-  Typer.
+- Core runtime dependencies: NumPy, SciPy, Pandas, Typer.
+- `visualization` extra: Matplotlib, Plotly.
+- `dashboard` extra: Streamlit.
 - Optional extras:
   - `dev`: pytest, pytest-cov, hypothesis, ruff.
   - `reference`: scikit-learn, PyTorch.

@@ -1,0 +1,195 @@
+# Public API inventory
+
+Status definitions:
+
+- **stable** — documented contract; 0.x breaking changes require a changelog
+  entry and, where practical, a deprecation period.
+- **experimental** — usable, but the schema or signature may change in a minor
+  release. Do not build long-lived integrations on it without pinning.
+- **internal** — implementation detail. Importing it is unsupported.
+- **deprecated** — still works; slated for removal.
+
+## Top level
+
+| Entry point | Status |
+| --- | --- |
+| `research_workbench.__version__` | stable |
+| `research_workbench.set_seed` | stable |
+| `research_workbench.environment_snapshot` | stable |
+| `research_workbench.WorkbenchConfig` | experimental |
+| `research_workbench.<subsystem>` module exports | see below |
+
+## `math_engine`
+
+| Entry point | Status |
+| --- | --- |
+| `Calculus`, `DerivativeResult`, `GradientResult`, `HessianResult` | stable |
+| `tangent_line`, `numerical_gradient_check` | stable |
+| `stable_sigmoid`, `softmax`, `logsumexp` | stable |
+| `finite_difference`, `central_difference`, `gradient`, `jacobian`, `hessian` | stable |
+| `bisection`, `newton_root`, `trapezoid`, `simpson`, `condition_number`, `float_info` | stable |
+| `linear_regression_normal_equation`, `matmul`, `svd`, `eigendecomposition`, `norms`, `distance`, `projection` | stable |
+| `normal_pdf`, `normal_cdf`, `bayes_theorem`, `expectation`, `variance`, `mle_*` | stable |
+| `describe`, `covariance`, `correlation`, `confidence_interval`, `bootstrap_ci`, `paired_t_test`, `welch_t_test`, `cohens_d` | stable |
+| `OBJECTIVES`, `Objective`, `get_objective`, `gradient_descent`, `OptimisationResult` | stable |
+| `math_engine.optimisation` | stable canonical module |
+| `math_engine.optimization` | compatibility alias |
+| `math_engine.numerical.DerivativeResult` internals | internal |
+
+Canonical spelling: **optimisation** (module), while neural-network optimiser
+classes live under `neural_networks.optimizers` because they operate on tensors.
+The US-spelling module alias exists for compatibility.
+
+## `data`
+
+| Entry point | Status |
+| --- | --- |
+| `Dataset`, `from_arrays`, `load_csv` | stable |
+| `train_test_split`, `stratified_split`, `KFold`, `Split` | stable |
+| `StandardScaler`, `MinMaxScaler`, `OneHotEncoder`, `Pipeline` | stable |
+| `make_blobs`, `make_moons`, `make_circles`, `make_regression`, `make_xor`, `make_imbalanced` | stable |
+| `validate_dataset`, `class_balance`, `check_duplicates`, `leakage_report`, `ValidationReport` | stable |
+| `data.loaders` Pandas-specific error paths | internal detail |
+
+`load_csv` imports Pandas lazily. Pandas is a core dependency today but is only
+required for CSV loading.
+
+## `models`
+
+| Entry point | Status |
+| --- | --- |
+| `LinearRegression`, `LogisticRegression` | stable |
+| `KMeans`, `PCA` | stable |
+| `Sequential` (re-export) | stable |
+| `RegressionHistory`, `LogisticHistory`, `KMeansHistory` | stable (history attributes are part of the result contract) |
+
+## `neural_networks`
+
+| Entry point | Status |
+| --- | --- |
+| `Tensor`, `Parameter`, `no_grad`, `grad_enabled` | stable |
+| `Module`, `Sequential` | stable |
+| `Dense`, `Dropout`, `Flatten`, `BatchNorm1d`, `LayerNorm` | stable |
+| `ReLU`, `LeakyReLU`, `Sigmoid`, `Tanh`, `ELU`, `GELU`, `Softmax` and functional forms | stable |
+| `MSELoss`, `MAELoss`, `HuberLoss`, `BCELoss`, `BCEWithLogitsLoss`, `CrossEntropyLoss`, `HingeLoss`, `KLDivergenceLoss` | stable |
+| `SGD`, `Momentum`, `AdaGrad`, `RMSProp`, `Adam`, `AdamW`, `get_optimizer`, `clip_grad_norm` | stable |
+| `INITIALIZERS`, `get_initializer` | stable |
+| `align_target`, `aligned_shape`, `prepare_targets` | stable (target-shape policy) |
+| `graph_description`, `topological_order` | experimental inspection helpers |
+| `Tensor._prev`, `Tensor._backward`, `Tensor.grad` semantics | internal except `grad` accumulation semantics, which are documented |
+| `neural_networks.targets.aligned_shape` implementation details | internal; use the exported functions |
+
+## `training`
+
+| Entry point | Status |
+| --- | --- |
+| `Trainer`, `History` | stable |
+| `Callback`, `EarlyStopping`, `ProgressLogger` | stable |
+| `Checkpoint`, `save_checkpoint`, `load_checkpoint` | stable |
+| `EventStream`, `EventType`, `TrainingEvent` | experimental (schema v1) |
+| `RecordingPolicy`, `Snapshot`, `SnapshotStore` | experimental (schema v1) |
+| `Trainer.event_stream`, `Trainer.snapshots`, `Trainer.status`, `Trainer.last_error` | stable accessors; event/snapshot payloads experimental |
+| `training.events` JSONL format | experimental, versioned |
+| `training.recording` NPZ layout | experimental, versioned |
+
+Events and snapshots are versioned (`schema_version: 1`). A future schema change
+must reject unsupported versions rather than silently reinterpret data.
+
+## `evaluation`
+
+| Entry point | Status |
+| --- | --- |
+| classification metrics (`accuracy_score`, `precision_score`, `recall_score`, `f1_score`, `roc_auc_score`, `average_precision_score`, `log_loss`, `confusion_matrix`, `classification_report`, `matthews_corrcoef`, `cohen_kappa`, `balanced_accuracy_score`, `specificity_score`) | stable |
+| regression metrics (`mean_absolute_error`, `mean_squared_error`, `root_mean_squared_error`, `r2_score`, `median_absolute_error`, `mean_absolute_percentage_error`, `explained_variance_score`, `residual_summary`) | stable |
+| clustering metrics (`silhouette_score`, `davies_bouldin_score`, `calinski_harabasz_score`, `adjusted_rand_score`, `normalized_mutual_info_score`) | stable |
+| calibration (`reliability_curve`, `brier_score`, `expected_calibration_error`, `maximum_calibration_error`, `CalibrationCurve`) | stable |
+| statistical tests (`paired_t_test`, `welch_t_test`, `bootstrap_ci`, `confidence_interval`, `cohens_d`) | stable |
+
+`EvaluationResult` is **not yet a public class**; metrics return floats and
+structured dictionaries. A typed evaluator/result object is planned for 0.4.0.
+
+## `diagnostics`
+
+| Entry point | Status |
+| --- | --- |
+| `ModelDiagnostics`, `diagnose`, `DiagnosticAnalysis` | stable |
+| `DiagnosticResult`, `DiagnosticsReport`, `DiagnosticContext`, `DiagnosticThresholds` | stable |
+| `Severity`, `Rule` (extension interface) | stable |
+| built-in rules | stable behaviour; rule names may be added |
+| `Recommendation`, `rank_recommendations` | experimental |
+| `DiagnosticsReport.to_dict()` | stable with `schema_version: 1` |
+| threshold numeric defaults | experimental; calibrate per task |
+
+## `experiments`
+
+| Entry point | Status |
+| --- | --- |
+| `Experiment`, `new_experiment_id`, `utc_now` | stable (`schema_version: 1`) |
+| `ExperimentTracker`, `ExperimentRegistry` | stable; SQLite schema is internal |
+| `dataset_hash`, `config_snapshot`, `reproducibility_record`, `seed_everything` | stable |
+| `save_artifact`, `save_array`, `save_json`, `artifact_checksum`, `Artifact` | stable |
+| `ablation_grid` | experimental |
+| SQLite table definitions and JSON columns | internal |
+
+## `benchmarking`
+
+| Entry point | Status |
+| --- | --- |
+| `Benchmark`, `BenchmarkResults`, `ModelRun`, `default_metrics` | stable |
+| `BenchmarkResults.compare`, `.plot`, `.report`, `.to_dict` | stable; JSON includes `schema_version: 1` |
+| statistical comparison helpers | not yet integrated; use `evaluation` tests directly |
+| timing/memory fields | stable; semantics documented as machine-load sensitive |
+
+## `visualization`
+
+| Entry point | Status |
+| --- | --- |
+| plotting functions exported from `research_workbench.visualization` | experimental |
+| Matplotlib/Plotly imports | optional (`visualization` extra), loaded at call time |
+| returned Matplotlib/Plotly objects | backend-native; no Streamlit objects |
+| `visualization._deps` | internal |
+
+## `assistant`
+
+| Entry point | Status |
+| --- | --- |
+| `ResearchAssistant`, offline `explain`/`list_concepts` | stable |
+| `AIProvider`, `Message`, `NullProvider` | stable interface |
+| `OpenAICompatibleProvider`, `OllamaProvider` | experimental adapters |
+| context builders (`model_evidence`, `history_evidence`, `experiment_evidence`, `diagnostics_evidence`) | experimental |
+| `ExperimentProposal`, `proposals_from_experiment`, `validate_proposal` | experimental (safety rules stable) |
+| `propose_experiments`, `format_proposals` | stable legacy convenience; prefer `ExperimentProposal` for review workflows |
+| provider SDKs | never imported by core |
+
+## `reporting`
+
+| Entry point | Status |
+| --- | --- |
+| `build_report`, `ExperimentReport` | stable |
+| `render_experiment_markdown`, `render_experiment_html`, `render_json` | stable |
+| `to_serialisable` | experimental helper |
+
+## `cli`
+
+| Command | Status |
+| --- | --- |
+| `rw version`, `rw doctor`, `rw explain`, `rw diagnose`, `rw demo`, `rw benchmark` | stable |
+| CLI output formatting | not a stable machine-readable contract except `--json` |
+
+## Internal-only modules
+
+- `neural_networks.tensor` graph internals (`_prev`, `_backward`).
+- `neural_networks.graph` beyond the two exported helpers.
+- `diagnostics.rules` internal helper functions.
+- `experiments.tracker` SQLite statements.
+- `benchmarking.reports` renderers (use `results.report`).
+- `visualization._deps`.
+- `assistant.providers` transport details beyond the documented classes.
+
+## Compatibility notes for 0.3.0
+
+- Core dependencies no longer include Matplotlib, Plotly or Streamlit.
+- The `ui` extra was renamed to `dashboard`. The `app` extra was removed.
+- `optimization` is a compatibility alias for `optimisation`.
+- `propose_experiments` is retained but `ExperimentProposal` is the preferred
+  record for review workflows.

@@ -159,6 +159,7 @@ class BenchmarkResults:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "schema_version": 1,
             "dataset": self.dataset_name,
             "repetitions": self.repetitions,
             "protocol": self.protocol,

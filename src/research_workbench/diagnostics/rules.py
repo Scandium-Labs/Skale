@@ -427,11 +427,20 @@ class DataLeakageRule(Rule):
                 triggers.append("validation loss is consistently below training loss")
         if not triggers:
             return []
+        overlap = int(evidence.get("overlapping_rows", 0) or 0)
+        if overlap:
+            severity = Severity.HIGH
+            confidence = 0.85
+        else:
+            # A validation-loss gap without row overlap can also arise from
+            # regularisation, online training loss, or split difficulty.
+            severity = Severity.MEDIUM
+            confidence = 0.45
         return [
             DiagnosticResult(
                 issue="possible_data_leakage",
-                severity=Severity.HIGH,
-                confidence=0.6,
+                severity=severity,
+                confidence=confidence,
                 evidence={**evidence, "signals": triggers},
                 possible_causes=[
                     "preprocessing was fitted on the full dataset",

@@ -9,6 +9,7 @@ theme:
 nav:
   - Home: index.md
   - Getting started: getting_started.md
+  - Quickstart (Python): quickstart.md
   - Architecture: architecture.md
   - Mathematical foundations: mathematical_foundations.md
   - Algorithms:
@@ -22,12 +23,15 @@ nav:
   - Benchmarking: benchmarking.md
   - AI assistant: assistant.md
   - API reference: api.md
+  - Public API inventory: api/public_api.md
   - Release evidence:
       - Baseline: release-evidence/baseline.md
       - Milestone 1 hardening: release-evidence/milestone-1.md
       - Milestone 2 observability: release-evidence/milestone-2.md
       - Milestone 3 interactive lab: release-evidence/milestone-3.md
       - Release 0.2.0: release-evidence/release-0.2.md
+      - 0.3.0 baseline: release-evidence/0.3-baseline.md
+      - Release 0.3.0: release-evidence/release-0.3.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

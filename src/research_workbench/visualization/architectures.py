@@ -32,7 +32,9 @@ def draw_architecture(model, input_size: int | None = None, ax=None, max_nodes: 
     annotated with ``+N`` rather than producing an unreadable diagram.
     """
 
-    import matplotlib.pyplot as plt
+    from ._deps import require_matplotlib
+
+    plt = require_matplotlib()
     from matplotlib.patches import Circle
 
     layers = architecture_layers(model)

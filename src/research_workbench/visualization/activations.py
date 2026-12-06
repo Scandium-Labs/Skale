@@ -14,9 +14,9 @@ __all__ = [
 
 
 def _pyplot():
-    import matplotlib.pyplot as plt
+    from ._deps import require_matplotlib
 
-    return plt
+    return require_matplotlib()
 
 
 def activation_statistics(activations: dict[str, np.ndarray]) -> dict[str, dict[str, float]]:

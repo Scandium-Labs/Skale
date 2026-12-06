@@ -29,6 +29,9 @@ check:
 	python scripts/scan_secrets.py
 	python scripts/verify_installation.py
 
+quickstart:
+	python examples/quickstart.py
+
 examples:
 	python scripts/run_examples.py
 

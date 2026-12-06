@@ -9,7 +9,15 @@ import numpy as np
 from ..exceptions import DataError
 from .dataset import Dataset
 
-__all__ = ["Split", "train_test_split", "stratified_split", "KFold"]
+__all__ = [
+    "Split",
+    "train_test_split",
+    "stratified_split",
+    "KFold",
+    "GroupKFold",
+    "GroupShuffleSplit",
+    "TimeSeriesSplit",
+]
 
 
 @dataclass(slots=True)
@@ -110,6 +118,111 @@ class KFold:
                 dataset.subset(train_idx, f"train[fold {fold_index}]"),
                 dataset.subset(test_idx, f"test[fold {fold_index}]"),
             )
+
+    def __len__(self) -> int:
+        return self.n_splits
+
+
+class GroupKFold:
+    """K-fold where all rows sharing a group stay in one fold.
+
+    ``split`` yields ``(train_indices, test_indices)`` arrays.
+    """
+
+    def __init__(self, n_splits: int = 5, shuffle: bool = True, seed: int | None = None) -> None:
+        if n_splits < 2:
+            raise ValueError("n_splits must be >= 2")
+        self.n_splits = int(n_splits)
+        self.shuffle = bool(shuffle)
+        self.seed = seed
+
+    def split(self, X, y=None, groups=None):
+        if groups is None:
+            raise ValueError("groups are required for GroupKFold")
+        groups_arr = np.asarray(groups)
+        if groups_arr.ndim != 1 or groups_arr.size != len(X):
+            raise ValueError("groups must be 1-D and match the number of samples")
+        unique = np.unique(groups_arr)
+        if unique.size < self.n_splits:
+            raise ValueError(f"n_splits={self.n_splits} exceeds the number of groups={unique.size}")
+        rng = np.random.default_rng(self.seed)
+        order = rng.permutation(unique.size) if self.shuffle else np.arange(unique.size)
+        folds = np.array_split(order, self.n_splits)
+        for fold_groups in folds:
+            selected = np.isin(groups_arr, unique[fold_groups])
+            test_idx = np.flatnonzero(selected)
+            train_idx = np.flatnonzero(~selected)
+            yield train_idx, test_idx
+
+    def __len__(self) -> int:
+        return self.n_splits
+
+
+class GroupShuffleSplit:
+    """Single grouped train/test split; no group crosses the boundary."""
+
+    def __init__(self, test_size: float = 0.2, seed: int | None = None) -> None:
+        if not 0.0 < test_size < 1.0:
+            raise ValueError("test_size must be in (0, 1)")
+        self.test_size = float(test_size)
+        self.seed = seed
+
+    def split(self, X, y=None, groups=None) -> tuple[np.ndarray, np.ndarray]:
+        if groups is None:
+            raise ValueError("groups are required for GroupShuffleSplit")
+        groups_arr = np.asarray(groups)
+        if groups_arr.ndim != 1 or groups_arr.size != len(X):
+            raise ValueError("groups must be 1-D and match the number of samples")
+        unique = np.unique(groups_arr)
+        n_test = max(1, int(round(unique.size * self.test_size)))
+        if n_test >= unique.size:
+            raise ValueError("test_size leaves no groups for training")
+        rng = np.random.default_rng(self.seed)
+        chosen = unique[rng.permutation(unique.size)[:n_test]]
+        test_mask = np.isin(groups_arr, chosen)
+        return np.flatnonzero(~test_mask), np.flatnonzero(test_mask)
+
+
+class TimeSeriesSplit:
+    """Expanding-window chronological split with an optional gap.
+
+    If ``timestamps`` are supplied, rows are ordered by timestamp (stable for
+    duplicates).  The gap is a number of rows between train and test.
+    """
+
+    def __init__(self, n_splits: int = 5, test_size: int | None = None, gap: int = 0) -> None:
+        if n_splits < 1:
+            raise ValueError("n_splits must be >= 1")
+        if test_size is not None and test_size < 1:
+            raise ValueError("test_size must be >= 1 or None")
+        if gap < 0:
+            raise ValueError("gap must be non-negative")
+        self.n_splits = int(n_splits)
+        self.test_size = test_size
+        self.gap = int(gap)
+
+    def split(self, X, y=None, timestamps=None):
+        n_samples = len(X)
+        if timestamps is not None:
+            stamps = np.asarray(timestamps)
+            if stamps.ndim != 1 or stamps.size != n_samples:
+                raise ValueError("timestamps must be 1-D and match the number of samples")
+            order = np.argsort(stamps, kind="stable")
+        else:
+            order = np.arange(n_samples)
+        test_size = self.test_size or max(1, n_samples // (self.n_splits + 1))
+        first_test_start = n_samples - self.n_splits * test_size - self.gap
+        if first_test_start <= 0:
+            raise ValueError("not enough samples for the requested splits/test_size")
+        for fold in range(self.n_splits):
+            train_end = first_test_start + fold * test_size
+            test_start = train_end + self.gap
+            test_end = test_start + test_size
+            if test_end > n_samples:
+                break
+            train_idx = order[:train_end]
+            test_idx = order[test_start:test_end]
+            yield train_idx, test_idx
 
     def __len__(self) -> int:
         return self.n_splits

@@ -45,7 +45,7 @@ The US-spelling module alias exists for compatibility.
 | Entry point | Status |
 | --- | --- |
 | `Dataset`, `from_arrays`, `load_csv` | stable |
-| `train_test_split`, `stratified_split`, `KFold`, `Split` | stable |
+| `train_test_split`, `stratified_split`, `KFold`, `GroupKFold`, `GroupShuffleSplit`, `TimeSeriesSplit`, `Split` | stable |
 | `StandardScaler`, `MinMaxScaler`, `OneHotEncoder`, `Pipeline` | stable |
 | `make_blobs`, `make_moons`, `make_circles`, `make_regression`, `make_xor`, `make_imbalanced` | stable |
 | `validate_dataset`, `class_balance`, `check_duplicates`, `leakage_report`, `ValidationReport` | stable |
@@ -62,6 +62,7 @@ required for CSV loading.
 | `KMeans`, `PCA` | stable |
 | `KNeighborsClassifier`, `KNeighborsRegressor` | stable |
 | `GaussianNB` | stable |
+| `CalibratedClassifier` | stable (sigmoid calibration only) |
 | `DecisionTreeClassifier`, `DecisionTreeRegressor`, `RandomForestClassifier` | stable |
 | `LinearSVC` | stable (binary linear scope) |
 | `GradientBoostingRegressor` | stable (squared-error regression scope) |
@@ -116,6 +117,8 @@ must reject unsupported versions rather than silently reinterpret data.
 | clustering metrics (`silhouette_score`, `davies_bouldin_score`, `calinski_harabasz_score`, `adjusted_rand_score`, `normalized_mutual_info_score`) | stable |
 | calibration (`reliability_curve`, `brier_score`, `expected_calibration_error`, `maximum_calibration_error`, `CalibrationCurve`) | stable |
 | `cross_validate`, `CrossValidationResult` | stable |
+| `nested_cross_validate`, `NestedCVResult` | stable |
+| `ThresholdSelector`, `ThresholdSelection` | stable |
 | `missing_value_robustness`, `distribution_shift_evaluation`, `ShiftResult` | stable |
 | `noise_robustness`, `RobustnessResult` | stable |
 | statistical tests (`paired_t_test`, `welch_t_test`, `bootstrap_ci`, `confidence_interval`, `cohens_d`) | stable |
@@ -347,3 +350,12 @@ carry split identity, task, metric direction, sample count and schema version.
 - Added Integrated Gradients for differentiable workbench models.
 - Attribution requires an explicit baseline and target output; it is not causal.
 - Model parameters and training mode are restored after attribution.
+
+
+## Compatibility notes for 1.9.0
+
+- Added group/time splitters, nested CV, threshold selection and sigmoid
+  calibration.
+- Metric records now state input semantics where applicable.
+- Threshold selection rejects the test split.
+- Nested CV is in-process K-fold; calibration is sigmoid-only.

@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.9.0 — Research Protocols and Evaluation Integrity
+
+### Added
+
+- `GroupKFold`, `GroupShuffleSplit` and `TimeSeriesSplit`.
+- Nested cross-validation (`nested_cross_validate`) with inner selection and outer
+  estimation separated.
+- `ThresholdSelector`/`ThresholdSelection` fitted on validation data only.
+- `CalibratedClassifier` with out-of-fold sigmoid (Platt) calibration.
+- Metric records now record input kind (label/probability/continuous), averaging,
+  positive label and threshold.
+- Protocol tests for group leakage, chronology, nested CV, threshold constraints,
+  calibration and metric semantics.
+
+### Changed
+
+- Test count increased from 390 to 400.
+
+### Scope
+
+- Group/time splitting does not solve all leakage forms.
+- Nested CV is in-process K-fold, not distributed.
+- Only sigmoid calibration is implemented; isotonic/SHAP remain deferred.
 ## 1.8.0 — Integrated Gradients
 
 ### Added

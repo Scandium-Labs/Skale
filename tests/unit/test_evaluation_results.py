@@ -110,3 +110,20 @@ def test_evaluator_rejects_invalid_inputs():
         RegressionEvaluator().evaluate([1, 2], [1])
     with pytest.raises(ValueError):
         ClusteringEvaluator().evaluate(np.zeros((3, 2)), np.array([0, 1]))
+
+
+def test_metric_input_semantics_are_recorded():
+    truth = np.array([0, 0, 1, 1, 1, 0])
+    scores = np.array([0.1, 0.2, 0.8, 0.9, 0.7, 0.3])
+    result = ClassificationEvaluator().evaluate(truth, scores, split="validation")
+    assert result.metrics["accuracy"].input_kind == "label"
+    assert result.metrics["f1"].averaging == "binary"
+    assert result.metrics["f1"].threshold == 0.5
+    assert result.metrics["roc_auc"].input_kind == "probability"
+    assert result.metrics["log_loss"].input_kind == "probability"
+    restored = EvaluationResult.from_dict(result.to_dict())
+    assert restored.metrics["roc_auc"].input_kind == "probability"
+    assert restored.metrics["f1"].averaging == "binary"
+
+    regression = RegressionEvaluator().evaluate([1, 2], [1.1, 1.9])
+    assert all(record.input_kind == "continuous" for record in regression.metrics.values())

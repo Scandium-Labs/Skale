@@ -3,7 +3,15 @@
 from .dataset import Dataset
 from .loaders import from_arrays, load_csv
 from .preprocessing import MinMaxScaler, OneHotEncoder, Pipeline, StandardScaler
-from .splitting import KFold, Split, stratified_split, train_test_split
+from .splitting import (
+    GroupKFold,
+    GroupShuffleSplit,
+    KFold,
+    Split,
+    TimeSeriesSplit,
+    stratified_split,
+    train_test_split,
+)
 from .synthetic import (
     make_blobs,
     make_circles,
@@ -29,6 +37,9 @@ __all__ = [
     "Pipeline",
     "StandardScaler",
     "KFold",
+    "GroupKFold",
+    "GroupShuffleSplit",
+    "TimeSeriesSplit",
     "Split",
     "stratified_split",
     "train_test_split",

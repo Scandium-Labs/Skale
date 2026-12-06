@@ -31,6 +31,7 @@ from .clustering import (
 )
 from .cross_validation import CrossValidationResult, cross_validate
 from .evaluators import ClassificationEvaluator, ClusteringEvaluator, RegressionEvaluator
+from .nested import NestedCVResult, nested_cross_validate
 from .regression import (
     explained_variance_score,
     mean_absolute_error,
@@ -56,6 +57,7 @@ from .statistical_tests import (
     paired_t_test,
     welch_t_test,
 )
+from .thresholds import ThresholdSelection, ThresholdSelector
 
 __all__ = [
     "CalibrationCurve",
@@ -64,6 +66,8 @@ __all__ = [
     "maximum_calibration_error",
     "reliability_curve",
     "CrossValidationResult",
+    "NestedCVResult",
+    "nested_cross_validate",
     "cross_validate",
     "ClassificationEvaluator",
     "ClusteringEvaluator",
@@ -72,6 +76,8 @@ __all__ = [
     "EVALUATION_SCHEMA_VERSION",
     "EvaluationResult",
     "MetricRecord",
+    "ThresholdSelection",
+    "ThresholdSelector",
     "RobustnessResult",
     "ShiftResult",
     "distribution_shift_evaluation",

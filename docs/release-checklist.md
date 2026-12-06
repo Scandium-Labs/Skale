@@ -1,26 +1,25 @@
-# Release checklist — 1.8.0 (Integrated Gradients)
+# Release checklist — 1.9.0 (Research Protocols)
 
-## Gate A — Attribution contract
+## Gate A — Splits
 
-- [x] Baseline, target and steps are explicit.
-- [x] Attribution shape matches input shape.
-- [x] Per-sample completeness error reported.
-- [x] Result serialises and summarises.
-- [x] Model parameters, gradients and mode are restored.
+- [x] Groups never cross GroupKFold/GroupShuffleSplit partitions.
+- [x] Group splits deterministic and validated.
+- [x] TimeSeriesSplit respects chronology and gap.
+- [x] Invalid groups/timestamps fail clearly.
 
-## Gate B — Correctness
+## Gate B — Selection integrity
 
-- [x] Linear attribution matches closed form.
-- [x] Deterministic under fixed configuration.
-- [x] Multiclass target selection tested.
-- [x] Invalid steps/baseline/target/model rejected.
-- [x] Nonlinear attribution finite.
+- [x] Nested CV separates inner selection and outer estimate.
+- [x] Outer test folds are not used in grid search.
+- [x] Threshold selection rejects test split.
+- [x] Calibration uses out-of-fold training scores.
 
-## Gate C — Scope honesty
+## Gate C — Metric semantics
 
-- [x] Documented as baseline-relative, not causal.
-- [x] SHAP and attention-as-explanation explicitly deferred.
-- [x] Unsupported non-differentiable models fail clearly.
+- [x] Input kind recorded for label/probability/continuous metrics.
+- [x] Averaging/positive label/threshold recorded.
+- [x] Serialization round-trips semantics.
+- [x] Logistic/probability distinctions preserved.
 
 ## Gate D — Release integrity
 

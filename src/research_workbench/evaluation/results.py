@@ -34,6 +34,10 @@ class MetricRecord:
     higher_is_better: bool
     n_samples: int
     notes: str = ""
+    input_kind: str = "unknown"
+    averaging: str | None = None
+    positive_label: Any = None
+    threshold: float | None = None
 
     def __post_init__(self) -> None:
         if self.split not in ALLOWED_SPLITS:
@@ -56,6 +60,10 @@ class MetricRecord:
             "higher_is_better": self.higher_is_better,
             "n_samples": self.n_samples,
             "notes": self.notes,
+            "input_kind": self.input_kind,
+            "averaging": self.averaging,
+            "positive_label": self.positive_label,
+            "threshold": self.threshold,
             "finite": self.finite,
         }
 
@@ -69,6 +77,10 @@ class MetricRecord:
             higher_is_better=bool(payload["higher_is_better"]),
             n_samples=int(payload["n_samples"]),
             notes=payload.get("notes", ""),
+            input_kind=payload.get("input_kind", "unknown"),
+            averaging=payload.get("averaging"),
+            positive_label=payload.get("positive_label"),
+            threshold=payload.get("threshold"),
         )
 
 

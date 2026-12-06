@@ -2,6 +2,7 @@
 
 from ..neural_networks.sequential import Sequential
 from .boosting import GradientBoostingRegressor
+from .calibrated import CalibratedClassifier
 from .clustering.kmeans import KMeans, KMeansHistory
 from .dimensionality_reduction.pca import PCA
 from .linear.linear_regression import LinearRegression, RegressionHistory
@@ -21,6 +22,7 @@ __all__ = [
     "LogisticRegression",
     "LogisticHistory",
     "GaussianNB",
+    "CalibratedClassifier",
     "GradientBoostingRegressor",
     "KNeighborsClassifier",
     "KNeighborsRegressor",

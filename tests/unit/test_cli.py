@@ -12,7 +12,7 @@ runner = CliRunner()
 def test_version_command():
     result = runner.invoke(app, ["version"])
     assert result.exit_code == 0
-    assert "1.8.0" in result.stdout
+    assert "1.9.0" in result.stdout
 
 
 def test_doctor_command():

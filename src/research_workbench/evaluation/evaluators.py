@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -324,6 +325,28 @@ class ClassificationEvaluator:
                 "no probability scores supplied; ranking and calibration metrics were skipped"
             )
 
+        probability_metrics = {"roc_auc", "log_loss", "brier_score", "ece"}
+        threshold_metrics = {
+            "accuracy",
+            "precision",
+            "recall",
+            "f1",
+            "specificity",
+            "matthews_corrcoef",
+            "cohen_kappa",
+        }
+        for name, record in list(metrics.items()):
+            metrics[name] = replace(
+                record,
+                input_kind="probability"
+                if (probabilities is not None and name in probability_metrics)
+                else "label",
+                averaging=("binary" if binary else "macro")
+                if name in {"precision", "recall", "f1"}
+                else None,
+                positive_label=self.positive_label if binary else None,
+                threshold=self.threshold if name in threshold_metrics else None,
+            )
         return EvaluationResult(
             task="classification",
             split=split,
@@ -415,6 +438,9 @@ class RegressionEvaluator:
             warnings.append(
                 f"{zero_fraction:.1%} of targets are near zero; MAPE is unstable for those rows"
             )
+        metrics = {
+            name: replace(record, input_kind="continuous") for name, record in metrics.items()
+        }
         return EvaluationResult(
             task="regression",
             split=split,
@@ -500,6 +526,7 @@ class ClusteringEvaluator:
             )
             details["n_true_classes"] = int(np.unique(truth).size)
 
+        metrics = {name: replace(record, input_kind="labels") for name, record in metrics.items()}
         return EvaluationResult(
             task="clustering",
             split=split,

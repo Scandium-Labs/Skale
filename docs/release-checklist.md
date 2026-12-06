@@ -46,7 +46,7 @@
 - [x] Experiment/artifact guide added.
 - [x] ADR 009 records the typed-result/manifest decision.
 - [x] Release evidence recorded.
-- [ ] Benchmark statistics tutorial (0.5.0).
+- [x] Benchmark statistics tutorial (0.5.0).
 - [ ] Assistant context API guide (0.6.0).
 
 ## Gate G — Release integrity

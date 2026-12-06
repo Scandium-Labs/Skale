@@ -28,6 +28,7 @@ nav:
   - Diagnostics: diagnostics.md
   - Benchmarking: benchmarking.md
   - AI assistant: assistant.md
+  - Security and privacy: security-and-privacy.md
   - API reference: api.md
   - Public API inventory: api/public_api.md
   - Release evidence:
@@ -48,6 +49,8 @@ nav:
       - 0.8.0 baseline: release-evidence/0.8-baseline.md
       - Release 1.0.0: release-evidence/release-1.0.md
       - 1.0.0 baseline: release-evidence/1.0-baseline.md
+      - Release 1.1.0: release-evidence/release-1.1.md
+      - 1.1.0 baseline: release-evidence/1.1-baseline.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

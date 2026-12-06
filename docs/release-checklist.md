@@ -1,54 +1,40 @@
-# Release checklist — 1.0.0 (Stable Python Library)
+# Release checklist — 1.1.0 (Read-Only Assistant Context)
 
 ## Gate A — Installability
 
-- [x] Base wheel installs into a clean virtual environment.
-- [x] Core imports without Streamlit, Matplotlib, Plotly, Torch or sklearn.
-- [x] Optional extras install independently.
-- [x] Wheel and sdist build.
+- [x] Base wheel installs without optional packages.
+- [x] Core imports make no network calls.
+- [x] Optional provider adapters remain separate.
 
-## Gate B — API quality
+## Gate B — Context contract
 
-- [x] Public API inventory marks stable/experimental/internal surfaces.
-- [x] Stable inventory test passes.
-- [x] Version matches distribution metadata.
-- [x] Optional dependency errors are actionable.
-- [x] Migration and deprecation policy documented.
+- [x] Requests select only supported fields.
+- [x] Unknown fields fail clearly.
+- [x] Raw datasets and weights are excluded.
+- [x] Sensitive keys are redacted.
+- [x] `max_chars` and truncation metadata are enforced.
+- [x] Evidence references and provenance are present.
+- [x] Context is deterministic for identical records.
 
-## Gate C — Numerical correctness
+## Gate C — Structured output
 
-- [x] Finite-difference gradients pass.
-- [x] Hand-derived optimiser tests pass.
-- [x] Extreme-value loss tests pass.
-- [x] Target-shape policy tests pass.
-- [x] K-means fast distance matches brute force.
-- [x] Conv/attention/embedding gradients tested.
+- [x] Unknown keys are rejected.
+- [x] Missing/wrong-typed fields are rejected.
+- [x] Invalid proposals and test-split selection are rejected.
+- [x] Malformed provider JSON raises `AssistantResponseError`.
+- [x] Provider failures remain `ProviderError`.
+- [x] Offline mode returns validated structured explanations.
 
-## Gate D — Research workflow
+## Gate D — Authority boundary
 
-- [x] Python-only quickstart runs end to end.
-- [x] Typed evaluation carries split identity.
-- [x] Diagnostics provide evidence, limitations and proposals.
-- [x] Experiment manifests, split hashes and artifacts are recorded.
-- [x] Paired benchmark statistics are available.
+- [x] Assistant cannot execute code or run training.
+- [x] Proposals require explicit approval.
+- [x] No experiment is mutated by explanation or review.
+- [x] No external transmission without provider configuration.
 
-## Gate E — Observability
-
-- [x] Events/snapshots are versioned and bounded.
-- [x] Capture and rendering are read-only.
-
-## Gate F — Documentation
-
-- [x] Installation, quickstart, API, algorithms, neural layers, evaluation,
-  diagnostics, benchmarking, experiments, compatibility, performance and
-  stability documentation exist.
-- [x] Release evidence recorded.
-- [x] Changelog updated.
-
-## Gate G — Release integrity
+## Gate E — Verification
 
 - [x] Tests, lint, format, compile and secret scan pass.
-- [x] Attribution and licence present.
-- [x] No secrets tracked.
-- [ ] Hosted deployment smoke test (outside the library release).
-- [ ] Safe training cancellation (documented limitation, not a 1.0 API gate).
+- [x] Offline context example executes.
+- [x] Wheel and sdist build.
+- [x] Changelog and release evidence recorded.

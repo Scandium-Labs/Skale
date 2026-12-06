@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.1.0 — Read-Only Assistant Context API
+
+### Added
+
+- `ExperimentContext`, `AssistantContextBuilder` and `build_experiment_context`
+  for bounded, redacted, deterministic evidence packages.
+- Context provenance, evidence references and explicit truncation/omission flags.
+- `AssistantExplanation`, `AssistantObservation` and `validate_explanation` for
+  structured assistant output.
+- `AssistantResponseError`; malformed provider JSON/schema is rejected rather
+  than silently repaired.
+- `ResearchAssistant.build_context`, `explain_experiment_structured` and
+  `explain_diagnostic`.
+- Security/privacy documentation and an executable context example.
+- Tests for redaction, size limits, deterministic context, provider validation,
+  offline/no-network behaviour and proposal safety.
+
+### Changed
+
+- Test count increased from 297 to 312.
+- Provider failures remain `ProviderError`; invalid responses are distinguishable.
+
+### Notes
+
+The core package still makes no network calls and requires no AI dependency. The
+assistant remains optional; provider adapters are experimental.
 ## 1.0.0 — Stable Python Library
 
 ### Stability

@@ -10,20 +10,28 @@ Design rules:
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
-from ..exceptions import ProviderError
+from ..exceptions import AssistantResponseError, ProviderError
 from .context import (
     experiment_evidence,
     format_evidence,
     history_evidence,
     model_evidence,
 )
+from .context_api import (
+    DEFAULT_INCLUDE,
+    AssistantContextBuilder,
+    ExperimentContext,
+)
 from .diagnostics import SAFETY_NOTE, explain_diagnostic_report
 from .explanations import CONCEPTS, explain, get_explanation, list_concepts
 from .interface import AIProvider, Message
+from .proposals import proposals_from_experiment
 from .providers import default_provider
 from .recommendations import format_proposals, propose_experiments
+from .schemas import AssistantExplanation, AssistantObservation
 
 __all__ = ["ResearchAssistant"]
 
@@ -171,7 +179,152 @@ class ResearchAssistant:
 
         return self._offline_route(question, context)
 
+    # ------------------------------------------------------ context / schema
+    def build_context(
+        self,
+        experiment,
+        registry=None,
+        include=DEFAULT_INCLUDE,
+        max_chars: int = 100_000,
+    ) -> ExperimentContext:
+        """Build a bounded, read-only evidence package for an experiment."""
+
+        return AssistantContextBuilder(registry).for_experiment(
+            experiment, include=include, max_chars=max_chars
+        )
+
+    def explain_experiment_structured(
+        self,
+        experiment,
+        registry=None,
+        include=DEFAULT_INCLUDE,
+        max_chars: int = 100_000,
+        use_provider: bool | None = None,
+    ) -> AssistantExplanation:
+        """Return a validated structured explanation.
+
+        Provider output is parsed as JSON and validated.  Malformed output raises
+        :class:`AssistantResponseError`; it is never silently repaired.
+        """
+
+        context = self.build_context(
+            experiment, registry=registry, include=include, max_chars=max_chars
+        )
+        should_use = (
+            self.use_provider if use_provider is None else use_provider and self.use_provider
+        )
+        if not should_use:
+            return self._offline_structured(context)
+        return self._provider_structured(context)
+
+    def explain_diagnostic(self, diagnostic) -> str:
+        """Explain a deterministic diagnostic result without inventing causes."""
+
+        evidence = ", ".join(f"{key}={value}" for key, value in diagnostic.evidence.items())
+        lines = [
+            f"{diagnostic.code} ({diagnostic.severity.value}, confidence {diagnostic.confidence:.0%})",
+            f"Measured evidence: {evidence}",
+        ]
+        if diagnostic.possible_causes:
+            lines.append("Possible causes (hypotheses): " + "; ".join(diagnostic.possible_causes))
+        if diagnostic.limitations:
+            lines.append("Limitations:")
+            lines.extend(f"- {item}" for item in diagnostic.limitations)
+        if diagnostic.suggested_experiments:
+            lines.append("Proposed experiments:")
+            lines.extend(f"- {item}" for item in diagnostic.suggested_experiments)
+        lines.append(SAFETY_NOTE)
+        return "\n".join(lines)
+
     # ----------------------------------------------------------- internals
+    def _offline_structured(self, context: ExperimentContext) -> AssistantExplanation:
+        fields = context.fields
+        observations: list[AssistantObservation] = [
+            AssistantObservation(
+                f"Experiment {context.experiment_id} finished with status {context.status}.",
+                ("experiment:" + context.experiment_id,),
+            )
+        ]
+        metrics = (
+            fields.get("evaluation", {}).get("metrics", {}) if fields.get("evaluation") else {}
+        )
+        for name, value in sorted(metrics.items()):
+            observations.append(
+                AssistantObservation(f"Recorded metric {name} = {value}.", (f"metric:{name}",))
+            )
+        history = fields.get("training_history")
+        if isinstance(history, dict) and history.get("train_loss"):
+            train = history["train_loss"]
+            observations.append(
+                AssistantObservation(
+                    f"Training loss moved from {train[0]:.4g} to {train[-1]:.4g} "
+                    f"over {len(train)} epochs.",
+                    ("history",),
+                )
+            )
+        findings = []
+        diagnostics = fields.get("diagnostics")
+        if isinstance(diagnostics, dict):
+            findings = diagnostics.get("report", {}).get("results", []) or []
+        interpretations = [
+            f"{finding.get('code') or finding.get('issue')}: "
+            f"{finding.get('severity')} finding with measured evidence."
+            for finding in findings
+        ] or ["No diagnostic findings were recorded for this experiment."]
+        limitations = ["Assistant explanations are not measurements and do not prove causation."]
+        for finding in findings:
+            limitations.extend(finding.get("limitations", []))
+        proposals = proposals_from_experiment(
+            {
+                "id": context.experiment_id,
+                "metrics": metrics,
+                "diagnostics": diagnostics or {},
+            }
+        )
+        return AssistantExplanation(
+            summary=(
+                f"Recorded experiment {context.name} ({context.experiment_id}) has "
+                f"{len(findings)} diagnostic finding(s)."
+            ),
+            observations=observations,
+            interpretations=interpretations,
+            limitations=list(dict.fromkeys(limitations)),
+            evidence_refs=context.evidence_refs,
+            proposed_experiments=proposals,
+        )
+
+    def _provider_structured(self, context: ExperimentContext) -> AssistantExplanation:
+        prompt = (
+            "Explain this recorded experiment using only the supplied context. "
+            "Return a JSON object with keys: schema_version, summary, observations, "
+            "interpretations, limitations, evidence_refs, proposed_experiments. "
+            "observations may be strings or objects with text/evidence_refs. "
+            "Each proposed experiment must use the ExperimentProposal fields. "
+            "Do not invent metrics. Do not claim a fix worked. Return JSON only.\n\n"
+            f"CONTEXT:\n{context.to_json()}"
+        )
+        messages = [Message("system", _SYSTEM_PROMPT), Message("user", prompt)]
+        try:
+            raw = self.provider.generate(messages, context.to_dict())  # type: ignore[union-attr]
+        except ProviderError:
+            raise
+        try:
+            cleaned = raw.strip()
+            if cleaned.startswith("```"):
+                lines = cleaned.splitlines()
+                cleaned = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
+            payload = json.loads(cleaned)
+        except (json.JSONDecodeError, TypeError) as exc:
+            raise AssistantResponseError(f"provider returned invalid JSON: {exc}") from exc
+        try:
+            return AssistantExplanation.from_dict(payload)
+        except AssistantResponseError:
+            raise
+        except (TypeError, ValueError) as exc:
+            raise AssistantResponseError(
+                f"provider response failed schema validation: {exc}"
+            ) from exc
+
     def _offline_route(self, question: str, context: dict[str, Any] | None) -> str:
         lowered = question.lower()
         matches = [

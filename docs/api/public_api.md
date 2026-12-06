@@ -169,6 +169,9 @@ carry split identity, task, metric direction, sample count and schema version.
 | Entry point | Status |
 | --- | --- |
 | `ResearchAssistant`, offline `explain`/`list_concepts` | stable |
+| `build_experiment_context`, `AssistantContextBuilder`, `ExperimentContext` | stable read-only context |
+| `AssistantExplanation`, `AssistantObservation`, `validate_explanation` | experimental (optional assistant) |
+| `AssistantResponseError` | stable error contract |
 | `AIProvider`, `Message`, `NullProvider` | stable interface |
 | `OpenAICompatibleProvider`, `OllamaProvider` | experimental adapters |
 | context builders (`model_evidence`, `history_evidence`, `experiment_evidence`, `diagnostics_evidence`) | experimental |
@@ -251,3 +254,11 @@ carry split identity, task, metric direction, sample count and schema version.
   interfaces are stable.
 - Optional assistant context/proposals and the dashboard remain experimental.
 - `docs/stability.md` defines the stability tiers and support matrix.
+
+
+## Compatibility notes for 1.1.0
+
+- Added read-only experiment context, redaction and size limits.
+- Added validated structured explanations and `AssistantResponseError`.
+- Provider output is rejected when malformed; provider failures stay distinct.
+- Core package still makes no network calls and requires no AI dependency.

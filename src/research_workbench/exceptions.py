@@ -29,3 +29,7 @@ class ExperimentError(WorkbenchError):
 
 class ProviderError(WorkbenchError):
     """Raised when an optional AI provider is unavailable or misconfigured."""
+
+
+class AssistantResponseError(WorkbenchError, ValueError):
+    """Raised when an assistant provider returns malformed or unsupported output."""

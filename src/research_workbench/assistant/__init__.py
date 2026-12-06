@@ -12,6 +12,12 @@ from .context import (
     history_evidence,
     model_evidence,
 )
+from .context_api import (
+    DEFAULT_INCLUDE,
+    AssistantContextBuilder,
+    ExperimentContext,
+    build_experiment_context,
+)
 from .diagnostics import SAFETY_NOTE, explain_diagnostic_report
 from .explanations import CONCEPTS, ConceptExplanation, explain, get_explanation, list_concepts
 from .interface import AIProvider, Message, NullProvider
@@ -23,9 +29,21 @@ from .proposals import (
 )
 from .providers import OllamaProvider, OpenAICompatibleProvider, default_provider
 from .recommendations import format_proposals, propose_experiments
+from .schemas import (
+    AssistantExplanation,
+    AssistantObservation,
+    validate_explanation,
+)
 
 __all__ = [
     "ResearchAssistant",
+    "DEFAULT_INCLUDE",
+    "AssistantContextBuilder",
+    "ExperimentContext",
+    "build_experiment_context",
+    "AssistantExplanation",
+    "AssistantObservation",
+    "validate_explanation",
     "diagnostics_evidence",
     "experiment_evidence",
     "format_evidence",

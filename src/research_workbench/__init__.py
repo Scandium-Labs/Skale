@@ -38,6 +38,7 @@ from .assistant import ResearchAssistant
 from .config import WorkbenchConfig, environment_snapshot, set_seed
 from .diagnostics import ModelDiagnostics, diagnose
 from .exceptions import (
+    AssistantResponseError,
     DataError,
     DiagnosticError,
     ExperimentError,
@@ -57,6 +58,7 @@ __all__ = [
     "WorkbenchConfig",
     "environment_snapshot",
     "set_seed",
+    "AssistantResponseError",
     "DataError",
     "DiagnosticError",
     "ExperimentError",

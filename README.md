@@ -1,8 +1,12 @@
-# AI Research & Experimentation Workbench
+# SKALE
 
-A transparent, from-scratch research environment for **understanding, implementing, visualising, evaluating, and diagnosing** machine learning models.
+**AI Benchmarking & Evaluation Library by Scandium Labs**
 
-**Current release: 1.9.0** — API-stable Python research library with recurrent layers, decoder/cross-attention, hyperparameter search and extended robustness. The dashboard is an optional demonstration client; the library does not require it.
+A transparent, from-scratch research environment for **understanding, implementing, benchmarking, evaluating, and diagnosing** machine learning models.
+
+> The product is **SKALE**. The distribution remains `ai-research-workbench`, the import namespace remains `research_workbench`, and the CLI remains `rw`.
+
+**Current release: 1.10.0** — API-stable benchmarking and evaluation library with research protocols, attribution, robustness and tabular RL. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 

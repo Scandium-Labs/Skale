@@ -10,7 +10,7 @@ import typer
 from .. import __version__
 
 app = typer.Typer(
-    help="Transparent machine learning research workbench.",
+    help="SKALE by Scandium Labs — AI benchmarking, evaluation and research.",
     no_args_is_help=True,
     add_completion=False,
 )

@@ -33,7 +33,7 @@ def render_experiment_html(report) -> str:
     parts: list[str] = []
     parts.append(
         f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<title>Experiment {escape(experiment.name)}</title><style>{_STYLE}</style></head><body>"""
+<title>SKALE experiment: {escape(experiment.name)}</title><style>{_STYLE}</style></head><body>"""
     )
     parts.append(f"<h1>{escape(experiment.name)}</h1>")
     parts.append(

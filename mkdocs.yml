@@ -1,5 +1,5 @@
-site_name: AI Research & Experimentation Workbench
-site_description: A transparent, from-scratch environment for machine learning research.
+site_name: SKALE — AI Benchmarking & Evaluation
+site_description: SKALE by Scandium Labs — reproducible AI benchmarking, evaluation and research.
 repo_url: https://github.com/shamiquekhan/ai-research-workbench
 theme:
   name: material
@@ -40,6 +40,7 @@ nav:
   - AI assistant: assistant.md
   - Security and privacy: security-and-privacy.md
   - API reference: api.md
+  - Product positioning: product-positioning.md
   - Public API inventory: api/public_api.md
   - Development: development.md
   - Release evidence:

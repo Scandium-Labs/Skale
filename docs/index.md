@@ -1,6 +1,10 @@
-# AI Research & Experimentation Workbench
+# SKALE
 
-A transparent, from-scratch environment for machine learning research.
+**AI Benchmarking & Evaluation Library by Scandium Labs**
+
+A Python library for reproducible benchmarking, evaluation, attribution, robustness analysis and research evidence.
+
+> Distribution: `ai-research-workbench` · Import: `research_workbench` · CLI: `rw`
 
 This documentation explains the mathematics, the implementation, the evaluation protocol, and the diagnostics behind the library.
 

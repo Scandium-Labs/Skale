@@ -41,7 +41,7 @@ def render_model_card(
         findings = [result.to_dict() for result in analysis.report.results]
 
     lines = [
-        f"# Model card: {experiment.name}",
+        f"# SKALE model card: {experiment.name}",
         "",
         f"- **Experiment ID:** `{experiment.id}`",
         f"- **Status:** {experiment.status}",

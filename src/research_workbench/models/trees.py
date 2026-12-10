@@ -169,14 +169,19 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
                     left_impurity = -float(np.sum(left_p * np.log2(left_p)))
                     right_impurity = -float(np.sum(right_p * np.log2(right_p)))
                 weighted = (
-                    left_size / n_samples * left_impurity
-                    + right_size / n_samples * right_impurity
+                    left_size / n_samples * left_impurity + right_size / n_samples * right_impurity
                 )
                 gain = parent_impurity - weighted
                 if gain > best_gain + 1e-12:
                     best_gain = gain
                     threshold = 0.5 * (sorted_values[position - 1] + sorted_values[position])
-                    best = (int(feature), float(threshold), sorted_labels[:position], sorted_labels[position:], float(gain))
+                    best = (
+                        int(feature),
+                        float(threshold),
+                        sorted_labels[:position],
+                        sorted_labels[position:],
+                        float(gain),
+                    )
         return best
 
     def _build(self, X: np.ndarray, y: np.ndarray, depth: int) -> _Node:

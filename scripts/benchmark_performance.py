@@ -18,10 +18,10 @@ import numpy as np
 from research_workbench.data import make_blobs
 from research_workbench.models import DecisionTreeClassifier, KMeans
 from research_workbench.neural_networks import (
+    RNN,
     Conv2D,
     Dense,
     MultiHeadAttention,
-    RNN,
     Tensor,
 )
 
@@ -53,11 +53,17 @@ def slow_best_split(tree, X, y):
                 continue
             left = sorted_labels[:position]
             right = sorted_labels[position:]
-            weighted = position / n * tree._impurity(left) + (n - position) / n * tree._impurity(right)
+            weighted = position / n * tree._impurity(left) + (n - position) / n * tree._impurity(
+                right
+            )
             gain = parent - weighted
             if gain > best_gain + 1e-12:
                 best_gain = gain
-                best = (feature, 0.5 * (sorted_values[position - 1] + sorted_values[position]), float(gain))
+                best = (
+                    feature,
+                    0.5 * (sorted_values[position - 1] + sorted_values[position]),
+                    float(gain),
+                )
     return best
 
 
@@ -96,10 +102,15 @@ def main() -> None:
 
     tree_data = make_blobs(n_samples=600, n_features=8, centers=3, seed=0)
     tree = DecisionTreeClassifier(max_depth=5, seed=0).fit(tree_data.X, tree_data.y)
-    timed("DecisionTree fit 600x8, depth=5", lambda: DecisionTreeClassifier(max_depth=5, seed=0).fit(tree_data.X, tree_data.y))
+    timed(
+        "DecisionTree fit 600x8, depth=5",
+        lambda: DecisionTreeClassifier(max_depth=5, seed=0).fit(tree_data.X, tree_data.y),
+    )
     tree.classes_ = np.unique(tree_data.y)
     tree.n_features_ = tree_data.X.shape[1]
-    slow = timed("  slow reference split scan", lambda: slow_best_split(tree, tree_data.X, tree_data.y))
+    slow = timed(
+        "  slow reference split scan", lambda: slow_best_split(tree, tree_data.X, tree_data.y)
+    )
     fast = timed("  optimised split scan", lambda: tree._best_split(tree_data.X, tree_data.y))
     print(f"{'  split match':<38}{str(fast[:2] == slow[:2]):>10}")
 

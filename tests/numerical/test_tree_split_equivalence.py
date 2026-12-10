@@ -25,9 +25,8 @@ def brute_best(tree, X, y):
                 continue
             left = sorted_labels[:position]
             right = sorted_labels[position:]
-            weighted = (
-                position / n * tree._impurity(left)
-                + (n - position) / n * tree._impurity(right)
+            weighted = position / n * tree._impurity(left) + (n - position) / n * tree._impurity(
+                right
             )
             gain = parent - weighted
             if gain > best_gain + 1e-12:

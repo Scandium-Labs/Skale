@@ -14,7 +14,9 @@ from research_workbench.training import RecordingPolicy, Trainer
 
 def main() -> None:
     dataset = make_xor(n_samples=500, seed=0)
-    model = Sequential([Dense(2, 32, seed=0), ReLU(), Dense(32, 32, seed=1), ReLU(), Dense(32, 1, seed=2)])
+    model = Sequential(
+        [Dense(2, 32, seed=0), ReLU(), Dense(32, 32, seed=1), ReLU(), Dense(32, 1, seed=2)]
+    )
     trainer = Trainer(
         model,
         Adam(model.parameters(), 0.01),

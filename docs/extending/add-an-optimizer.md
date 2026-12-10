@@ -23,7 +23,7 @@ callables or custom classes in optimiser state.
 ```python
 import numpy as np
 
-from research_workbench.neural_networks import Optimizer
+from skale.neural_networks import Optimizer
 
 
 class SignSGD(Optimizer):
@@ -50,8 +50,8 @@ class SignSGD(Optimizer):
 ## Use it
 
 ```python
-from research_workbench.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
-from research_workbench.training import Trainer
+from skale.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
+from skale.training import Trainer
 
 model = Sequential([Dense(2, 8, seed=0), ReLU(), Dense(8, 1, seed=1)])
 trainer = Trainer(model, SignSGD(model.parameters(), 0.01), BCEWithLogitsLoss(), seed=0)

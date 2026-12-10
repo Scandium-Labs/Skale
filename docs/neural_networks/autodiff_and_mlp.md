@@ -13,7 +13,7 @@ Every `Tensor` stores:
 `backward()` builds a topological order (parents before children), seeds the output gradient with ones, then calls each `_backward` in reverse order.
 
 ```python
-from research_workbench.neural_networks import Tensor
+from skale.neural_networks import Tensor
 
 x = Tensor(2.0, requires_grad=True)
 y = (x * 3.0 + 1.0) ** 2
@@ -24,7 +24,7 @@ print(x.grad)     # 2 * (3x + 1) * 3 = 42
 Inspect the graph:
 
 ```python
-from research_workbench.neural_networks.graph import graph_description
+from skale.neural_networks.graph import graph_description
 
 for node in graph_description(y):
     print(node["operation"], node["shape"], node["parents"])

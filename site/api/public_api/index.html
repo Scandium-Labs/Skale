@@ -1,0 +1,5450 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="SKALE by Scandium Labs — reproducible AI benchmarking, evaluation and research.">
+      
+      
+      
+      
+        <link rel="prev" href="../../product-positioning/">
+      
+      
+        <link rel="next" href="../../development/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Public API inventory - SKALE — AI Benchmarking & Evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#public-api-inventory" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="SKALE — AI Benchmarking &amp; Evaluation" class="md-header__button md-logo" aria-label="SKALE — AI Benchmarking & Evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SKALE — AI Benchmarking & Evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Public API inventory
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Scandium-Labs/Skale" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="SKALE — AI Benchmarking &amp; Evaluation" class="md-nav__button md-logo" aria-label="SKALE — AI Benchmarking & Evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    SKALE — AI Benchmarking & Evaluation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Scandium-Labs/Skale" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart (Python)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/benchmark-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mathematical_foundations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mathematical foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algorithms
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Algorithms
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../algorithms/logistic_regression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logistic regression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../algorithms/classical_breadth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Classical breadth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../algorithms/classical_completion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Classical completion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation guidance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments and artifacts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model_cards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model cards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility and migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Performance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/benchmark-methodology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark methodology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/profiling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Profiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/results-1.10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results 1.10.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serialization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Serialization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../serialization/archive-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archive format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../serialization/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../serialization/compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../interpretability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interpretability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research_protocols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research protocols
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research_workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hyperparameter_search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hyperparameter search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../rl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinforcement learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive Research Lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_23" >
+        
+          
+          <label class="md-nav__link" for="__nav_23" id="__nav_23_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural networks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_23_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_23">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Neural networks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../neural_networks/autodiff_and_mlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autodiff and MLPs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../neural_networks/convolution_attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Convolution and attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../neural_networks/transformer_blocks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer blocks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../neural_networks/recurrent_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recurrent layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_27" >
+        
+          
+          <label class="md-nav__link" for="__nav_27" id="__nav_27_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_27_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_27">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/benchmark-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Protocols
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/suite-authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suite authoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/model-adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model adapters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/result-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/result-interpretation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interpretation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security-and-privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security and privacy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../product-positioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product positioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public API inventory
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public API inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#top-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Top level
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#math_engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        math_engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#neural_networks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        neural_networks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        training
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        experiments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#benchmarking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        benchmarking
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#visualization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        visualization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assistant
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reporting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reporting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cli
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#internal-only-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Internal-only modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.3.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.4.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.5.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-070" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.7.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-080" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.8.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.1.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-120" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.2.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-130" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.3.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interpretability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        interpretability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-140" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.4.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-150" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.5.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-160" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.6.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-170" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.7.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-180" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.8.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-190" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.9.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#serialization-added-in-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        serialization (added in 1.11.0)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.10.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.11.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1120" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.12.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1130" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.13.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-100_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_36" >
+        
+          
+          <label class="md-nav__link" for="__nav_36" id="__nav_36_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending SKALE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_36_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_36">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending SKALE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-an-estimator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add an estimator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-a-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-an-optimizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add an optimiser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-a-metric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-a-diagnostic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a diagnostic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-a-benchmark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-a-visualizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a visualiser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/add-an-assistant-provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add an assistant provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-process/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_38" >
+        
+          
+          <label class="md-nav__link" for="__nav_38" id="__nav_38_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release evidence
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_38_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_38">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Release evidence
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/milestone-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Milestone 1 hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/milestone-2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Milestone 2 observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/milestone-3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Milestone 3 interactive lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 0.2.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/0.3-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.3.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-0.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 0.3.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-0.4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 0.4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/0.4-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.4.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-0.5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 0.5.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/0.5-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.5.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-0.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 0.7.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/0.7-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.7.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-0.8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 0.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/0.8-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.8.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.0-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.0.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.1.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.1-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.1.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.2.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.2-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.2.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.3.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.3-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.3.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.4-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.4.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.5.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.5-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.5.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.6.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.7.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.7-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.7.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.8-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.8.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.9.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.9-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.9.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.10.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.11.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.12.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.13.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/release-1.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/pre-release-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-release baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/pre-release-test-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-release test matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/pre-release-security-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-release security audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/pre-release-documentation-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-release documentation audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/correctness-matrix-1.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correctness matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/completion-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Completion audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-evidence/1.6-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.6.0 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#top-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Top level
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#math_engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        math_engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#neural_networks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        neural_networks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        training
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        experiments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#benchmarking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        benchmarking
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#visualization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        visualization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assistant
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reporting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reporting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cli
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#internal-only-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Internal-only modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.3.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.4.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.5.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-070" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.7.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-080" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 0.8.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.1.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-120" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.2.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-130" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.3.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interpretability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        interpretability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-140" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.4.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-150" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.5.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-160" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.6.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-170" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.7.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-180" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.8.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-190" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.9.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#serialization-added-in-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        serialization (added in 1.11.0)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.10.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.11.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1120" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.12.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-1130" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.13.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compatibility-notes-for-100_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility notes for 1.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="public-api-inventory">Public API inventory</h1>
+<p>Status definitions:</p>
+<ul>
+<li><strong>stable</strong> — documented contract; 0.x breaking changes require a changelog
+  entry and, where practical, a deprecation period.</li>
+<li><strong>experimental</strong> — usable, but the schema or signature may change in a minor
+  release. Do not build long-lived integrations on it without pinning.</li>
+<li><strong>internal</strong> — implementation detail. Importing it is unsupported.</li>
+<li><strong>deprecated</strong> — still works; slated for removal.</li>
+</ul>
+<h2 id="top-level">Top level</h2>
+<p>From 1.0, <code>skale</code> is the primary import namespace. <code>research_workbench</code> is a
+compatibility shim exposing the same modules and objects.</p>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skale.__version__</code> / <code>research_workbench.__version__</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>skale.set_seed</code> / <code>research_workbench.set_seed</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>skale.environment_snapshot</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>skale.WorkbenchConfig</code></td>
+<td>experimental</td>
+</tr>
+<tr>
+<td><code>skale.&lt;subsystem&gt;</code> module exports</td>
+<td>see below</td>
+</tr>
+</tbody>
+</table>
+<h2 id="math_engine"><code>math_engine</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Calculus</code>, <code>DerivativeResult</code>, <code>GradientResult</code>, <code>HessianResult</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>tangent_line</code>, <code>numerical_gradient_check</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>stable_sigmoid</code>, <code>softmax</code>, <code>logsumexp</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>finite_difference</code>, <code>central_difference</code>, <code>gradient</code>, <code>jacobian</code>, <code>hessian</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>bisection</code>, <code>newton_root</code>, <code>trapezoid</code>, <code>simpson</code>, <code>condition_number</code>, <code>float_info</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>linear_regression_normal_equation</code>, <code>matmul</code>, <code>svd</code>, <code>eigendecomposition</code>, <code>norms</code>, <code>distance</code>, <code>projection</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>normal_pdf</code>, <code>normal_cdf</code>, <code>bayes_theorem</code>, <code>expectation</code>, <code>variance</code>, <code>mle_*</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>describe</code>, <code>covariance</code>, <code>correlation</code>, <code>confidence_interval</code>, <code>bootstrap_ci</code>, <code>paired_t_test</code>, <code>welch_t_test</code>, <code>cohens_d</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>OBJECTIVES</code>, <code>Objective</code>, <code>get_objective</code>, <code>gradient_descent</code>, <code>OptimisationResult</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>math_engine.optimisation</code></td>
+<td>stable canonical module</td>
+</tr>
+<tr>
+<td><code>math_engine.optimization</code></td>
+<td>compatibility alias</td>
+</tr>
+<tr>
+<td><code>math_engine.numerical.DerivativeResult</code> internals</td>
+<td>internal</td>
+</tr>
+</tbody>
+</table>
+<p>Canonical spelling: <strong>optimisation</strong> (module), while neural-network optimiser
+classes live under <code>neural_networks.optimizers</code> because they operate on tensors.
+The US-spelling module alias exists for compatibility.</p>
+<h2 id="data"><code>data</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dataset</code>, <code>from_arrays</code>, <code>load_csv</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>train_test_split</code>, <code>stratified_split</code>, <code>KFold</code>, <code>GroupKFold</code>, <code>GroupShuffleSplit</code>, <code>TimeSeriesSplit</code>, <code>Split</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>StandardScaler</code>, <code>MinMaxScaler</code>, <code>OneHotEncoder</code>, <code>Pipeline</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>make_blobs</code>, <code>make_moons</code>, <code>make_circles</code>, <code>make_regression</code>, <code>make_xor</code>, <code>make_imbalanced</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>validate_dataset</code>, <code>class_balance</code>, <code>check_duplicates</code>, <code>leakage_report</code>, <code>ValidationReport</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>data.loaders</code> Pandas-specific error paths</td>
+<td>internal detail</td>
+</tr>
+</tbody>
+</table>
+<p><code>load_csv</code> imports Pandas lazily. Pandas is a core dependency today but is only
+required for CSV loading.</p>
+<h2 id="models"><code>models</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LinearRegression</code>, <code>LogisticRegression</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>KMeans</code>, <code>PCA</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>KNeighborsClassifier</code>, <code>KNeighborsRegressor</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>GaussianNB</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>CalibratedClassifier</code></td>
+<td>stable (sigmoid calibration only)</td>
+</tr>
+<tr>
+<td><code>DecisionTreeClassifier</code>, <code>DecisionTreeRegressor</code>, <code>RandomForestClassifier</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>LinearSVC</code></td>
+<td>stable (binary linear scope)</td>
+</tr>
+<tr>
+<td><code>GradientBoostingRegressor</code></td>
+<td>stable (squared-error regression scope)</td>
+</tr>
+<tr>
+<td><code>Sequential</code> (re-export)</td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>RegressionHistory</code>, <code>LogisticHistory</code>, <code>KMeansHistory</code></td>
+<td>stable (history attributes are part of the result contract)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="neural_networks"><code>neural_networks</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tensor</code>, <code>Parameter</code>, <code>no_grad</code>, <code>grad_enabled</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Module</code>, <code>Sequential</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Dense</code>, <code>Dropout</code>, <code>Flatten</code>, <code>BatchNorm1d</code>, <code>LayerNorm</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Embedding</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Conv2D</code>, <code>MaxPool2D</code></td>
+<td>stable, explicit-loop research implementation</td>
+</tr>
+<tr>
+<td><code>scaled_dot_product_attention</code>, <code>MultiHeadAttention</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>PositionalEncoding</code>, <code>PositionwiseFeedForward</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>TransformerEncoderBlock</code>, <code>TransformerEncoder</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>TransformerDecoderBlock</code>, <code>TransformerDecoder</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>RNNCell</code>, <code>GRUCell</code>, <code>LSTMCell</code>, <code>RNN</code></td>
+<td>stable (Python-loop research implementation)</td>
+</tr>
+<tr>
+<td><code>ReLU</code>, <code>LeakyReLU</code>, <code>Sigmoid</code>, <code>Tanh</code>, <code>ELU</code>, <code>GELU</code>, <code>Softmax</code> and functional forms</td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>MSELoss</code>, <code>MAELoss</code>, <code>HuberLoss</code>, <code>BCELoss</code>, <code>BCEWithLogitsLoss</code>, <code>CrossEntropyLoss</code>, <code>HingeLoss</code>, <code>KLDivergenceLoss</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>SGD</code>, <code>Momentum</code>, <code>AdaGrad</code>, <code>RMSProp</code>, <code>Adam</code>, <code>AdamW</code>, <code>get_optimizer</code>, <code>clip_grad_norm</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>INITIALIZERS</code>, <code>get_initializer</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>align_target</code>, <code>aligned_shape</code>, <code>prepare_targets</code></td>
+<td>stable (target-shape policy)</td>
+</tr>
+<tr>
+<td><code>graph_description</code>, <code>topological_order</code></td>
+<td>experimental inspection helpers</td>
+</tr>
+<tr>
+<td><code>Tensor._prev</code>, <code>Tensor._backward</code>, <code>Tensor.grad</code> semantics</td>
+<td>internal except <code>grad</code> accumulation semantics, which are documented</td>
+</tr>
+<tr>
+<td><code>neural_networks.targets.aligned_shape</code> implementation details</td>
+<td>internal; use the exported functions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="training"><code>training</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Trainer</code>, <code>History</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Callback</code>, <code>EarlyStopping</code>, <code>ProgressLogger</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Checkpoint</code>, <code>save_checkpoint</code>, <code>load_checkpoint</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>EventStream</code>, <code>EventType</code>, <code>TrainingEvent</code></td>
+<td>stable (schema v1)</td>
+</tr>
+<tr>
+<td><code>RecordingPolicy</code>, <code>Snapshot</code>, <code>SnapshotStore</code></td>
+<td>stable (schema v1)</td>
+</tr>
+<tr>
+<td><code>Trainer.event_stream</code>, <code>Trainer.snapshots</code>, <code>Trainer.status</code>, <code>Trainer.last_error</code></td>
+<td>stable; payloads versioned (schema v1)</td>
+</tr>
+<tr>
+<td><code>training.events</code> JSONL format</td>
+<td>stable, versioned</td>
+</tr>
+<tr>
+<td><code>training.recording</code> NPZ layout</td>
+<td>stable, versioned</td>
+</tr>
+</tbody>
+</table>
+<p>Events and snapshots are versioned (<code>schema_version: 1</code>). A future schema change
+must reject unsupported versions rather than silently reinterpret data.</p>
+<h2 id="evaluation"><code>evaluation</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>classification metrics (<code>accuracy_score</code>, <code>precision_score</code>, <code>recall_score</code>, <code>f1_score</code>, <code>roc_auc_score</code>, <code>average_precision_score</code>, <code>log_loss</code>, <code>confusion_matrix</code>, <code>classification_report</code>, <code>matthews_corrcoef</code>, <code>cohen_kappa</code>, <code>balanced_accuracy_score</code>, <code>specificity_score</code>)</td>
+<td>stable</td>
+</tr>
+<tr>
+<td>regression metrics (<code>mean_absolute_error</code>, <code>mean_squared_error</code>, <code>root_mean_squared_error</code>, <code>r2_score</code>, <code>median_absolute_error</code>, <code>mean_absolute_percentage_error</code>, <code>explained_variance_score</code>, <code>residual_summary</code>)</td>
+<td>stable</td>
+</tr>
+<tr>
+<td>clustering metrics (<code>silhouette_score</code>, <code>davies_bouldin_score</code>, <code>calinski_harabasz_score</code>, <code>adjusted_rand_score</code>, <code>normalized_mutual_info_score</code>)</td>
+<td>stable</td>
+</tr>
+<tr>
+<td>calibration (<code>reliability_curve</code>, <code>brier_score</code>, <code>expected_calibration_error</code>, <code>maximum_calibration_error</code>, <code>CalibrationCurve</code>)</td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>cross_validate</code>, <code>CrossValidationResult</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>nested_cross_validate</code>, <code>NestedCVResult</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>ThresholdSelector</code>, <code>ThresholdSelection</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>missing_value_robustness</code>, <code>distribution_shift_evaluation</code>, <code>ShiftResult</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>noise_robustness</code>, <code>RobustnessResult</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td>statistical tests (<code>paired_t_test</code>, <code>welch_t_test</code>, <code>bootstrap_ci</code>, <code>confidence_interval</code>, <code>cohens_d</code>)</td>
+<td>stable</td>
+</tr>
+</tbody>
+</table>
+<p><code>EvaluationResult</code>, <code>MetricRecord</code>, <code>ClassificationEvaluator</code>,
+<code>RegressionEvaluator</code> and <code>ClusteringEvaluator</code> are stable as of 0.4.0. Results
+carry split identity, task, metric direction, sample count and schema version.</p>
+<h2 id="diagnostics"><code>diagnostics</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModelDiagnostics</code>, <code>diagnose</code>, <code>DiagnosticAnalysis</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>DiagnosticResult</code>, <code>DiagnosticsReport</code>, <code>DiagnosticContext</code>, <code>DiagnosticThresholds</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Severity</code>, <code>Rule</code> (extension interface)</td>
+<td>stable</td>
+</tr>
+<tr>
+<td>built-in rules</td>
+<td>stable behaviour; rule names may be added</td>
+</tr>
+<tr>
+<td><code>Recommendation</code>, <code>rank_recommendations</code></td>
+<td>experimental</td>
+</tr>
+<tr>
+<td><code>DiagnosticsReport.to_dict()</code></td>
+<td>stable with <code>schema_version: 1</code></td>
+</tr>
+<tr>
+<td>threshold numeric defaults</td>
+<td>experimental; calibrate per task</td>
+</tr>
+</tbody>
+</table>
+<h2 id="experiments"><code>experiments</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Experiment</code>, <code>new_experiment_id</code>, <code>utc_now</code></td>
+<td>stable (<code>schema_version: 1</code>)</td>
+</tr>
+<tr>
+<td><code>Experiment.to_manifest()</code></td>
+<td>stable (<code>schema_version: 1</code>)</td>
+</tr>
+<tr>
+<td><code>compare_split_manifests</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>Experiment.record_evaluation</code>, <code>Experiment.record_artifact</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>split_manifest</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>verify_artifact</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>ExperimentTracker</code>, <code>ExperimentRegistry</code></td>
+<td>stable; SQLite schema is internal</td>
+</tr>
+<tr>
+<td><code>dataset_hash</code>, <code>config_snapshot</code>, <code>reproducibility_record</code>, <code>seed_everything</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>save_artifact</code>, <code>save_array</code>, <code>save_json</code>, <code>artifact_checksum</code>, <code>Artifact</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>ablation_grid</code></td>
+<td>experimental</td>
+</tr>
+<tr>
+<td><code>grid_search</code>, <code>random_search</code>, <code>SearchResult</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td>SQLite table definitions and JSON columns</td>
+<td>internal</td>
+</tr>
+</tbody>
+</table>
+<h2 id="benchmarking"><code>benchmarking</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Benchmark</code>, <code>BenchmarkResults</code>, <code>ModelRun</code>, <code>default_metrics</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>BenchmarkResults.compare</code>, <code>.plot</code>, <code>.report</code>, <code>.to_dict</code></td>
+<td>stable; JSON includes <code>schema_version: 1</code></td>
+</tr>
+<tr>
+<td><code>BenchmarkResults.statistical_compare</code>, <code>.timing_summary</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>StatisticalComparison</code>, <code>ModelComparison</code></td>
+<td>stable (assumptions documented)</td>
+</tr>
+<tr>
+<td><code>paired_difference_statistics</code>, <code>holm_bonferroni</code>, <code>compare_models</code></td>
+<td>stable (assumptions documented)</td>
+</tr>
+<tr>
+<td>Protocol hashes, metric definitions, environment snapshot</td>
+<td>stable fields</td>
+</tr>
+<tr>
+<td>Statistical significance semantics</td>
+<td>documented; not practical importance</td>
+</tr>
+<tr>
+<td>timing/memory fields</td>
+<td>stable; semantics documented as machine-load sensitive</td>
+</tr>
+<tr>
+<td><code>BenchmarkProtocol</code>, <code>MetricSpec</code></td>
+<td>stable (1.13.0)</td>
+</tr>
+<tr>
+<td><code>BenchmarkCase</code>, <code>BenchmarkSuite</code></td>
+<td>stable (1.13.0)</td>
+</tr>
+<tr>
+<td><code>run_suite</code>, <code>SuiteRun</code>, <code>CaseResult</code></td>
+<td>stable (1.13.0)</td>
+</tr>
+<tr>
+<td><code>load_run</code>, <code>exact_match_scorer</code>, <code>label_accuracy_scorer</code>, <code>describe_model</code></td>
+<td>stable (1.13.0)</td>
+</tr>
+<tr>
+<td>Protocol/suite hashes and run <code>schema_version: 1</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td>Model adapter registry</td>
+<td>experimental future surface (1.14.0)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="visualization"><code>visualization</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>plotting functions exported from <code>research_workbench.visualization</code></td>
+<td>stable API; backends optional</td>
+</tr>
+<tr>
+<td>Matplotlib/Plotly imports</td>
+<td>optional (<code>visualization</code> extra), loaded at call time</td>
+</tr>
+<tr>
+<td>returned Matplotlib/Plotly objects</td>
+<td>backend-native; no Streamlit objects</td>
+</tr>
+<tr>
+<td><code>visualization._deps</code></td>
+<td>internal</td>
+</tr>
+</tbody>
+</table>
+<h2 id="assistant"><code>assistant</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ResearchAssistant</code>, offline <code>explain</code>/<code>list_concepts</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>build_experiment_context</code>, <code>AssistantContextBuilder</code>, <code>ExperimentContext</code></td>
+<td>stable read-only context</td>
+</tr>
+<tr>
+<td><code>AssistantExplanation</code>, <code>AssistantObservation</code>, <code>validate_explanation</code></td>
+<td>experimental (optional assistant)</td>
+</tr>
+<tr>
+<td><code>AssistantResponseError</code></td>
+<td>stable error contract</td>
+</tr>
+<tr>
+<td><code>AIProvider</code>, <code>Message</code>, <code>NullProvider</code></td>
+<td>stable interface</td>
+</tr>
+<tr>
+<td><code>OpenAICompatibleProvider</code>, <code>OllamaProvider</code></td>
+<td>experimental adapters</td>
+</tr>
+<tr>
+<td>context builders (<code>model_evidence</code>, <code>history_evidence</code>, <code>experiment_evidence</code>, <code>diagnostics_evidence</code>)</td>
+<td>experimental</td>
+</tr>
+<tr>
+<td><code>ExperimentProposal</code>, <code>proposals_from_experiment</code>, <code>validate_proposal</code></td>
+<td>experimental (safety rules stable)</td>
+</tr>
+<tr>
+<td><code>propose_experiments</code>, <code>format_proposals</code></td>
+<td>stable legacy convenience; prefer <code>ExperimentProposal</code> for review workflows</td>
+</tr>
+<tr>
+<td>provider SDKs</td>
+<td>never imported by core</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reporting"><code>reporting</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build_report</code>, <code>ExperimentReport</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>render_experiment_markdown</code>, <code>render_experiment_html</code>, <code>render_json</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>render_model_card</code>, <code>save_model_card</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>to_serialisable</code></td>
+<td>experimental helper</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cli"><code>cli</code></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rw version</code>, <code>rw doctor</code>, <code>rw explain</code>, <code>rw diagnose</code>, <code>rw demo</code>, <code>rw benchmark</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td>CLI output formatting</td>
+<td>not a stable machine-readable contract except <code>--json</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="internal-only-modules">Internal-only modules</h2>
+<ul>
+<li><code>neural_networks.tensor</code> graph internals (<code>_prev</code>, <code>_backward</code>).</li>
+<li><code>neural_networks.graph</code> beyond the two exported helpers.</li>
+<li><code>diagnostics.rules</code> internal helper functions.</li>
+<li><code>experiments.tracker</code> SQLite statements.</li>
+<li><code>benchmarking.reports</code> renderers (use <code>results.report</code>).</li>
+<li><code>visualization._deps</code>.</li>
+<li><code>assistant.providers</code> transport details beyond the documented classes.</li>
+</ul>
+<h2 id="compatibility-notes-for-030">Compatibility notes for 0.3.0</h2>
+<ul>
+<li>Core dependencies no longer include Matplotlib, Plotly or Streamlit.</li>
+<li>The <code>ui</code> extra was renamed to <code>dashboard</code>. The <code>app</code> extra was removed.</li>
+<li><code>optimization</code> is a compatibility alias for <code>optimisation</code>.</li>
+<li><code>propose_experiments</code> is retained but <code>ExperimentProposal</code> is the preferred
+  record for review workflows.</li>
+</ul>
+<h2 id="compatibility-notes-for-040">Compatibility notes for 0.4.0</h2>
+<ul>
+<li>Evaluation now has typed <code>EvaluationResult</code> and <code>MetricRecord</code> objects.</li>
+<li>Experiment records carry <code>package_version</code>, <code>split_manifest</code>, <code>artifacts</code>,
+  <code>evaluations</code> and <code>parent_experiment_id</code>.</li>
+<li>The registry records <code>schema_version</code> and rejects unsupported versions.</li>
+<li>Artifact integrity is explicit through <code>verify_artifact</code>.</li>
+</ul>
+<h2 id="compatibility-notes-for-050">Compatibility notes for 0.5.0</h2>
+<ul>
+<li>Benchmark reports can include paired statistical comparisons when a baseline
+  model is supplied.</li>
+<li>Timing summaries use median/p95 in addition to means.</li>
+<li>Protocol metadata records split hashes, metric definitions and environment.</li>
+</ul>
+<h2 id="compatibility-notes-for-070">Compatibility notes for 0.7.0</h2>
+<ul>
+<li>Added KNN, Gaussian NB, decision tree and random forest estimators.</li>
+<li>Added Embedding, Conv2D, MaxPool2D and attention layers.</li>
+<li>Corrected <code>.score()</code> inheritance across all classical estimators.</li>
+<li>Convolution and pooling use Python loops; they are correctness-first, not
+  performance kernels.</li>
+</ul>
+<h2 id="compatibility-notes-for-080">Compatibility notes for 0.8.0</h2>
+<ul>
+<li>K-means distance computation uses the norm identity; results are validated
+  against brute force.</li>
+<li>Legacy experiment/event JSON and import paths are covered by compatibility
+  tests.</li>
+<li>Supported extras are <code>visualization</code>, <code>dashboard</code>, <code>reference</code>, <code>dev</code>, <code>all</code>.</li>
+<li>Performance is correctness-first; Conv2D/MaxPool2D remain loop-based.</li>
+</ul>
+<h2 id="compatibility-notes-for-100">Compatibility notes for 1.0.0</h2>
+<ul>
+<li>Core workflow, result schemas, event/snapshot model and documented extension
+  interfaces are stable.</li>
+<li>Optional assistant context/proposals and the dashboard remain experimental.</li>
+<li><code>docs/stability.md</code> defines the stability tiers and support matrix.</li>
+</ul>
+<h2 id="compatibility-notes-for-110">Compatibility notes for 1.1.0</h2>
+<ul>
+<li>Added read-only experiment context, redaction and size limits.</li>
+<li>Added validated structured explanations and <code>AssistantResponseError</code>.</li>
+<li>Provider output is rejected when malformed; provider failures stay distinct.</li>
+<li>Core package still makes no network calls and requires no AI dependency.</li>
+</ul>
+<h2 id="compatibility-notes-for-120">Compatibility notes for 1.2.0</h2>
+<ul>
+<li>Added <code>LinearSVC</code>, <code>DecisionTreeRegressor</code> and <code>GradientBoostingRegressor</code>.</li>
+<li>SVM scope is binary and linear; kernel/multiclass SVC and SVR are not included.</li>
+<li>Boosting scope is squared-error regression; no classification/early stopping yet.</li>
+</ul>
+<h2 id="compatibility-notes-for-130">Compatibility notes for 1.3.0</h2>
+<ul>
+<li>Added positional encoding, position-wise feed-forward, encoder block and
+  encoder stack.</li>
+<li>Transformer blocks are pre-norm residual components, not a complete language
+  model.</li>
+<li>Recurrent layers and decoder/cross-attention remain deferred.</li>
+</ul>
+<h2 id="interpretability"><code>interpretability</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>permutation_importance</code>, <code>PermutationImportance</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>partial_dependence</code>, <code>PartialDependence</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>integrated_gradients</code>, <code>IntegratedGradientsResult</code></td>
+<td>stable (differentiable Tensor models)</td>
+</tr>
+<tr>
+<td>causal or SHAP-style attribution</td>
+<td>not implemented</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rl"><code>rl</code></h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GridWorld</code></td>
+<td>stable, deterministic tabular environment</td>
+</tr>
+<tr>
+<td><code>value_iteration</code>, <code>policy_iteration</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>q_learning</code>, <code>sarsa</code>, <code>run_policy</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td>deep RL / function approximation</td>
+<td>not implemented</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compatibility-notes-for-140">Compatibility notes for 1.4.0</h2>
+<ul>
+<li>Added cross-validation, model-agnostic interpretability and noise robustness.</li>
+<li>Added tabular RL foundations; scope is finite deterministic grid worlds.</li>
+<li>Interpretability is not causal; robustness is one perturbation family.</li>
+</ul>
+<h2 id="compatibility-notes-for-150">Compatibility notes for 1.5.0</h2>
+<ul>
+<li>Added recurrent layers (RNN/GRU/LSTM), decoder/cross-attention, grid/random
+  search and extended robustness checks.</li>
+<li>Recurrent layers use Python sequence loops; not optimised for long sequences.</li>
+<li>Search uses cross-validation; test data is never used for selection.</li>
+<li>Robustness remains perturbation-family specific; adversarial attacks are
+  deferred.</li>
+</ul>
+<h2 id="compatibility-notes-for-160">Compatibility notes for 1.6.0</h2>
+<ul>
+<li>Added evidence-based model cards and split-manifest comparison.</li>
+<li>Model cards format recorded evidence only; they do not compute metrics or claim
+  causality.</li>
+</ul>
+<h2 id="compatibility-notes-for-170">Compatibility notes for 1.7.0</h2>
+<ul>
+<li><code>Pipeline</code> now implements feature-array fit/transform semantics; the previous
+  implementation was unusable with the bundled scalers.</li>
+<li>Fully masked attention queries raise <code>ValueError</code> instead of returning NaNs.</li>
+<li>No stable public signatures changed; stable-signature tests now protect them.</li>
+</ul>
+<h2 id="compatibility-notes-for-180">Compatibility notes for 1.8.0</h2>
+<ul>
+<li>Added Integrated Gradients for differentiable workbench models.</li>
+<li>Attribution requires an explicit baseline and target output; it is not causal.</li>
+<li>Model parameters and training mode are restored after attribution.</li>
+</ul>
+<h2 id="compatibility-notes-for-190">Compatibility notes for 1.9.0</h2>
+<ul>
+<li>Added group/time splitters, nested CV, threshold selection and sigmoid
+  calibration.</li>
+<li>Metric records now state input semantics where applicable.</li>
+<li>Threshold selection rejects the test split.</li>
+<li>Nested CV is in-process K-fold; calibration is sigmoid-only.</li>
+</ul>
+<h2 id="serialization-added-in-1110"><code>serialization</code> (added in 1.11.0)</h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>save_model</code>, <code>load_model</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>save_checkpoint</code>, <code>load_checkpoint</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>ARCHIVE_SCHEMA_VERSION</code>, <code>CHECKPOINT_SCHEMA_VERSION</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td><code>research_workbench.exceptions.ModelArchiveError</code></td>
+<td>stable</td>
+</tr>
+<tr>
+<td>Internal archive/checkpoint helper functions</td>
+<td>internal</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compatibility-notes-for-1100">Compatibility notes for 1.10.0</h2>
+<ul>
+<li><code>DecisionTreeClassifier</code> split search uses cumulative class counts.</li>
+<li>The chosen split is tested against a brute-force reference for Gini and entropy.</li>
+<li>Benchmark timings are machine-dependent and are not API or CI thresholds.</li>
+</ul>
+<h2 id="compatibility-notes-for-1110">Compatibility notes for 1.11.0</h2>
+<ul>
+<li>Added data-only <code>.rwmodel</code> inference archives and <code>.rwcheckpoint</code> training
+  checkpoints under <code>research_workbench.serialization</code>.</li>
+<li>Loading never unpickles objects or imports classes from archive contents.</li>
+<li>Schema version 1 supports <code>Sequential</code> models only.</li>
+<li>Checkpoints do not store architecture; construct a compatible model first.</li>
+<li>The legacy <code>.npz</code> helpers in <code>research_workbench.training</code> remain functional.</li>
+</ul>
+<h2 id="compatibility-notes-for-1120">Compatibility notes for 1.12.0</h2>
+<ul>
+<li>No public symbol was renamed.</li>
+<li>Distribution, import namespace and CLI remain <code>ai-research-workbench</code>,
+  <code>research_workbench</code> and <code>rw</code>.</li>
+<li>Extension guides document the stable contracts for estimators, layers,
+  optimisers, metrics, diagnostics, benchmarks, visualisers and assistant
+  providers.</li>
+<li>External-install verification and the CI extras matrix are developer tooling,
+  not package API.</li>
+<li>Legacy <code>.npz</code> training checkpoints remain supported; new code should prefer
+  <code>research_workbench.serialization</code>.</li>
+</ul>
+<h2 id="compatibility-notes-for-1130">Compatibility notes for 1.13.0</h2>
+<ul>
+<li>Added a versioned benchmark protocol/suite layer in
+  <code>research_workbench.benchmarking</code>.</li>
+<li>Existing <code>Benchmark</code>, <code>BenchmarkResults</code> and statistical comparison APIs are
+  unchanged.</li>
+<li><code>SuiteRun</code> records use <code>schema_version: 1</code>; unknown versions fail explicitly.</li>
+<li>Aggregate metrics are descriptive; no confidence intervals or
+  between-repetition variance decomposition in 1.13.0.</li>
+<li><code>timeout_seconds</code> is recorded metadata, not enforced cancellation.</li>
+<li>No model adapters or domain benchmark packs shipped in 1.13.0.</li>
+</ul>
+<h2 id="compatibility-notes-for-100_1">Compatibility notes for 1.0.0</h2>
+<ul>
+<li>Primary distribution: <code>skale.ai</code>; primary import: <code>skale</code>; primary CLI: <code>skale</code>.</li>
+<li>Compatibility shims: distribution <code>ai-research-workbench</code> may still be installed
+  from earlier releases; <code>import research_workbench</code> and <code>rw</code> continue to work
+  against the same modules.</li>
+<li>Capability-aware adapters are exported from <code>skale.adapters</code> /
+  <code>research_workbench.adapters</code>.</li>
+<li><code>BenchmarkProtocol</code> gained <code>required_capabilities</code>; suites that require
+  activations/gradients reject adapters that cannot provide them.</li>
+<li>No experiment, event, snapshot, <code>.rwmodel</code> or <code>.rwcheckpoint</code> schema changed.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

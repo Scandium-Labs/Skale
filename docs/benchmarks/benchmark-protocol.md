@@ -23,7 +23,7 @@ hashable and validated before a run starts.
 ## Metric declarations
 
 ```python
-from research_workbench.benchmarking import MetricSpec
+from skale.benchmarking import MetricSpec
 
 MetricSpec("exact_match", direction="higher", input_kind="label")
 MetricSpec("calibration_error", direction="lower", input_kind="probability")
@@ -67,7 +67,7 @@ model.
 ## Example
 
 ```python
-from research_workbench.benchmarking import BenchmarkProtocol, MetricSpec
+from skale.benchmarking import BenchmarkProtocol, MetricSpec
 
 protocol = BenchmarkProtocol(
     id="binary-label-agreement",

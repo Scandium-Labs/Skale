@@ -1,0 +1,94 @@
+# Pre-release baseline — SKALE 1.0.0
+
+**Date:** 2026-12-11
+**Candidate commit:** `ed41e357d0f8e56192e3ee279f71739b53e8debe`
+**Branch:** `main`
+**Remote:** `https://github.com/Scandium-Labs/Skale` (`origin/main` at the same commit)
+**Release tags:** none
+**Working tree at freeze:** clean
+
+## Environment
+
+| Field | Value |
+| --- | --- |
+| Python | 3.13.9 |
+| Platform | Linux-7.0.0-42-generic x86_64 |
+| NumPy | 2.5.3 |
+| SciPy | current environment wheel |
+| Install mode | editable `skale.ai` 1.0.0 for audit; wheel/sdist for install tests |
+
+## Baseline verification
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Tests | `python -m pytest` | **458 passed at freeze; 459 after audit test additions** (1 skipped) |
+| Skip reason | `SKALE_RUN_EXTERNAL_INSTALL` not set | external install exercised separately |
+| Lint | `ruff check .` | passed |
+| Format | `ruff format --check src tests examples scripts app` | 228 files formatted |
+| Compile | `python -m compileall -q src tests examples scripts` | passed |
+| Secret scan | `python scripts/scan_secrets.py` | no obvious secrets |
+| Docs build | `mkdocs build --strict` | passed |
+| Examples | `python scripts/run_examples.py` | all 18 examples completed |
+
+## Candidate artifacts
+
+Built from the audited release-candidate tree (freeze commit plus the audit fixes recorded below):
+
+```text
+f649e0f839de9e2b7289ad88402eb1f3e9613a58dfef46b953f85797aa029154  skale_ai-1.0.0-py3-none-any.whl  (239 KB)
+140bfe5d9d8fbbffaac1dc9d162a22e24494e3e472096c78a2f50885a8c5994a  skale_ai-1.0.0.tar.gz          (191 KB)
+```
+
+`twine check` passed for both artifacts.
+
+## Wheel metadata
+
+```text
+Name: skale.ai
+Version: 1.0.0
+Requires-Python: >=3.11
+Core: numpy, scipy, pandas, typer
+Console scripts: rw, skale
+Top-level packages: skale, research_workbench
+```
+
+## Install tests
+
+| Test | Result |
+| --- | --- |
+| Clean venv wheel install | `skale` and `research_workbench` report 1.0.0 |
+| `skale --version` / `rw --version` | both print `skale.ai 1.0.0` |
+| Wheel external workflow | passed; suite hash `0c3d773d605d8a17`, 10 executions, no optional imports |
+| Clean venv sdist install | passed; imports and CLI work |
+
+## Known warnings
+
+- Matplotlib animation cleanup warning during visualization tests.
+- Torch NVML warning in environments without CUDA.
+- scikit-learn Liblinear convergence warning in optional reference tests.
+
+These are environment/test warnings, not release-blocking failures.
+
+## Audit findings fixed before final candidate
+
+1. `--version` / `-V` was not supported by either CLI name; added as an eager
+   option while retaining the `version` command.
+2. `CHANGELOG.md` and `SECURITY.md` were absent from the sdist; added
+   `MANIFEST.in`, and the final sdist includes them.
+3. Primary documentation still used `research_workbench` imports in 33 pages;
+   migrated to `skale` imports. Compatibility remains documented.
+
+## Reproduction commands
+
+```bash
+python -m pytest
+ruff check .
+ruff format --check src tests examples scripts app
+python -m compileall -q src tests examples scripts
+python scripts/scan_secrets.py
+mkdocs build --strict
+python scripts/run_examples.py
+python -m build
+python -m twine check dist/*
+python scripts/verify_external_install.py --skip-build
+```

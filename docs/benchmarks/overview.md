@@ -16,7 +16,7 @@ required.
 ## Minimal example
 
 ```python
-from research_workbench.benchmarking import (
+from skale.benchmarking import (
     BenchmarkCase,
     BenchmarkProtocol,
     BenchmarkSuite,
@@ -24,8 +24,8 @@ from research_workbench.benchmarking import (
     load_run,
     run_suite,
 )
-from research_workbench.models import LogisticRegression
-from research_workbench.data import make_moons, stratified_split
+from skale.models import LogisticRegression
+from skale.data import make_moons, stratified_split
 
 data = make_moons(n_samples=200, seed=0)
 train, test = stratified_split(data, test_size=0.25, seed=0)

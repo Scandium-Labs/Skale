@@ -15,7 +15,7 @@ stable sigmoid/tanh operations.
 ## Sequence wrapper
 
 ```python
-from research_workbench.neural_networks import RNN, Tensor
+from skale.neural_networks import RNN, Tensor
 
 model = RNN(input_size=32, hidden_size=64, cell="gru", seed=0)
 outputs, state = model(Tensor(x))   # x: (batch, sequence, 32)

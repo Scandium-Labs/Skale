@@ -47,7 +47,7 @@ Thresholds live in `DiagnosticThresholds` and are data-scale dependent. Override
 ## Usage
 
 ```python
-from research_workbench.diagnostics import ModelDiagnostics
+from skale.diagnostics import ModelDiagnostics
 
 analysis = ModelDiagnostics().analyze(
     history,
@@ -65,7 +65,7 @@ print(analysis.to_dict())
 From raw curves:
 
 ```python
-from research_workbench.diagnostics import diagnose
+from skale.diagnostics import diagnose
 
 analysis = diagnose(train_loss=[...], val_loss=[...])
 ```
@@ -85,7 +85,7 @@ Recommendations are ranked by severity × confidence ÷ implementation cost. The
 ## Extending
 
 ```python
-from research_workbench.diagnostics import DiagnosticResult, Rule, Severity
+from skale.diagnostics import DiagnosticResult, Rule, Severity
 
 
 class FeatureDriftRule(Rule):

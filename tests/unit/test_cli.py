@@ -16,6 +16,14 @@ def test_version_command():
     assert __version__ in result.stdout
 
 
+def test_version_flag():
+    for flag in ("--version", "-V"):
+        result = runner.invoke(app, [flag])
+        assert result.exit_code == 0
+        assert __version__ in result.stdout
+        assert "skale.ai" in result.stdout
+
+
 def test_doctor_command():
     result = runner.invoke(app, ["doctor"])
     assert result.exit_code == 0

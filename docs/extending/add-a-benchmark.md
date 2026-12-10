@@ -9,9 +9,9 @@ limitations.
 ```python
 import numpy as np
 
-from research_workbench.benchmarking import Benchmark
-from research_workbench.data import make_moons
-from research_workbench.models import LogisticRegression, KNeighborsClassifier
+from skale.benchmarking import Benchmark
+from skale.data import make_moons
+from skale.models import LogisticRegression, KNeighborsClassifier
 
 
 data = make_moons(n_samples=500, noise=0.2, seed=0)

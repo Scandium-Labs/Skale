@@ -14,9 +14,9 @@ A benchmark is only useful if the protocol is controlled. The engine enforces th
 ## Usage
 
 ```python
-from research_workbench.benchmarking import Benchmark
-from research_workbench.data import make_blobs
-from research_workbench.models import LogisticRegression
+from skale.benchmarking import Benchmark
+from skale.data import make_blobs
+from skale.models import LogisticRegression
 
 results = Benchmark(
     dataset=make_blobs(n_samples=400, centers=2, seed=3),
@@ -35,7 +35,7 @@ results.report("benchmark.html")
 Custom metrics:
 
 ```python
-from research_workbench.evaluation import f1_score, roc_auc_score
+from skale.evaluation import f1_score, roc_auc_score
 
 results = Benchmark(
     dataset=dataset,
@@ -144,7 +144,7 @@ benchmarks that need versioned protocols, per-case evidence and checksummed
 artifacts, use the suite layer:
 
 ```python
-from research_workbench.benchmarking import (
+from skale.benchmarking import (
     BenchmarkCase,
     BenchmarkProtocol,
     BenchmarkSuite,

@@ -19,7 +19,7 @@ plain `Parameter` attributes and lists of them are found by `named_parameters`.
 ```python
 import numpy as np
 
-from research_workbench.neural_networks import Module, Parameter, Tensor
+from skale.neural_networks import Module, Parameter, Tensor
 
 
 class DiagonalScale(Module):
@@ -48,7 +48,7 @@ class DiagonalScale(Module):
 ## Use it
 
 ```python
-from research_workbench.neural_networks import Dense, ReLU, Sequential
+from skale.neural_networks import Dense, ReLU, Sequential
 
 model = Sequential([Dense(4, 8, seed=0), ReLU(), DiagonalScale(8, seed=1), Dense(8, 3, seed=2)])
 ```
@@ -60,7 +60,7 @@ Add a finite-difference check for at least one input:
 ```python
 import numpy as np
 
-from research_workbench.math_engine import numerical_gradient_check, central_difference
+from skale.math_engine import numerical_gradient_check, central_difference
 
 report = numerical_gradient_check(
     analytic=lambda point: 2.0 * point,

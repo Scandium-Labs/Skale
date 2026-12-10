@@ -44,7 +44,7 @@ record should agree when a run completes.
 ## Split manifests
 
 ```python
-from research_workbench.experiments import split_manifest
+from skale.experiments import split_manifest
 
 manifest = split_manifest(
     {
@@ -66,7 +66,7 @@ different sources hash the same.
 ## Artifacts
 
 ```python
-from research_workbench.experiments import save_artifact, verify_artifact
+from skale.experiments import save_artifact, verify_artifact
 
 artifact = save_artifact("outputs/history.npy", history_array)
 experiment.record_artifact(artifact)

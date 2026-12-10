@@ -11,7 +11,7 @@ Both are opt-in or size-bounded; neither is required to train a model.
 ## Event stream
 
 ```python
-from research_workbench.training import EventStream, Trainer
+from skale.training import EventStream, Trainer
 
 stream = EventStream()
 trainer = Trainer(model, optimizer, loss, event_stream=stream)
@@ -49,7 +49,7 @@ stream.subscribe(lambda event: print(event.event_type))
 ## Recording policy
 
 ```python
-from research_workbench.training import RecordingPolicy
+from skale.training import RecordingPolicy
 
 policy = RecordingPolicy(
     weights="every_epoch",          # "off" | "every_epoch" | "every_n_epochs"

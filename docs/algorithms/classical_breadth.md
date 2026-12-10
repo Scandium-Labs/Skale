@@ -62,11 +62,11 @@ not calibrated probabilities by construction.
 ## Usage
 
 ```python
-from research_workbench.models import (
+from skale.models import (
     KNeighborsClassifier, GaussianNB,
     DecisionTreeClassifier, RandomForestClassifier,
 )
-from research_workbench.evaluation import ClassificationEvaluator
+from skale.evaluation import ClassificationEvaluator
 
 model = RandomForestClassifier(n_estimators=100, max_depth=6, seed=42)
 model.fit(X_train, y_train)

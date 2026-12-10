@@ -3,7 +3,7 @@
 A model card summarises recorded evidence; it does not compute new metrics.
 
 ```python
-from research_workbench.reporting import save_model_card
+from skale.reporting import save_model_card
 
 save_model_card("outputs/model_card.md", experiment, evaluation=result)
 ```
@@ -22,7 +22,7 @@ The generated Markdown includes:
 ## Split comparison
 
 ```python
-from research_workbench.experiments import compare_split_manifests
+from skale.experiments import compare_split_manifests
 
 comparison = compare_split_manifests(manifest_a, manifest_b)
 if not comparison["compatible"]:

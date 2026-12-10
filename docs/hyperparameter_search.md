@@ -4,7 +4,7 @@ Search uses the same cross-validation helper as evaluation, so every candidate i
 scored on the same fold construction.
 
 ```python
-from research_workbench.experiments import grid_search, random_search
+from skale.experiments import grid_search, random_search
 
 result = grid_search(
     lambda n_neighbors: KNeighborsClassifier(n_neighbors=n_neighbors),

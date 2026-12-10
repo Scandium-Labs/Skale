@@ -5,7 +5,7 @@ This is an educational tabular RL module, not deep RL.
 ## Grid world
 
 ```python
-from research_workbench.rl import GridWorld
+from skale.rl import GridWorld
 
 env = GridWorld(
     4, 4,
@@ -23,7 +23,7 @@ entering the goal terminates the episode.
 ## Value and policy iteration
 
 ```python
-from research_workbench.rl import value_iteration, policy_iteration
+from skale.rl import value_iteration, policy_iteration
 
 values = value_iteration(env, gamma=0.95)
 policy = policy_iteration(env, gamma=0.95)
@@ -36,7 +36,7 @@ Both return value and policy dictionaries plus convergence metadata.
 ## Q-learning and SARSA
 
 ```python
-from research_workbench.rl import q_learning, sarsa, run_policy
+from skale.rl import q_learning, sarsa, run_policy
 
 learned = q_learning(
     env, episodes=600, alpha=0.2, gamma=0.95, epsilon=0.2, seed=2

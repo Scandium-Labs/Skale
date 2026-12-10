@@ -46,7 +46,7 @@ def plot_residual_histogram(y_true, y_pred, ax=None, bins: int = 30, title: str 
 ## Use it
 
 ```python
-from research_workbench.models import LinearRegression
+from skale.models import LinearRegression
 
 model = LinearRegression().fit(train_X, train_y)
 figure = plot_residual_histogram(test_y, model.predict(test_X))

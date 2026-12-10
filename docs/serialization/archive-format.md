@@ -54,7 +54,7 @@ those buffers would silently change inference.
 ## Writing and reading
 
 ```python
-from research_workbench.serialization import load_model, save_model
+from skale.serialization import load_model, save_model
 
 save_model(
     model,

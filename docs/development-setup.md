@@ -79,7 +79,7 @@ python -m venv /tmp/skale-wheel-check
 source /tmp/skale-wheel-check/bin/activate
 python -m pip install --upgrade pip
 python -m pip install dist/*.whl
-python -c "import research_workbench; print(research_workbench.__version__)"
+python -c "import skale; print(skale.__version__)"
 python scripts/verify_external_install.py --skip-build
 ```
 

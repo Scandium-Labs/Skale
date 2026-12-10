@@ -12,7 +12,7 @@ Neither is a causal claim.
 ## Permutation importance
 
 ```python
-from research_workbench.interpretability import permutation_importance
+from skale.interpretability import permutation_importance
 importance = permutation_importance(model, X, y, accuracy_score, n_repeats=5)
 ```
 
@@ -21,7 +21,7 @@ Correlated features share importance; shuffling one can understate another.
 ## Partial dependence
 
 ```python
-from research_workbench.interpretability import partial_dependence
+from skale.interpretability import partial_dependence
 pd = partial_dependence(model, X, feature=0, response="predict_proba")
 ```
 
@@ -37,7 +37,7 @@ IG_i(x)=(x_i-x'_i)\int_0^1
 $$
 
 ```python
-from research_workbench.interpretability import integrated_gradients
+from skale.interpretability import integrated_gradients
 
 result = integrated_gradients(
     model, X_sample,

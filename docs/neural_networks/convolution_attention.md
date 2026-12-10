@@ -14,7 +14,7 @@ E \leftarrow E + \operatorname{scatter}(dL/dE_{\text{lookup}})
 $$
 
 ```python
-from research_workbench.neural_networks import Embedding, Tensor
+from skale.neural_networks import Embedding, Tensor
 
 embedding = Embedding(num_embeddings=100, embedding_dim=16, seed=0)
 vectors = embedding(Tensor(indices))   # (batch, sequence, 16)
@@ -31,7 +31,7 @@ y[n,o,i,j] = b[o] + \sum_{c,k_i,k_j} x[n,c,i s_h+k_i,j s_w+k_j]\,w[o,c,k_i,k_j]
 $$
 
 ```python
-from research_workbench.neural_networks import Conv2D, MaxPool2D
+from skale.neural_networks import Conv2D, MaxPool2D
 
 conv = Conv2D(in_channels=1, out_channels=8, kernel_size=3, padding=1, seed=0)
 pool = MaxPool2D(kernel_size=2)
@@ -66,7 +66,7 @@ allowed).
 ## MultiHeadAttention
 
 ```python
-from research_workbench.neural_networks import MultiHeadAttention
+from skale.neural_networks import MultiHeadAttention
 
 attention = MultiHeadAttention(d_model=64, num_heads=8, seed=0)
 output = attention(x, mask=causal_mask)   # (batch, sequence, 64)

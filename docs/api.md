@@ -5,17 +5,17 @@ The public surface is intentionally small. Internal modules are documented by do
 ## Top level
 
 ```python
-import research_workbench as rw
+import skale
 
-rw.__version__
-rw.set_seed(42)
-rw.environment_snapshot()
+skale.__version__
+skale.set_seed(42)
+skale.environment_snapshot()
 ```
 
 ## Mathematics
 
 ```python
-from research_workbench.math_engine import (
+from skale.math_engine import (
     Calculus, DerivativeResult, GradientResult, HessianResult,
     gradient_descent, OBJECTIVES, Objective,
     stable_sigmoid, softmax, logsumexp, finite_difference,
@@ -56,7 +56,7 @@ Methods: `gd`, `momentum`, `nesterov`, `adagrad`, `rmsprop`, `adam`, `adamw`.
 ## Data
 
 ```python
-from research_workbench.data import (
+from skale.data import (
     Dataset, make_blobs, make_moons, make_circles, make_regression, make_xor,
     make_imbalanced, train_test_split, stratified_split, KFold,
     StandardScaler, MinMaxScaler, OneHotEncoder,
@@ -69,7 +69,7 @@ from research_workbench.data import (
 ## Models
 
 ```python
-from research_workbench.models import (
+from skale.models import (
     LinearRegression, LogisticRegression, KMeans, PCA, Sequential,
 )
 ```
@@ -84,7 +84,7 @@ from research_workbench.models import (
 ## Neural networks
 
 ```python
-from research_workbench.neural_networks import (
+from skale.neural_networks import (
     Tensor, Parameter, no_grad,
     Module, Sequential,
     Dense, Dropout, Flatten, BatchNorm1d, LayerNorm,
@@ -101,7 +101,7 @@ from research_workbench.neural_networks import (
 ## Training
 
 ```python
-from research_workbench.training import (
+from skale.training import (
     Trainer, History, Callback, EarlyStopping, ProgressLogger,
     EventStream, EventType, TrainingEvent,
     RecordingPolicy, Snapshot, SnapshotStore,
@@ -129,7 +129,7 @@ Trainer.event_stream, Trainer.snapshots, Trainer.snapshot_summary()
 ## Evaluation
 
 ```python
-from research_workbench.evaluation import (
+from skale.evaluation import (
     accuracy_score, precision_score, recall_score, f1_score,
     specificity_score, balanced_accuracy_score, matthews_corrcoef,
     cohen_kappa, confusion_matrix, log_loss, roc_auc_score,
@@ -147,7 +147,7 @@ from research_workbench.evaluation import (
 ## Benchmarking
 
 ```python
-from research_workbench.benchmarking import Benchmark
+from skale.benchmarking import Benchmark
 
 results = Benchmark(dataset, models, metrics=None, repetitions=5,
                     test_size=0.2, seed=42, warmup=1,
@@ -160,7 +160,7 @@ results.report("benchmark.html")
 ## Diagnostics
 
 ```python
-from research_workbench.diagnostics import (
+from skale.diagnostics import (
     ModelDiagnostics, diagnose, DiagnosticResult, DiagnosticContext,
     DiagnosticsReport, DiagnosticThresholds, Rule, Severity,
     Recommendation, rank_recommendations,
@@ -178,7 +178,7 @@ ModelDiagnostics(rules=None, thresholds=None).analyze(
 ## Experiments
 
 ```python
-from research_workbench.experiments import (
+from skale.experiments import (
     Experiment, ExperimentTracker, ExperimentRegistry,
     dataset_hash, reproducibility_record, save_artifact, save_json,
     ablation_grid, seed_everything,
@@ -188,7 +188,7 @@ from research_workbench.experiments import (
 ## Reporting
 
 ```python
-from research_workbench.reporting import build_report
+from skale.reporting import build_report
 
 report = build_report(experiment, diagnostics=analysis, benchmark=results)
 report.save("report.html")
@@ -199,7 +199,7 @@ report.to_json()
 ## Assistant
 
 ```python
-from research_workbench.assistant import (
+from skale.assistant import (
     ResearchAssistant, AIProvider, OpenAICompatibleProvider, OllamaProvider,
     explain, list_concepts, propose_experiments, format_proposals,
 )

@@ -20,8 +20,8 @@ requirement.
 ## Example: deterministic local provider
 
 ```python
-from research_workbench.assistant import AIProvider, Message
-from research_workbench.exceptions import ProviderError
+from skale.assistant import AIProvider, Message
+from skale.exceptions import ProviderError
 
 
 class EchoProvider(AIProvider):
@@ -44,7 +44,7 @@ class EchoProvider(AIProvider):
 ## Use it
 
 ```python
-from research_workbench.assistant import ResearchAssistant
+from skale.assistant import ResearchAssistant
 
 assistant = ResearchAssistant(provider=EchoProvider(enabled=True))
 text = assistant.explain_concept("sigmoid", level="intro")

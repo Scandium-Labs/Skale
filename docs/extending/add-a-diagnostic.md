@@ -17,7 +17,7 @@ guess.
 ## Example: short-run warning
 
 ```python
-from research_workbench.diagnostics.base import (
+from skale.diagnostics.base import (
     DiagnosticContext,
     DiagnosticResult,
     DiagnosticThresholds,
@@ -52,7 +52,7 @@ class ShortRunRule(Rule):
 ## Register it
 
 ```python
-from research_workbench.diagnostics import ModelDiagnostics
+from skale.diagnostics import ModelDiagnostics
 
 engine = ModelDiagnostics(rules=[ShortRunRule()])
 analysis = engine.analyze(train_loss=[0.9, 0.7, 0.6], val_loss=[0.95, 0.8, 0.75])

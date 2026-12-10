@@ -13,9 +13,9 @@ name.
 ```python
 import numpy as np
 
-from research_workbench.benchmarking import Benchmark
-from research_workbench.data import make_blobs
-from research_workbench.models import LogisticRegression
+from skale.benchmarking import Benchmark
+from skale.data import make_blobs
+from skale.models import LogisticRegression
 
 
 def balanced_error(y_true, y_pred) -> float:
@@ -44,7 +44,7 @@ print(results.aggregate()["logistic"]["balanced_error"]["mean"])
 Use `MetricRecord` when you need explicit split, task and direction semantics:
 
 ```python
-from research_workbench.evaluation import MetricRecord
+from skale.evaluation import MetricRecord
 
 record = MetricRecord(
     name="balanced_error",

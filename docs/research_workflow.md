@@ -3,7 +3,7 @@
 ## Cross-validation
 
 ```python
-from research_workbench.evaluation import cross_validate
+from skale.evaluation import cross_validate
 
 result = cross_validate(
     lambda: LogisticRegression(learning_rate=0.5, epochs=300),
@@ -27,7 +27,7 @@ test set for final reporting.
 ## Permutation importance
 
 ```python
-from research_workbench.interpretability import permutation_importance
+from skale.interpretability import permutation_importance
 
 importance = permutation_importance(
     model, X, y, metric=accuracy_score,
@@ -43,7 +43,7 @@ importance; this is not causal attribution.
 ## Partial dependence
 
 ```python
-from research_workbench.interpretability import partial_dependence
+from skale.interpretability import partial_dependence
 
 dependence = partial_dependence(
     model, X, feature=0, n_points=20, response="predict_proba"
@@ -56,7 +56,7 @@ are averaged. This shows the model's marginal behaviour, not a causal effect.
 ## Noise robustness
 
 ```python
-from research_workbench.evaluation import noise_robustness
+from skale.evaluation import noise_robustness
 
 robustness = noise_robustness(
     model, X_scaled, y, accuracy_score,
@@ -80,7 +80,7 @@ noise level is a screen, not a full robustness audit.
 ## Missing values and distribution shift
 
 ```python
-from research_workbench.evaluation import (
+from skale.evaluation import (
     missing_value_robustness,
     distribution_shift_evaluation,
 )

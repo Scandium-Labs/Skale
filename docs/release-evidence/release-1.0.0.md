@@ -80,22 +80,22 @@ Environment: Linux x86_64, Python 3.13.9, NumPy 2.5.3.
 
 | Check | Result |
 | --- | --- |
-| `pytest` | **458 passed, 1 skipped** (opt-in external install) |
+| `pytest` | **459 passed, 1 skipped** (opt-in external install) |
 | `ruff check .` | passed |
 | `ruff format --check` | 228 files formatted |
 | `compileall` | passed |
 | Secret scan | no obvious secrets found |
 | `twine check` | wheel and sdist PASSED |
 | Clean-venv wheel install | `skale` and `research_workbench` report 1.0.0 |
-| CLI | `skale version` and `rw version` both work |
+| CLI | `skale version`, `rw version`, `skale --version` and `rw --version` work |
 | Example | `examples/model_adapters.py` exit 0 |
 | External workflow | suite hash `0c3d773d605d8a17`, 10 executions, no optional imports |
 
 ### Artifacts
 
 ```text
-28fee79f0b593713a9fbfb16604fd1907f1312b5024c677643e443925e52756b  skale_ai-1.0.0-py3-none-any.whl  (239 KB)
-3606263d8be4d477c30867327f91eb5e31b50068787802a1a84b7b49291696b0  skale_ai-1.0.0.tar.gz      (182 KB)
+f649e0f839de9e2b7289ad88402eb1f3e9613a58dfef46b953f85797aa029154  skale_ai-1.0.0-py3-none-any.whl  (239 KB)
+140bfe5d9d8fbbffaac1dc9d162a22e24494e3e472096c78a2f50885a8c5994a  skale_ai-1.0.0.tar.gz      (191 KB)
 ```
 
 ## Known limitations
@@ -113,3 +113,58 @@ Environment: Linux x86_64, Python 3.13.9, NumPy 2.5.3.
 - Benchmark packs and cross-run comparison remain 1.15/1.16 roadmap work.
 - The compatibility shim means both namespaces are importable; new code should
   use `skale`.
+
+
+## Pre-release audit records
+
+- [Pre-release baseline](pre-release-baseline.md)
+- [Pre-release test matrix](pre-release-test-matrix.md)
+- [Pre-release security audit](../security/pre-release-security-audit.md)
+- [Pre-release documentation audit](pre-release-documentation-audit.md)
+
+## Release review
+
+```text
+Product: SKALE
+Version: 1.0.0
+Branch: main
+Freeze commit: ed41e35
+Audit fixes: CLI --version, sdist project files, primary docs imports
+Working tree: clean at final verification
+Tests: 459 passed, 1 skipped
+Optional extras: visualization 11, reference 8, dashboard 10
+Lint/format: PASS
+Compile: PASS
+Secret scan: PASS
+Docs build: PASS (strict)
+Examples: PASS (18/18)
+Wheel build: PASS
+Sdist build: PASS
+Twine check: PASS
+Clean wheel install: PASS
+Clean sdist install: PASS
+External workflow: PASS
+Release workflow review: completed; tag triggers publication
+Tag/publication: NOT PERFORMED (requires explicit owner approval)
+```
+
+## Final release gate
+
+- [x] Repository and remote state verified.
+- [x] No release tags exist.
+- [x] Version metadata and wheel metadata are 1.0.0 / `skale.ai`.
+- [x] Primary and compatibility imports verified.
+- [x] Both CLI names verified, including `--version`.
+- [x] Full test suite reproduced.
+- [x] Optional extras exercised.
+- [x] Wheel and sdist installed in clean environments.
+- [x] External workflow passed.
+- [x] Documentation built with `--strict`.
+- [x] Examples executed.
+- [x] Secret scan clean.
+- [x] Security and documentation audits recorded.
+- [x] Sdist contains README, LICENSE, CHANGELOG, SECURITY and ATTRIBUTION.
+- [ ] Independent external reviewer walkthrough (owner acceptance item).
+- [ ] Dependency-vulnerability scan, if required by release policy.
+- [ ] Explicit release-owner approval.
+- [ ] Create `v1.0.0` tag and publish.

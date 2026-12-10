@@ -66,10 +66,10 @@ allowed but must be documented here and in `CHANGELOG.md`.
 ## Legacy import paths kept for compatibility
 
 ```python
-from research_workbench.math_engine.optimization import gradient_descent  # US spelling alias
-from research_workbench.models import Sequential
-from research_workbench.neural_networks.parameter import Parameter
-from research_workbench.training.early_stopping import EarlyStopping
+from skale.math_engine.optimization import gradient_descent  # US spelling alias
+from skale.models import Sequential
+from skale.neural_networks.parameter import Parameter
+from skale.training.early_stopping import EarlyStopping
 ```
 
 ## Reproducibility compatibility

@@ -6,7 +6,7 @@ dataset provenance.
 ## Structure
 
 ```python
-from research_workbench.benchmarking import BenchmarkCase, BenchmarkSuite
+from skale.benchmarking import BenchmarkCase, BenchmarkSuite
 
 suite = BenchmarkSuite(
     id="moons-reliability",

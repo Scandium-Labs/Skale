@@ -64,7 +64,7 @@ Metrics return numbers; `EvaluationResult` carries the context those numbers
 need in order to be interpreted.
 
 ```python
-from research_workbench.evaluation import ClassificationEvaluator
+from skale.evaluation import ClassificationEvaluator
 
 result = ClassificationEvaluator(threshold=0.5).evaluate(
     y_test,

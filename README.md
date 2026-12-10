@@ -258,7 +258,7 @@ See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
 ## Verification
 
 ```bash
-pytest                                   # 400 tests
+pytest                                   # full test suite
 pytest tests/numerical                   # finite-difference gradient checks
 ruff check src tests                     # lint
 ruff format --check src tests            # formatting
@@ -287,4 +287,4 @@ Ideas and some implementation patterns are adapted from the author's earlier pro
 - **SK-AutoD** — rule-based training-curve detector thresholds.
 - **arams** — provider-agnostic LLM adapter shape.
 
-See [ATTRIBUTION.md](ATTRIBUTION.md). Code is MIT licensed.
+See [ATTRIBUTION.md](ATTRIBUTION.md) for attribution and [SECURITY.md](SECURITY.md) for the security policy. Code is MIT licensed.

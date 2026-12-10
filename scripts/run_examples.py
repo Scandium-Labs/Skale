@@ -23,6 +23,8 @@ EXAMPLES = [
     "diagnostics_lab.py",
     "benchmark_studio.py",
     "assistant_demo.py",
+    "benchmark_suite.py",
+    "model_adapters.py",
 ]
 
 

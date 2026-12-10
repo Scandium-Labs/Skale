@@ -70,7 +70,7 @@ Each line records:
 ## Loading
 
 ```python
-from research_workbench.benchmarking import load_run
+from skale.benchmarking import load_run
 
 run = load_run("outputs/moons-run")
 print(run.to_markdown())

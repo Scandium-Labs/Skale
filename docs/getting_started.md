@@ -19,7 +19,7 @@ python scripts/verify_installation.py
 ## First mathematical result
 
 ```python
-from research_workbench.math_engine import Calculus, gradient_descent
+from skale.math_engine import Calculus, gradient_descent
 
 calculus = Calculus()
 print(calculus.derivative(lambda x: x**3, point=2).value)   # ~12
@@ -31,9 +31,9 @@ print(result.final_loss, result.final_point)
 ## First model
 
 ```python
-from research_workbench.data import make_blobs, stratified_split
-from research_workbench.models import LogisticRegression
-from research_workbench.evaluation import accuracy_score
+from skale.data import make_blobs, stratified_split
+from skale.models import LogisticRegression
+from skale.evaluation import accuracy_score
 
 data = make_blobs(n_samples=300, centers=2, cluster_std=0.8, seed=2)
 train, test = stratified_split(data, seed=2)
@@ -46,9 +46,9 @@ print(model.equation())
 ## First neural network
 
 ```python
-from research_workbench.data import make_moons, stratified_split, StandardScaler
-from research_workbench.neural_networks import Sequential, Dense, ReLU, Adam, BCEWithLogitsLoss
-from research_workbench.training import Trainer
+from skale.data import make_moons, stratified_split, StandardScaler
+from skale.neural_networks import Sequential, Dense, ReLU, Adam, BCEWithLogitsLoss
+from skale.training import Trainer
 
 data = make_moons(n_samples=400, noise=0.2, seed=3)
 train, test = stratified_split(data, seed=3)
@@ -68,7 +68,7 @@ history.plot()
 ## First diagnosis
 
 ```python
-from research_workbench.diagnostics import ModelDiagnostics
+from skale.diagnostics import ModelDiagnostics
 
 analysis = ModelDiagnostics().analyze(history)
 print(analysis.show())
@@ -77,7 +77,7 @@ print(analysis.show())
 Or from raw curves:
 
 ```python
-from research_workbench.diagnostics import diagnose
+from skale.diagnostics import diagnose
 
 analysis = diagnose(
     train_loss=[1.0, 0.8, 0.6, 0.45, 0.3, 0.2],

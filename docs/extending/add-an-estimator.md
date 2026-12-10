@@ -20,8 +20,8 @@ input. Use an explicit `seed` and a private `np.random.default_rng`.
 ```python
 import numpy as np
 
-from research_workbench.exceptions import DataError
-from research_workbench.models.base import BaseModel, ClassifierMixin
+from skale.exceptions import DataError
+from skale.models.base import BaseModel, ClassifierMixin
 
 
 class NearestCentroid(ClassifierMixin, BaseModel):
@@ -52,9 +52,9 @@ class NearestCentroid(ClassifierMixin, BaseModel):
 ## Use it
 
 ```python
-from research_workbench.benchmarking import Benchmark
-from research_workbench.data import make_blobs
-from research_workbench.models import LogisticRegression
+from skale.benchmarking import Benchmark
+from skale.data import make_blobs
+from skale.models import LogisticRegression
 
 data = make_blobs(n_samples=300, n_features=4, centers=3, seed=0)
 results = Benchmark(

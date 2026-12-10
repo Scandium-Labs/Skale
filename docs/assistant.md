@@ -9,7 +9,7 @@ The assistant is **optional**. Every numerical result comes from the determinist
 No network, no API key. It answers concept questions from a curated library and summarises experiments from their stored metrics.
 
 ```python
-from research_workbench.assistant import ResearchAssistant
+from skale.assistant import ResearchAssistant
 
 assistant = ResearchAssistant()          # offline unless a provider is available
 print(assistant.explain_concept("adam"))
@@ -20,7 +20,7 @@ print(assistant.analyze_history(history, analysis))
 ### Provider-backed
 
 ```python
-from research_workbench.assistant import OpenAICompatibleProvider, ResearchAssistant
+from skale.assistant import OpenAICompatibleProvider, ResearchAssistant
 
 provider = OpenAICompatibleProvider(
     api_key=...,
@@ -33,7 +33,7 @@ assistant = ResearchAssistant(provider=provider)
 Or local:
 
 ```python
-from research_workbench.assistant import OllamaProvider
+from skale.assistant import OllamaProvider
 
 assistant = ResearchAssistant(provider=OllamaProvider(model="llama3.2:1b"))
 ```
@@ -75,7 +75,7 @@ for proposal in propose_experiments(analysis):
 ## Context builders
 
 ```python
-from research_workbench.assistant import model_evidence, history_evidence, experiment_evidence
+from skale.assistant import model_evidence, history_evidence, experiment_evidence
 
 print(model_evidence(model))
 print(history_evidence(history))
@@ -94,7 +94,7 @@ The assistant can build a bounded evidence package without sending raw data or
 model weights anywhere.
 
 ```python
-from research_workbench.assistant import ResearchAssistant
+from skale.assistant import ResearchAssistant
 
 assistant = ResearchAssistant(use_provider=False)
 context = assistant.build_context(

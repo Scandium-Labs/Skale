@@ -6,7 +6,7 @@ are explicit.
 ## Group-aware splits
 
 ```python
-from research_workbench.data import GroupKFold, GroupShuffleSplit
+from skale.data import GroupKFold, GroupShuffleSplit
 
 folds = GroupKFold(n_splits=5, seed=42).split(X, groups=group_ids)
 train_idx, test_idx = GroupShuffleSplit(test_size=0.2, seed=42).split(X, groups=group_ids)
@@ -19,7 +19,7 @@ definition only.
 ## Time-aware splits
 
 ```python
-from research_workbench.data import TimeSeriesSplit
+from skale.data import TimeSeriesSplit
 
 for train_idx, test_idx in TimeSeriesSplit(n_splits=5, test_size=30, gap=3).split(
     X, timestamps=timestamps
@@ -36,7 +36,7 @@ for train_idx, test_idx in TimeSeriesSplit(n_splits=5, test_size=30, gap=3).spli
 ## Nested cross-validation
 
 ```python
-from research_workbench.evaluation import nested_cross_validate
+from skale.evaluation import nested_cross_validate
 
 result = nested_cross_validate(
     estimator_factory=lambda n_neighbors: KNeighborsClassifier(n_neighbors=n_neighbors),
@@ -57,7 +57,7 @@ print(result.summary())
 ## Threshold selection
 
 ```python
-from research_workbench.evaluation import ThresholdSelector
+from skale.evaluation import ThresholdSelector
 
 selector = ThresholdSelector(objective="f1", candidates=101, min_recall=0.8)
 selection = selector.fit(y_validation, validation_probabilities, split="validation")
@@ -71,7 +71,7 @@ decision, not an intrinsic model property.
 ## Probability calibration
 
 ```python
-from research_workbench.models import CalibratedClassifier
+from skale.models import CalibratedClassifier
 
 calibrated = CalibratedClassifier(
     lambda: LogisticRegression(learning_rate=0.5, epochs=300),

@@ -71,7 +71,7 @@ The confident correct prediction produces a tiny update. If $y=0$ instead, $p-y\
 ## 7. Implementation
 
 ```python
-from research_workbench.models import LogisticRegression
+from skale.models import LogisticRegression
 
 model = LogisticRegression(
     learning_rate=0.5,
@@ -95,7 +95,7 @@ model.equation()                # fitted coefficients
 ## 8. Visual explanation
 
 ```python
-from research_workbench.visualization import plot_decision_boundary, plot_loss_curves
+from skale.visualization import plot_decision_boundary, plot_loss_curves
 
 plot_decision_boundary(model, X_train, y_train)
 plot_loss_curves(model.history_.losses)
@@ -104,7 +104,7 @@ plot_loss_curves(model.history_.losses)
 ## 9. Evaluation
 
 ```python
-from research_workbench.evaluation import classification_report, confusion_matrix, roc_auc_score
+from skale.evaluation import classification_report, confusion_matrix, roc_auc_score
 
 print(classification_report(y_test, model.predict(X_test)))
 print(confusion_matrix(y_test, model.predict(X_test)))
@@ -116,7 +116,7 @@ Accuracy is misleading under class imbalance. Read per-class recall and macro-F1
 ## 10. Diagnostics
 
 ```python
-from research_workbench.diagnostics import ModelDiagnostics
+from skale.diagnostics import ModelDiagnostics
 
 analysis = ModelDiagnostics().analyze(
     train_loss=model.history_.losses,

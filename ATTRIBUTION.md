@@ -17,3 +17,14 @@ mathematical definitions follow the cited papers and textbooks listed in
 Third-party libraries (NumPy, SciPy, Matplotlib, Plotly, scikit-learn, PyTorch)
 are used only as references or optional integrations; the core algorithms are
 implemented in this repository.
+
+## Attribution audit (1.12.0)
+
+- SKALE remains an independent repository; it is not merged with `sk-autod`,
+  AI Maths Labs / `from_zero` or `arams`.
+- Adapted patterns are restructured to the SKALE architecture; no project is a
+  runtime dependency.
+- Optional provider adapters stay behind the assistant boundary and remain opt-in.
+- Third-party libraries are used as references or optional integrations only.
+- If a future adapter reuses code directly, record the source, licence and the
+  exact files in this document before merging.

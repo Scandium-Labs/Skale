@@ -51,6 +51,18 @@ nav:
   - Product positioning: product-positioning.md
   - Public API inventory: api/public_api.md
   - Development: development.md
+  - Contributing: contributing.md
+  - Development setup: development-setup.md
+  - Extending SKALE:
+      - Add an estimator: extending/add-an-estimator.md
+      - Add a layer: extending/add-a-layer.md
+      - Add an optimiser: extending/add-an-optimizer.md
+      - Add a metric: extending/add-a-metric.md
+      - Add a diagnostic: extending/add-a-diagnostic.md
+      - Add a benchmark: extending/add-a-benchmark.md
+      - Add a visualiser: extending/add-a-visualizer.md
+      - Add an assistant provider: extending/add-an-assistant-provider.md
+  - Release process: release-process.md
   - Release evidence:
       - Baseline: release-evidence/baseline.md
       - Milestone 1 hardening: release-evidence/milestone-1.md
@@ -88,6 +100,7 @@ nav:
       - 1.9.0 baseline: release-evidence/1.9-baseline.md
       - Release 1.10.0: release-evidence/release-1.10.md
       - Release 1.11.0: release-evidence/release-1.11.md
+      - Release 1.12.0: release-evidence/release-1.12.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

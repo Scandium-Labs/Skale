@@ -6,9 +6,30 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Compile
+        run: python -m compileall -q src tests examples scripts
+      - name: Lint
+        run: python -m ruff check .
+      - name: Format check
+        run: python -m ruff format --check src tests examples scripts app
+      - name: Secret scan
+        run: python scripts/scan_secrets.py
+
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
@@ -20,34 +41,69 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
-      - name: Compile
-        run: python -m compileall -q src
-      - name: Lint
-        run: python -m ruff check .
-      - name: Format check
-        run: python -m ruff format --check src tests examples scripts
-      - name: Secret scan
-        run: python scripts/scan_secrets.py
-      - name: Tests
-        run: python -m pytest
+      - name: Unit tests
+        run: python -m pytest tests/unit tests/public_api -q
+      - name: Numerical and property tests
+        run: python -m pytest tests/numerical -q
+      - name: Integration tests
+        run: python -m pytest tests/integration -q --ignore=tests/integration/test_external_install.py
       - name: Python quickstart
         run: python examples/quickstart.py
-      - name: Smoke check
+      - name: Installation smoke
         run: python scripts/verify_installation.py
 
-  dashboard:
+  core-only:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Install UI extras
+      - name: Install core only
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev,dashboard]"
-      - name: UI smoke tests
-        run: python -m pytest tests/integration/test_app_pages.py
+          python -m pip install .
+      - name: Core workflow and optional-import boundary
+        run: |
+          python scripts/verify_installation.py
+          python - <<'PY'
+          import sys
+          import research_workbench
+          from research_workbench.data import make_moons
+          from research_workbench.models import LogisticRegression
+
+          data = make_moons(n_samples=120, seed=0)
+          model = LogisticRegression().fit(data.X, data.y)
+          assert model.predict(data.X).shape == data.y.shape
+          loaded = sorted(name for name in ("matplotlib", "plotly", "streamlit", "sklearn", "torch") if name in sys.modules)
+          assert not loaded, loaded
+          print("core-only OK", research_workbench.__version__)
+          PY
+
+  extras:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        extra: [visualization, reference, dashboard]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,${{ matrix.extra }}]"
+      - name: Extra tests
+        run: |
+          if [ "${{ matrix.extra }}" = "dashboard" ]; then
+            python -m pytest tests/integration/test_app_pages.py -q
+          elif [ "${{ matrix.extra }}" = "visualization" ]; then
+            python -m pytest tests/unit/test_visualization.py -q
+          else
+            python -m pytest tests/numerical -q -k reference
+          fi
 
   package:
     runs-on: ubuntu-latest
@@ -62,8 +118,19 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Build sdist and wheel
         run: python -m build
-      - name: Import the built wheel
+      - name: Validate metadata
+        run: python -m twine check dist/*
+      - name: Checksums
+        run: sha256sum dist/* | tee dist/SHA256SUMS.txt
+      - name: Install wheel in a fresh environment
         run: |
-          python -m pip install --no-deps --target /tmp/rw_wheel dist/*.whl
-          cd /tmp
-          PYTHONPATH=/tmp/rw_wheel python -c "import research_workbench; print(research_workbench.__version__)"
+          python -m venv /tmp/skale-wheel
+          /tmp/skale-wheel/bin/python -m pip install --upgrade pip
+          /tmp/skale-wheel/bin/python -m pip install dist/*.whl
+          /tmp/skale-wheel/bin/python -c "import research_workbench; print(research_workbench.__version__)"
+      - name: External install verification
+        run: python scripts/verify_external_install.py --skip-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skale-dist
+          path: dist/*

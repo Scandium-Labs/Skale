@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.12.0 — Developer Experience and Release Engineering
+
+### Added
+
+- External-install verifier that builds a wheel, creates a clean virtual
+  environment, installs only the wheel and runs the canonical workflow.
+- Extension-author guides for estimators, layers, optimisers, metrics,
+  diagnostics, benchmarks, visualisers and assistant providers.
+- Contributing, development-setup, release-process and release-evidence docs.
+- Executable integration tests for the documented extension contracts.
+- CI jobs for core-only install, optional-extras matrix, wheel build, metadata
+  validation and external installation.
+- Tag-only release workflow with version/tag verification and trusted publishing.
+
+### Changed
+
+- Installation docs use the real distribution name `ai-research-workbench`.
+- Stability and compatibility policies state the 1.x deprecation and migration
+  rules explicitly.
+- Documentation navigation covers performance, serialization, extending and
+  release engineering.
+
+### Scope
+
+- No public API rename; distribution, import namespace and `rw` are unchanged.
+- Optional extras remain independent of the core install.
+- The release workflow publishes only from an approved tag and environment.
+
 ## 1.11.0 — Safe Model Archives and Checkpoints
 
 ### Added

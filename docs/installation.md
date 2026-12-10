@@ -8,7 +8,7 @@
 ## Base install
 
 ```bash
-python -m pip install research-workbench
+python -m pip install ai-research-workbench
 ```
 
 Core dependencies: NumPy, SciPy, Pandas and Typer. The core package does not
@@ -24,10 +24,10 @@ python scripts/verify_installation.py
 ## Optional extras
 
 ```bash
-pip install "research-workbench[visualization]"   # Matplotlib + Plotly
-pip install "research-workbench[dashboard]"       # Streamlit demo client
-pip install "research-workbench[reference]"       # scikit-learn + PyTorch references
-pip install "research-workbench[dev]"             # tests, lint, build
+pip install "ai-research-workbench[visualization]"   # Matplotlib + Plotly
+pip install "ai-research-workbench[dashboard]"       # Streamlit demo client
+pip install "ai-research-workbench[reference]"       # scikit-learn + PyTorch references
+pip install "ai-research-workbench[dev]"             # tests, lint, build
 ```
 
 ## Development install

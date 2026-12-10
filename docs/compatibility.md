@@ -78,3 +78,31 @@ from research_workbench.training.early_stopping import EarlyStopping
 - Older event JSON without `schema_version` loads as version 1.
 - Unsupported experiment/event/snapshot schemas fail explicitly.
 - Checkpoints are `.npz` + JSON metadata; no arbitrary pickle execution.
+
+## 1.x policy summary
+
+- Distribution stays `ai-research-workbench`; import stays `research_workbench`;
+  CLI stays `rw`.
+- Minor releases are additive for stable APIs.
+- Experimental APIs may change in a minor release.
+- Deprecated public APIs remain functional for at least one minor release and are
+  listed in the changelog.
+- Result and archive schemas are versioned; unsupported versions fail explicitly.
+- Behaviour changes that alter metrics, splits or defaults are documented even if
+  the signature is unchanged.
+
+### 1.10 → 1.11
+
+| Change | Action |
+| --- | --- |
+| `.rwmodel` archives added | use `research_workbench.serialization` for inference |
+| `.rwcheckpoint` checkpoints added | use the serialization API for resume state |
+| Legacy `.npz` training checkpoints | still supported; prefer the versioned API |
+
+### 1.11 → 1.12
+
+| Change | Action |
+| --- | --- |
+| Installation docs corrected to `ai-research-workbench` | use the real distribution name |
+| External-install verifier added | optional; requires network for dependencies |
+| Extension guides and tests added | no API change |

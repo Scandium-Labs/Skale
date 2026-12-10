@@ -387,3 +387,17 @@ carry split identity, task, metric direction, sample count and schema version.
 - Schema version 1 supports `Sequential` models only.
 - Checkpoints do not store architecture; construct a compatible model first.
 - The legacy `.npz` helpers in `research_workbench.training` remain functional.
+
+
+## Compatibility notes for 1.12.0
+
+- No public symbol was renamed.
+- Distribution, import namespace and CLI remain `ai-research-workbench`,
+  `research_workbench` and `rw`.
+- Extension guides document the stable contracts for estimators, layers,
+  optimisers, metrics, diagnostics, benchmarks, visualisers and assistant
+  providers.
+- External-install verification and the CI extras matrix are developer tooling,
+  not package API.
+- Legacy `.npz` training checkpoints remain supported; new code should prefer
+  `research_workbench.serialization`.

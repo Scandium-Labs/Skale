@@ -93,3 +93,29 @@ thread counts or GPU kernels is not guaranteed.
 - A replacement for PyTorch or scikit-learn.
 - Autonomous AI changes to models or experiments.
 - Bit-for-bit reproducibility across all platforms.
+
+## 1.x compatibility and deprecation policy
+
+The 1.x line keeps the distribution `ai-research-workbench`, the import namespace
+`research_workbench`, and the CLI `rw`. Product branding as SKALE is additive; it
+does not rename code.
+
+- **Stable APIs** receive no breaking change in a minor release.
+- **Experimental APIs** may change in a minor release; pin the version if you
+  depend on them.
+- **Deprecation:** a deprecated public symbol remains functional for at least one
+  minor release, is documented in `CHANGELOG.md` and `docs/compatibility.md`, and
+  emits guidance where practical.
+- **Removal:** only in a major release, with a migration note.
+- **Serialization:** archive schemas are versioned; unsupported future versions
+  fail explicitly. Never reinterpret parameter layouts silently.
+- **Metrics and splits:** semantic changes to metric definitions, split
+  behaviour or optimiser defaults are treated as behaviour changes and documented
+  even when signatures are unchanged.
+
+## Support matrix
+
+- Python 3.11, 3.12 and 3.13.
+- Core dependencies: NumPy, SciPy, Pandas, Typer.
+- Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
+- Platform CI currently covers Linux. Windows and macOS are not yet tested.

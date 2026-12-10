@@ -1,0 +1,245 @@
+"""Versioned, data-only training checkpoints (``.rwcheckpoint``).
+
+Inference archives (:mod:`.archive`) and training checkpoints are deliberately
+separate artifacts. A checkpoint stores everything required to *resume*
+training: model parameters, optimizer state, a step/epoch counter and caller
+metadata. It never stores pickled objects or executable payloads.
+
+Layout of a ``.rwcheckpoint`` file (a ZIP container)::
+
+    manifest.json          schema version, provenance, optimizer-state schema
+    arrays.npz             model parameters and optimizer arrays
+    checksums.json         SHA-256 of ``arrays.npz``
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import zipfile
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .._version import __version__
+from ..exceptions import ModelArchiveError
+from ..training.checkpoint import Checkpoint
+
+__all__ = ["save_checkpoint", "load_checkpoint", "CHECKPOINT_SCHEMA_VERSION"]
+
+CHECKPOINT_SCHEMA_VERSION = 1
+_ALLOWED_ENTRIES = {"manifest.json", "arrays.npz", "checksums.json"}
+_SCALAR_TYPES = (int, float, bool, str, type(None))
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _encode_optimizer_state(state: dict[str, Any]) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
+    arrays: dict[str, np.ndarray] = {}
+    schema: dict[str, Any] = {}
+    for key, value in state.items():
+        if isinstance(value, np.ndarray):
+            arrays[f"opt::{key}"] = value
+            schema[key] = {"kind": "array", "shape": list(value.shape), "dtype": str(value.dtype)}
+        elif isinstance(value, list):
+            if not all(isinstance(item, np.ndarray) for item in value):
+                raise ModelArchiveError(f"unsupported list in optimizer state for {key!r}")
+            for index, item in enumerate(value):
+                arrays[f"opt::{key}::{index}"] = item
+            schema[key] = {
+                "kind": "list",
+                "length": len(value),
+                "shapes": [list(item.shape) for item in value],
+                "dtypes": [str(item.dtype) for item in value],
+            }
+        elif isinstance(value, _SCALAR_TYPES):
+            schema[key] = {"kind": "scalar", "value": value}
+        else:
+            raise ModelArchiveError(f"unsupported optimizer state value for {key!r}")
+    return arrays, schema
+
+
+def _decode_optimizer_state(
+    arrays: dict[str, np.ndarray], schema: dict[str, Any]
+) -> dict[str, Any]:
+    if not isinstance(schema, dict):
+        raise ModelArchiveError("optimizer-state schema must be a JSON object")
+    state: dict[str, Any] = {}
+    for key, record in schema.items():
+        if not isinstance(record, dict):
+            raise ModelArchiveError(f"invalid optimizer-state record for {key!r}")
+        kind = record.get("kind")
+        if kind == "array":
+            name = f"opt::{key}"
+            if name not in arrays:
+                raise ModelArchiveError(f"missing optimizer array {name!r}")
+            array = arrays[name]
+            if list(array.shape) != [int(dim) for dim in record.get("shape", [])]:
+                raise ModelArchiveError(f"shape mismatch for optimizer array {key!r}")
+            state[key] = array
+        elif kind == "list":
+            length = int(record.get("length", -1))
+            if length < 0:
+                raise ModelArchiveError(f"invalid list length for optimizer state {key!r}")
+            items = []
+            for index in range(length):
+                name = f"opt::{key}::{index}"
+                if name not in arrays:
+                    raise ModelArchiveError(f"missing optimizer array {name!r}")
+                items.append(arrays[name])
+            state[key] = items
+        elif kind == "scalar":
+            state[key] = record.get("value")
+        else:
+            raise ModelArchiveError(f"unsupported optimizer-state kind {kind!r}")
+    return state
+
+
+def save_checkpoint(
+    path: str | Path,
+    model,
+    optimizer=None,
+    metadata: dict[str, Any] | None = None,
+) -> Path:
+    """Save model parameters and optimizer state as a safe ``.rwcheckpoint``."""
+
+    model_state = model.state_dict()
+    parameters = {
+        name: {"shape": list(array.shape), "dtype": str(array.dtype)}
+        for name, array in model_state.items()
+    }
+    optimizer_arrays: dict[str, np.ndarray] = {}
+    optimizer_schema: dict[str, Any] = {}
+    if optimizer is not None:
+        optimizer_arrays, optimizer_schema = _encode_optimizer_state(optimizer.state_dict())
+    payload = {f"model::{name}": array for name, array in model_state.items()}
+    payload.update(optimizer_arrays)
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer, **payload)
+    arrays_bytes = buffer.getvalue()
+    manifest = {
+        "schema_version": CHECKPOINT_SCHEMA_VERSION,
+        "package_version": __version__,
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "metadata": dict(metadata or {}),
+        "model_parameters": parameters,
+        "optimizer_state": optimizer_schema,
+    }
+    checksums = {"arrays.npz": _sha256(arrays_bytes)}
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
+        archive.writestr("checksums.json", json.dumps(checksums, indent=2, sort_keys=True))
+        archive.writestr("arrays.npz", arrays_bytes)
+    return path
+
+
+def _read_archive(path: Path, max_archive_bytes: int, max_entries: int) -> dict[str, Any]:
+    if not path.exists():
+        raise ModelArchiveError(f"checkpoint not found: {path}")
+    if path.stat().st_size > max_archive_bytes:
+        raise ModelArchiveError("checkpoint exceeds the maximum size")
+    try:
+        archive = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as exc:
+        raise ModelArchiveError("checkpoint is not a valid ZIP file") from exc
+    with archive:
+        names = archive.namelist()
+        if len(names) > max_entries:
+            raise ModelArchiveError("checkpoint contains too many entries")
+        if len(set(names)) != len(names):
+            raise ModelArchiveError("checkpoint contains duplicate entries")
+        for name in names:
+            if name not in _ALLOWED_ENTRIES:
+                raise ModelArchiveError(f"unexpected checkpoint entry: {name!r}")
+            if name.startswith(("/", "\\")) or ".." in Path(name).parts:
+                raise ModelArchiveError("checkpoint contains a path traversal entry")
+        if set(names) != _ALLOWED_ENTRIES:
+            raise ModelArchiveError("checkpoint is missing required entries")
+        total_size = sum(info.file_size for info in archive.infolist())
+        if total_size > max_archive_bytes:
+            raise ModelArchiveError("checkpoint uncompressed size exceeds the limit")
+        manifest = json.loads(archive.read("manifest.json"))
+        arrays_bytes = archive.read("arrays.npz")
+        checksums = json.loads(archive.read("checksums.json"))
+    if not isinstance(manifest, dict):
+        raise ModelArchiveError("manifest must be a JSON object")
+    if manifest.get("schema_version") != CHECKPOINT_SCHEMA_VERSION:
+        raise ModelArchiveError(f"unsupported checkpoint version: {manifest.get('schema_version')}")
+    if not isinstance(checksums, dict):
+        raise ModelArchiveError("checksums must be a JSON object")
+    if _sha256(arrays_bytes) != checksums.get("arrays.npz"):
+        raise ModelArchiveError("array checksum mismatch")
+    return {"manifest": manifest, "arrays_bytes": arrays_bytes}
+
+
+def _load_arrays(arrays_bytes: bytes) -> dict[str, np.ndarray]:
+    try:
+        with np.load(io.BytesIO(arrays_bytes), allow_pickle=False) as arrays:
+            state = {name: arrays[name].copy() for name in arrays.files}
+    except (ValueError, OSError) as exc:
+        raise ModelArchiveError(f"array data is unreadable: {exc}") from exc
+    for array in state.values():
+        if array.dtype.hasobject:
+            raise ModelArchiveError("object arrays are not allowed")
+    return state
+
+
+def load_checkpoint(
+    path: str | Path,
+    model=None,
+    optimizer=None,
+    max_archive_bytes: int = 200_000_000,
+    max_entries: int = 1000,
+) -> Checkpoint:
+    """Load a safe checkpoint and optionally restore model/optimizer state."""
+
+    payload = _read_archive(Path(path), max_archive_bytes, max_entries)
+    manifest = payload["manifest"]
+    arrays = _load_arrays(payload["arrays_bytes"])
+    model_state = {
+        name.removeprefix("model::"): array
+        for name, array in arrays.items()
+        if name.startswith("model::")
+    }
+    expected = manifest.get("model_parameters", {})
+    if not isinstance(expected, dict) or set(model_state) != set(expected):
+        raise ModelArchiveError("checkpoint model-parameter table mismatch")
+    for name, array in model_state.items():
+        record = expected[name]
+        if list(array.shape) != [int(dim) for dim in record.get("shape", [])]:
+            raise ModelArchiveError(f"shape mismatch for parameter {name!r}")
+        if str(array.dtype) != str(record.get("dtype")):
+            raise ModelArchiveError(f"dtype mismatch for parameter {name!r}")
+    optimizer_state = _decode_optimizer_state(arrays, manifest.get("optimizer_state", {}))
+    if model is not None and model_state:
+        try:
+            model.load_state_dict(model_state)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ModelArchiveError(f"parameter validation failed: {exc}") from exc
+    if optimizer is not None and optimizer_state:
+        _apply_optimizer_state(optimizer, optimizer_state)
+    return Checkpoint(model_state, dict(manifest.get("metadata", {})), optimizer_state or None)
+
+
+def _apply_optimizer_state(optimizer, state: dict[str, Any]) -> None:
+    for key, value in state.items():
+        if not hasattr(optimizer, key):
+            raise ModelArchiveError(f"optimizer has no state attribute {key!r}")
+        current = getattr(optimizer, key)
+        if isinstance(current, np.ndarray):
+            if not isinstance(value, np.ndarray) or value.shape != current.shape:
+                raise ModelArchiveError(f"optimizer state shape mismatch for {key!r}")
+        elif isinstance(current, list):
+            if not isinstance(value, list) or len(value) != len(current):
+                raise ModelArchiveError(f"optimizer state length mismatch for {key!r}")
+            for stored, actual in zip(value, current, strict=True):
+                if stored.shape != actual.shape:
+                    raise ModelArchiveError(f"optimizer state shape mismatch for {key!r}")
+        setattr(optimizer, key, value)

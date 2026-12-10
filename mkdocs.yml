@@ -27,6 +27,10 @@ nav:
       - Benchmark methodology: performance/benchmark-methodology.md
       - Profiling: performance/profiling.md
       - Results 1.10.0: performance/results-1.10.md
+  - Serialization:
+      - Archive format: serialization/archive-format.md
+      - Security: serialization/security.md
+      - Compatibility: serialization/compatibility.md
   - Interpretability: interpretability.md
   - Research protocols: research_protocols.md
   - Research workflow: research_workflow.md
@@ -83,6 +87,7 @@ nav:
       - Release 1.9.0: release-evidence/release-1.9.md
       - 1.9.0 baseline: release-evidence/1.9-baseline.md
       - Release 1.10.0: release-evidence/release-1.10.md
+      - Release 1.11.0: release-evidence/release-1.11.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

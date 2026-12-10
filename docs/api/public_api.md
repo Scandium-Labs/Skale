@@ -359,3 +359,31 @@ carry split identity, task, metric direction, sample count and schema version.
 - Metric records now state input semantics where applicable.
 - Threshold selection rejects the test split.
 - Nested CV is in-process K-fold; calibration is sigmoid-only.
+
+
+## `serialization` (added in 1.11.0)
+
+| Entry point | Status |
+| --- | --- |
+| `save_model`, `load_model` | stable |
+| `save_checkpoint`, `load_checkpoint` | stable |
+| `ARCHIVE_SCHEMA_VERSION`, `CHECKPOINT_SCHEMA_VERSION` | stable |
+| `research_workbench.exceptions.ModelArchiveError` | stable |
+| Internal archive/checkpoint helper functions | internal |
+
+
+## Compatibility notes for 1.10.0
+
+- `DecisionTreeClassifier` split search uses cumulative class counts.
+- The chosen split is tested against a brute-force reference for Gini and entropy.
+- Benchmark timings are machine-dependent and are not API or CI thresholds.
+
+
+## Compatibility notes for 1.11.0
+
+- Added data-only `.rwmodel` inference archives and `.rwcheckpoint` training
+  checkpoints under `research_workbench.serialization`.
+- Loading never unpickles objects or imports classes from archive contents.
+- Schema version 1 supports `Sequential` models only.
+- Checkpoints do not store architecture; construct a compatible model first.
+- The legacy `.npz` helpers in `research_workbench.training` remain functional.

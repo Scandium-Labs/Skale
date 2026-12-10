@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.11.0 — Safe Model Archives and Checkpoints
+
+### Added
+
+- `research_workbench.serialization` with `save_model` / `load_model` for
+  versioned, data-only `.rwmodel` inference archives.
+- `save_checkpoint` / `load_checkpoint` for versioned `.rwcheckpoint` training
+  checkpoints with optimizer state.
+- `ModelArchiveError` for documented serialization failures.
+- Archive format, security and compatibility documentation.
+- Tests for round trips, fresh-process loading, checksums, schema versions,
+  traversal, duplicate entries, size limits, dtype/shape mismatches and
+  unsupported model families.
+
+### Security
+
+- Arrays load with `allow_pickle=False`; object arrays are rejected.
+- Layer operations are whitelisted; no class paths or code are stored.
+- Entry names, sizes, checksums, parameter names, shapes and dtypes are validated
+  before the model is returned.
+
+### Scope
+
+- Only `Sequential` models built from the documented operation subset are
+  supported.
+- Checkpoints do not store architecture.
+- Checksums detect corruption; they are not signatures.
+
 ## 1.10.0 — Profiling and Targeted Performance
 
 ### Added

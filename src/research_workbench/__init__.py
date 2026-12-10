@@ -32,6 +32,7 @@ from . import (
     neural_networks,
     reporting,
     rl,
+    serialization,
     training,
     visualization,
 )
@@ -79,6 +80,7 @@ __all__ = [
     "neural_networks",
     "reporting",
     "rl",
+    "serialization",
     "training",
     "visualization",
     "ResearchAssistant",

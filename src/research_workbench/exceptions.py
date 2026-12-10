@@ -33,3 +33,7 @@ class ProviderError(WorkbenchError):
 
 class AssistantResponseError(WorkbenchError, ValueError):
     """Raised when an assistant provider returns malformed or unsupported output."""
+
+
+class ModelArchiveError(WorkbenchError):
+    """Raised for invalid, unsafe or unsupported model archives."""

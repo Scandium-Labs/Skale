@@ -118,6 +118,7 @@ nav:
       - Pre-release architecture/API audit: release-evidence/pre-release-architecture-api-audit.md
       - Pre-release security audit: security/pre-release-security-audit.md
       - Pre-release documentation audit: release-evidence/pre-release-documentation-audit.md
+      - Pre-release external-user dry run: release-evidence/pre-release-external-review.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

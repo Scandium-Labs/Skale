@@ -121,6 +121,7 @@ d3580496fa3a7b8f2e304d7969cab529cc92955d7cc99dc7c599fcb8b485867c  skale_ai-1.0.0
 - [Pre-release test matrix](pre-release-test-matrix.md)
 - [Pre-release security audit](../security/pre-release-security-audit.md)
 - [Pre-release documentation audit](pre-release-documentation-audit.md)
+- [Pre-release external-user dry run](pre-release-external-review.md)
 
 ## Release review
 
@@ -164,7 +165,7 @@ Tag/publication: NOT PERFORMED (requires explicit owner approval)
 - [x] Secret scan clean.
 - [x] Security and documentation audits recorded.
 - [x] Sdist contains README, LICENSE, CHANGELOG, SECURITY and ATTRIBUTION.
-- [ ] Independent external reviewer walkthrough (owner acceptance item).
+- [ ] Independent external reviewer walkthrough (internal dry run completed; independent review open).
 - [ ] Dependency-vulnerability scan, if required by release policy.
 - [ ] Explicit release-owner approval.
 - [ ] Create `v1.0.0` tag and publish.

@@ -59,6 +59,7 @@ nav:
   - API reference: api.md
   - Product positioning: product-positioning.md
   - Public API inventory: api/public_api.md
+  - Troubleshooting: troubleshooting.md
   - Development: development.md
   - Contributing: contributing.md
   - Development setup: development-setup.md
@@ -114,6 +115,7 @@ nav:
       - Release 1.0.0: release-evidence/release-1.0.0.md
       - Pre-release baseline: release-evidence/pre-release-baseline.md
       - Pre-release test matrix: release-evidence/pre-release-test-matrix.md
+      - Pre-release architecture/API audit: release-evidence/pre-release-architecture-api-audit.md
       - Pre-release security audit: security/pre-release-security-audit.md
       - Pre-release documentation audit: release-evidence/pre-release-documentation-audit.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md

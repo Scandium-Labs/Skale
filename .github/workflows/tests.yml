@@ -66,6 +66,45 @@ jobs:
       - name: Build documentation
         run: mkdocs build --strict
 
+  portability:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Unit, API and integration tests
+        run: python -m pytest tests/unit tests/public_api tests/integration --ignore=tests/integration/test_external_install.py -q
+      - name: CLI
+        run: |
+          skale --version
+          rw --version
+      - name: Quickstart
+        run: python examples/quickstart.py
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install project and auditor
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+          python -m pip install pip-audit
+      - name: Audit dependencies
+        run: python -m pip_audit
+
   core-only:
     runs-on: ubuntu-latest
     steps:

@@ -20,7 +20,7 @@ No release-blocking security defect was found.
 | Remote adapters | Explicit network opt-in; secrets redacted |
 | Core dependency boundary | No optional SDK imported by `import skale` |
 | License/attribution | MIT; `LICENSE` and `ATTRIBUTION.md` included in sdist |
-| Dependency vulnerability scan | Not run; scanner unavailable (residual risk) |
+| Dependency vulnerability scan | `pip-audit` clean in a core-only venv after upgrading `pip` |
 
 ## Model archives (`.rwmodel`, `.rwcheckpoint`)
 
@@ -89,9 +89,10 @@ Residual risks:
 - Import isolation test confirms `import skale` does not load Matplotlib,
   Plotly, Streamlit, scikit-learn, PyTorch, Transformers or provider SDKs.
 - No optional framework is a core dependency.
-- Dependency vulnerability scanning was not available in the audit environment.
-  This must be completed by CI or the release owner before publication if the
-  organisation requires it.
+- `pip-audit` was run in a clean core-only environment. It initially reported
+  advisories against the environment's `pip` itself; after upgrading `pip`, it
+  reported **no known vulnerabilities**. A CI `dependency-audit` job was added.
+  `skale-ai` is skipped until the first PyPI publication exists.
 
 ## License and attribution
 

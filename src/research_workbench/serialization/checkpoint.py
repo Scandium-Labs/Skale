@@ -185,9 +185,13 @@ def _load_arrays(arrays_bytes: bytes) -> dict[str, np.ndarray]:
             state = {name: arrays[name].copy() for name in arrays.files}
     except (ValueError, OSError) as exc:
         raise ModelArchiveError(f"array data is unreadable: {exc}") from exc
-    for array in state.values():
+    for name, array in state.items():
         if array.dtype.hasobject:
             raise ModelArchiveError("object arrays are not allowed")
+        if name.startswith("model::") and not np.issubdtype(array.dtype, np.floating):
+            raise ModelArchiveError(
+                f"unsupported dtype {array.dtype} for parameter {name!r}; only floating dtypes are allowed"
+            )
     return state
 
 

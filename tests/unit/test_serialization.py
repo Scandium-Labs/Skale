@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import subprocess
 import sys
@@ -238,3 +240,27 @@ def test_checkpoint_negative_cases(tmp_path):
 
     with pytest.raises(ModelArchiveError, match="not found"):
         load_checkpoint(tmp_path / "missing.rwcheckpoint")
+
+
+def test_non_floating_parameter_dtype_rejected(tmp_path):
+    source = save_model(make_model(), tmp_path / "source.rwmodel")
+    with zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        architecture_bytes = archive.read("architecture.json")
+        with np.load(io.BytesIO(archive.read("arrays.npz")), allow_pickle=False) as arrays:
+            state = {name: arrays[name].copy() for name in arrays.files}
+    name = sorted(state)[0]
+    state[name] = state[name].astype(np.complex128)
+    manifest["parameters"][name]["dtype"] = "complex128"
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer, **state)
+    arrays_bytes = buffer.getvalue()
+    checksums = {"arrays.npz": hashlib.sha256(arrays_bytes).hexdigest()}
+    tampered = tmp_path / "complex.rwmodel"
+    with zipfile.ZipFile(tampered, "w") as writer:
+        writer.writestr("manifest.json", json.dumps(manifest))
+        writer.writestr("architecture.json", architecture_bytes)
+        writer.writestr("checksums.json", json.dumps(checksums))
+        writer.writestr("arrays.npz", arrays_bytes)
+    with pytest.raises(ModelArchiveError, match="unsupported dtype"):
+        load_model(tampered)

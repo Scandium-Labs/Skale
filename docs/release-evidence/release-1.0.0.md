@@ -80,7 +80,7 @@ Environment: Linux x86_64, Python 3.13.9, NumPy 2.5.3.
 
 | Check | Result |
 | --- | --- |
-| `pytest` | **459 passed, 1 skipped** (opt-in external install) |
+| `pytest` | **465 passed, 1 skipped** (opt-in external install) |
 | `ruff check .` | passed |
 | `ruff format --check` | 228 files formatted |
 | `compileall` | passed |
@@ -94,8 +94,8 @@ Environment: Linux x86_64, Python 3.13.9, NumPy 2.5.3.
 ### Artifacts
 
 ```text
-f649e0f839de9e2b7289ad88402eb1f3e9613a58dfef46b953f85797aa029154  skale_ai-1.0.0-py3-none-any.whl  (239 KB)
-140bfe5d9d8fbbffaac1dc9d162a22e24494e3e472096c78a2f50885a8c5994a  skale_ai-1.0.0.tar.gz      (191 KB)
+d3580496fa3a7b8f2e304d7969cab529cc92955d7cc99dc7c599fcb8b485867c  skale_ai-1.0.0-py3-none-any.whl  (240 KB)
+7ca7373eb9599c654d2e6804afaa5e2914b8bc12f7849edf9a9fa880fc05e82e  skale_ai-1.0.0.tar.gz      (192 KB)
 ```
 
 ## Known limitations
@@ -129,9 +129,9 @@ Product: SKALE
 Version: 1.0.0
 Branch: main
 Freeze commit: ed41e35
-Audit fixes: CLI --version, sdist project files, primary docs imports
+Audit fixes: CLI --version, sdist project files, primary docs imports, archive dtype allow-list, remote response limits, portability/audit CI
 Working tree: clean at final verification
-Tests: 459 passed, 1 skipped
+Tests: 465 passed, 1 skipped
 Optional extras: visualization 11, reference 8, dashboard 10
 Lint/format: PASS
 Compile: PASS

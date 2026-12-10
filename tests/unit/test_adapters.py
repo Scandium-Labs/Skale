@@ -315,3 +315,25 @@ print(optional)
 def test_capability_enum_values():
     assert Capability.PREDICT.value == "predict"
     assert Capability.GENERATE.value == "generate"
+
+
+def test_remote_adapter_response_size_and_type_limits():
+    large = RemoteAdapter(
+        "provider",
+        "model",
+        transport=lambda payload: "abcdef",
+        allow_network=True,
+        max_response_chars=3,
+    )
+    with pytest.raises(AdapterError, match="max_response_chars"):
+        large.run_case(None, BenchmarkCase(id="r", inputs="x"), 0, 0)
+
+    wrong_type = RemoteAdapter(
+        "provider",
+        "model",
+        transport=lambda payload: "ok",
+        allow_network=True,
+        output_parser=lambda response: 123,
+    )
+    with pytest.raises(AdapterError, match="must return str"):
+        wrong_type.run_case(None, BenchmarkCase(id="r", inputs="x"), 0, 0)

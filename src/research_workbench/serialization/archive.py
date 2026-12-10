@@ -199,6 +199,10 @@ def _load_arrays(arrays_bytes: bytes, expected: dict[str, Any]) -> dict[str, np.
         extra = sorted(set(state) - set(expected))
         raise ModelArchiveError(f"parameter table mismatch (missing={missing}, unexpected={extra})")
     for name, array in state.items():
+        if not np.issubdtype(array.dtype, np.floating):
+            raise ModelArchiveError(
+                f"unsupported dtype {array.dtype} for parameter {name!r}; only floating dtypes are allowed"
+            )
         record = expected[name]
         if not isinstance(record, dict):
             raise ModelArchiveError(f"invalid parameter record for {name!r}")

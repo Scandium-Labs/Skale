@@ -21,7 +21,7 @@
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Tests | `python -m pytest` | **458 passed at freeze; 459 after audit test additions** (1 skipped) |
+| Tests | `python -m pytest` | **458 passed at freeze; 465 after audit test additions** (1 skipped) |
 | Skip reason | `SKALE_RUN_EXTERNAL_INSTALL` not set | external install exercised separately |
 | Lint | `ruff check .` | passed |
 | Format | `ruff format --check src tests examples scripts app` | 228 files formatted |
@@ -35,8 +35,8 @@
 Built from the audited release-candidate tree (freeze commit plus the audit fixes recorded below):
 
 ```text
-f649e0f839de9e2b7289ad88402eb1f3e9613a58dfef46b953f85797aa029154  skale_ai-1.0.0-py3-none-any.whl  (239 KB)
-140bfe5d9d8fbbffaac1dc9d162a22e24494e3e472096c78a2f50885a8c5994a  skale_ai-1.0.0.tar.gz          (191 KB)
+d3580496fa3a7b8f2e304d7969cab529cc92955d7cc99dc7c599fcb8b485867c  skale_ai-1.0.0-py3-none-any.whl  (240 KB)
+7ca7373eb9599c654d2e6804afaa5e2914b8bc12f7849edf9a9fa880fc05e82e  skale_ai-1.0.0.tar.gz          (192 KB)
 ```
 
 `twine check` passed for both artifacts.
@@ -77,6 +77,12 @@ These are environment/test warnings, not release-blocking failures.
    `MANIFEST.in`, and the final sdist includes them.
 3. Primary documentation still used `research_workbench` imports in 33 pages;
    migrated to `skale` imports. Compatibility remains documented.
+4. Archive loading did not enforce a floating-only parameter dtype; complex and
+   integer arrays are now rejected.
+5. Remote adapters had no response size or post-parser type limit;
+   `max_response_chars` and a `str` check were added.
+6. The generated `site/` build (166 files) was tracked in Git; it is now removed
+   from the index and ignored.
 
 ## Reproduction commands
 

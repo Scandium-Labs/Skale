@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Release candidate:** `ed41e35` plus audit fixes
-**Full suite:** 459 passed, 1 skipped
+**Full suite:** 465 passed, 1 skipped
 
 The full suite covers the categories below. Targeted extra-extra runs are listed
 separately. This matrix records what was actually executed.
@@ -23,11 +23,13 @@ separately. This matrix records what was actually executed.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Full suite | `python -m pytest` | 459 passed, 1 skipped |
+| Full suite | `python -m pytest` | 465 passed, 1 skipped |
 | CLI | `python -m pytest tests/unit/test_cli.py` | passed, including `--version`/`-V` |
 | SKALE namespace | `python -m pytest tests/public_api/test_skale_namespace.py` | passed |
 | Benchmark protocols | `python -m pytest tests/unit/test_benchmark_suite.py` | 15 passed |
-| Model adapters | `python -m pytest tests/unit/test_adapters.py` | 16 passed |
+| Serialization | `python -m pytest tests/unit/test_serialization.py` | 13 passed |
+| Public surface gaps | `python -m pytest tests/unit/test_public_surface_gaps.py` | 4 passed |
+| Model adapters | `python -m pytest tests/unit/test_adapters.py` | 17 passed |
 | Visualization extra | `python -m pytest tests/unit/test_visualization.py` | 11 passed |
 | Reference extra | `python -m pytest tests/numerical -k reference` | 8 passed |
 | Dashboard extra | `python -m pytest tests/integration/test_app_pages.py` | 10 passed |

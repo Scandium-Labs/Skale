@@ -66,6 +66,7 @@ class RemoteAdapter(BaseAdapter):
         output_parser: Callable[[Any], str] | None = None,
         data_retention: str | None = None,
         capabilities: Any = None,
+        max_response_chars: int = 1_000_000,
     ) -> None:
         if not provider or not model:
             raise ValueError("provider and model must be non-empty")
@@ -73,6 +74,8 @@ class RemoteAdapter(BaseAdapter):
             raise ValueError("timeout must be positive")
         if max_retries < 0:
             raise ValueError("max_retries must be >= 0")
+        if max_response_chars < 1:
+            raise ValueError("max_response_chars must be positive")
         self.provider = provider
         self.model = model
         self.endpoint = endpoint
@@ -85,6 +88,7 @@ class RemoteAdapter(BaseAdapter):
         self.payload_builder = payload_builder or _default_payload
         self.output_parser = output_parser or _default_parser
         self.data_retention = data_retention
+        self.max_response_chars = int(max_response_chars)
         self._capabilities = (
             capability_names(capabilities)
             if capabilities is not None
@@ -123,7 +127,15 @@ class RemoteAdapter(BaseAdapter):
         for attempt in range(self.max_retries + 1):
             try:
                 response = self._call_transport(payload)
-                return self.output_parser(response)
+                output = self.output_parser(response)
+                if not isinstance(output, str):
+                    raise AdapterError("remote output parser must return str")
+                if len(output) > self.max_response_chars:
+                    raise AdapterError(
+                        f"remote response has {len(output)} characters, exceeding "
+                        f"max_response_chars={self.max_response_chars}"
+                    )
+                return output
             except AdapterError:
                 raise
             except Exception as exc:  # retry transport failures only
@@ -161,6 +173,7 @@ class RemoteAdapter(BaseAdapter):
                 "max_retries": self.max_retries,
                 "secret": "<redacted>" if self.secret else None,
                 "data_retention": self.data_retention,
+                "max_response_chars": self.max_response_chars,
             }
         )
         return info

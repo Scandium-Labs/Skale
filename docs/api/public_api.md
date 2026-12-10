@@ -11,7 +11,7 @@ Status definitions:
 
 ## Top level
 
-From 2.0, `skale` is the primary import namespace. `research_workbench` is a
+From 1.0, `skale` is the primary import namespace. `research_workbench` is a
 compatibility shim exposing the same modules and objects.
 
 | Entry point | Status |
@@ -425,7 +425,7 @@ carry split identity, task, metric direction, sample count and schema version.
 - No model adapters or domain benchmark packs shipped in 1.13.0.
 
 
-## Compatibility notes for 2.0.0
+## Compatibility notes for 1.0.0
 
 - Primary distribution: `skale.ai`; primary import: `skale`; primary CLI: `skale`.
 - Compatibility shims: distribution `ai-research-workbench` may still be installed

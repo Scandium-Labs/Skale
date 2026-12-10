@@ -1,6 +1,6 @@
 # Quickstart — Python only
 
-> `skale` is the primary namespace from 2.0. The historical
+> `skale` is the primary namespace from 1.0. The historical
 > `research_workbench` imports remain valid.
 
 This is the canonical library workflow. It does not require Streamlit,

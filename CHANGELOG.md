@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 — SKALE Namespace and Model Adapters
+## 1.0.0 (skale.ai) — First SKALE Release: Namespace and Model Adapters
 
 ### Added
 
@@ -22,7 +22,8 @@
 
 ### Changed
 
-- Distribution renamed from `ai-research-workbench` to `skale.ai`.
+- First release under the `skale.ai` distribution, consolidating the 1.x
+  `ai-research-workbench` work into the primary `skale` namespace.
 - CLI version output now reports `skale.ai`.
 - Installation, quickstart, stability and compatibility docs use `skale`.
 

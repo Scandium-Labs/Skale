@@ -96,7 +96,7 @@ thread counts or GPU kernels is not guaranteed.
 
 ## Compatibility and deprecation policy
 
-From 2.0 the primary distribution is `skale.ai`, the primary import namespace is
+From 1.0 the primary distribution is `skale.ai`, the primary import namespace is
 `skale`, and the primary CLI is `skale`. The 1.x distribution
 `ai-research-workbench`, the `research_workbench` namespace and the `rw` command
 remain available as compatibility shims.
@@ -121,10 +121,10 @@ remain available as compatibility shims.
 - Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
 - Platform CI currently covers Linux. Windows and macOS are not yet tested.
 
-## 2.0 migration
+## 1.0 migration
 
 - Install with `pip install skale.ai`; `import skale` is the primary namespace.
 - `import research_workbench` continues to resolve to the same modules.
 - `skale` and `rw` invoke the same CLI.
 - No result, experiment or serialization schema was renamed.
-- Adapters and benchmark suites added in 2.0 are additive.
+- Adapters and benchmark suites added in 1.0 are additive.

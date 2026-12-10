@@ -111,7 +111,7 @@ nav:
       - Release 1.11.0: release-evidence/release-1.11.md
       - Release 1.12.0: release-evidence/release-1.12.md
       - Release 1.13.0: release-evidence/release-1.13.md
-      - Release 2.0.0: release-evidence/release-2.0.md
+      - SKALE 1.0.0: release-evidence/release-1.0.0-skale.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

@@ -35,7 +35,7 @@ report             (observed results, coverage, limitations)
 
 - `Benchmark` remains the tool for "compare these models on one split".
 - The protocol layer answers "what exactly was evaluated, case by case".
-- Model adapters live in `adapters/` (2.0.0). `run_suite` still accepts a plain
+- Model adapters live in `adapters/` (1.0.0). `run_suite` still accepts a plain
   model, callable or any object exposing `run_case`/`predict`, and now checks
   `protocol.required_capabilities` when an adapter is supplied.
 - Benchmark packs are a 1.15.0 concern. No domain pack ships in 1.13.0.

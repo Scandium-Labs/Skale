@@ -1,4 +1,4 @@
-# Release 2.0.0 — SKALE namespace and model adapters
+# Release 1.0.0 (skale.ai) — SKALE namespace and model adapters
 
 **Release date:** 2026-12-11
 **Base:** 1.13.0 (`63892b5`)
@@ -6,7 +6,8 @@
 
 ## Scope
 
-2.0.0 is a naming and capability release:
+1.0.0 is the first release of the `skale.ai` distribution and a naming and
+capability release:
 
 1. the primary distribution becomes `skale.ai`;
 2. the primary import namespace becomes `skale`;
@@ -18,7 +19,7 @@ No experiment, event, snapshot, `.rwmodel` or `.rwcheckpoint` schema changed.
 
 ## Naming migration
 
-| Surface | 1.x | 2.0 primary | Compatibility |
+| Surface | Previous | 1.0 primary | Compatibility |
 | --- | --- | --- | --- |
 | Install | `ai-research-workbench` | `skale.ai` | 1.x release remains installable |
 | Import | `research_workbench` | `skale` | `research_workbench` aliases the same modules |
@@ -85,7 +86,7 @@ Environment: Linux x86_64, Python 3.13.9, NumPy 2.5.3.
 | `compileall` | passed |
 | Secret scan | no obvious secrets found |
 | `twine check` | wheel and sdist PASSED |
-| Clean-venv wheel install | `skale` and `research_workbench` report 2.0.0 |
+| Clean-venv wheel install | `skale` and `research_workbench` report 1.0.0 |
 | CLI | `skale version` and `rw version` both work |
 | Example | `examples/model_adapters.py` exit 0 |
 | External workflow | suite hash `0c3d773d605d8a17`, 10 executions, no optional imports |
@@ -93,8 +94,8 @@ Environment: Linux x86_64, Python 3.13.9, NumPy 2.5.3.
 ### Artifacts
 
 ```text
-717d7843ab21313eede50429a3910a88de3eeba3ecdfba543fa9844aaf459f1f  skale_ai-2.0.0-py3-none-any.whl  (239 KB)
-0e540f432346480ef27ea0af11677e93ed0110293035edb79fb9f205d6b3c918  skale_ai-2.0.0.tar.gz      (182 KB)
+28fee79f0b593713a9fbfb16604fd1907f1312b5024c677643e443925e52756b  skale_ai-1.0.0-py3-none-any.whl  (239 KB)
+3606263d8be4d477c30867327f91eb5e31b50068787802a1a84b7b49291696b0  skale_ai-1.0.0.tar.gz      (182 KB)
 ```
 
 ## Known limitations

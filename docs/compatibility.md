@@ -79,7 +79,7 @@ from research_workbench.training.early_stopping import EarlyStopping
 - Unsupported experiment/event/snapshot schemas fail explicitly.
 - Checkpoints are `.npz` + JSON metadata; no arbitrary pickle execution.
 
-## 2.0.0 migration
+## 1.0.0 migration
 
 | Change | Action |
 | --- | --- |
@@ -91,7 +91,7 @@ from research_workbench.training.early_stopping import EarlyStopping
 | Benchmark protocols require versioned metadata | see `docs/benchmarks/` |
 
 No experiment, event, snapshot, `.rwmodel` or `.rwcheckpoint` schema changed in
-2.0.
+1.0.
 
 ## 1.x policy summary (historical)
 

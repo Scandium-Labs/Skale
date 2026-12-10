@@ -7,7 +7,7 @@ A transparent, from-scratch research environment for **understanding, implementi
 > Distribution: `skale.ai` · Import: `skale` · CLI: `skale` (and the historical `rw` alias).
 > The `research_workbench` namespace remains available as a 1.x compatibility shim.
 
-**Current release: 2.0.0** — SKALE benchmarking and evaluation library with versioned benchmark protocols, capability-aware model adapters, per-case evidence, research protocols, attribution, robustness and safe model archives. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 1.0.0** — SKALE benchmarking and evaluation library with versioned benchmark protocols, capability-aware model adapters, per-case evidence, research protocols, attribution, robustness and safe model archives. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 
@@ -46,7 +46,7 @@ The test suite includes finite-difference gradient checks for every tensor opera
 SKALE is a research library, not a certification system or hosted service. It does
 not claim that a benchmark score establishes general capability, safety or
 alignment. GPU/distributed training, a model hub and domain benchmark packs remain
-out of the 2.0 core. See [GUIDE.md](GUIDE.md) for the roadmap.
+out of the 1.0 core. See [GUIDE.md](GUIDE.md) for the roadmap.
 
 ---
 

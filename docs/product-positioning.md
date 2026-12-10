@@ -15,7 +15,7 @@ import skale
 
 CLI: `skale` (and the historical `rw` alias).
 
-From 2.0 the primary distribution is `skale.ai` and the primary import is
+From 1.0 the primary distribution is `skale.ai` and the primary import is
 `skale`. The historical `research_workbench` namespace and the `rw` command
 remain available as compatibility shims for 1.x code. See the
 [compatibility guide](compatibility.md) for migration notes.

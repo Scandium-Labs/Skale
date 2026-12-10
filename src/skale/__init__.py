@@ -1,6 +1,6 @@
 """SKALE — AI benchmarking, evaluation and research library.
 
-This is the primary import namespace from 2.0 onward::
+This is the primary import namespace from 1.0 onward::
 
     import skale
     from skale.benchmarking import BenchmarkSuite

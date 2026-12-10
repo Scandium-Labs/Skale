@@ -6,7 +6,7 @@ A transparent, from-scratch research environment for **understanding, implementi
 
 > The product is **SKALE**. The distribution remains `ai-research-workbench`, the import namespace remains `research_workbench`, and the CLI remains `rw`.
 
-**Current release: 1.12.0** — API-stable benchmarking and evaluation library with research protocols, attribution, robustness, safe model archives and external-developer tooling. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 1.13.0** — API-stable benchmarking and evaluation library with versioned benchmark protocols, per-case evidence, research protocols, attribution, robustness, safe model archives and external-developer tooling. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 

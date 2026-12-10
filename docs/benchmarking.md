@@ -136,3 +136,22 @@ Every result stores:
 - metric callable names;
 - environment snapshot (Python, libraries, platform, GPU availability);
 - the fact that one split is reused by every model.
+
+## Versioned benchmark protocols (1.13.0)
+
+The `Benchmark` runner compares models on one fixed split. For research
+benchmarks that need versioned protocols, per-case evidence and checksummed
+artifacts, use the suite layer:
+
+```python
+from research_workbench.benchmarking import (
+    BenchmarkCase,
+    BenchmarkProtocol,
+    BenchmarkSuite,
+    MetricSpec,
+    run_suite,
+)
+```
+
+See [Benchmarks overview](benchmarks/overview.md) for the lifecycle and
+[Result schema](benchmarks/result-schema.md) for the persisted record.

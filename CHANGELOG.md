@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.13.0 — Benchmark Protocols and Suite Registry
+
+### Added
+
+- `BenchmarkProtocol` with versioned metrics, seeds, repetitions, split and
+  limitations, plus a deterministic protocol hash.
+- `BenchmarkCase` and `BenchmarkSuite` with stable case ids, exclusions, dataset
+  provenance and a deterministic suite hash.
+- `run_suite` lifecycle with validation, per-case execution, error capture,
+  exclusions, repetitions and aggregate metrics.
+- `SuiteRun` with JSON serialization, Markdown evidence reports, checksummed
+  `save()` artifacts and verified `load_run()`.
+- `MetricSpec` declarations for direction and input kind.
+- Executable example `examples/benchmark_suite.py` and 15 lifecycle tests.
+
+### Changed
+
+- `research_workbench.benchmarking` exports the protocol layer alongside the
+  existing `Benchmark` runner.
+- Benchmarking documentation now covers protocols, suite authoring, result
+  schemas, reproducibility and interpretation.
+
+### Scope
+
+- Existing `Benchmark`, statistics and report APIs are unchanged.
+- Model adapters and benchmark packs remain future work (1.14.0 / 1.15.0).
+- 1.13.0 records descriptive aggregates only; no confidence intervals or
+  between-repetition variance decomposition.
+- `timeout_seconds` is metadata, not enforced execution control.
+
 ## 1.12.0 — Developer Experience and Release Engineering
 
 ### Added

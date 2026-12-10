@@ -9,6 +9,19 @@ from .statistics import (
     holm_bonferroni,
     paired_difference_statistics,
 )
+from .suite import (
+    BenchmarkCase,
+    BenchmarkProtocol,
+    BenchmarkSuite,
+    CaseResult,
+    MetricSpec,
+    SuiteRun,
+    describe_model,
+    exact_match_scorer,
+    label_accuracy_scorer,
+    load_run,
+    run_suite,
+)
 
 __all__ = [
     "Benchmark",
@@ -22,4 +35,15 @@ __all__ = [
     "compare_models",
     "holm_bonferroni",
     "paired_difference_statistics",
+    "MetricSpec",
+    "BenchmarkProtocol",
+    "BenchmarkCase",
+    "BenchmarkSuite",
+    "CaseResult",
+    "SuiteRun",
+    "run_suite",
+    "load_run",
+    "exact_match_scorer",
+    "label_accuracy_scorer",
+    "describe_model",
 ]

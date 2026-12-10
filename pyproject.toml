@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-research-workbench"
-version = "1.12.0"
+version = "1.13.0"
 description = "SKALE by Scandium Labs: a Python library for reproducible AI benchmarking, evaluation and research."
 readme = "README.md"
 license = { text = "MIT" }

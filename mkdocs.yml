@@ -12,6 +12,7 @@ nav:
   - Getting started: getting_started.md
   - Quickstart (Python): quickstart.md
   - Architecture: architecture.md
+  - Benchmark lifecycle: architecture/benchmark-lifecycle.md
   - Mathematical foundations: mathematical_foundations.md
   - Algorithms:
       - Logistic regression: algorithms/logistic_regression.md
@@ -45,6 +46,13 @@ nav:
   - Observability: observability.md
   - Diagnostics: diagnostics.md
   - Benchmarking: benchmarking.md
+  - Benchmarks:
+      - Overview: benchmarks/overview.md
+      - Protocols: benchmarks/benchmark-protocol.md
+      - Suite authoring: benchmarks/suite-authoring.md
+      - Result schema: benchmarks/result-schema.md
+      - Reproducibility: benchmarks/reproducibility.md
+      - Interpretation: benchmarks/result-interpretation.md
   - AI assistant: assistant.md
   - Security and privacy: security-and-privacy.md
   - API reference: api.md
@@ -101,6 +109,7 @@ nav:
       - Release 1.10.0: release-evidence/release-1.10.md
       - Release 1.11.0: release-evidence/release-1.11.md
       - Release 1.12.0: release-evidence/release-1.12.md
+      - Release 1.13.0: release-evidence/release-1.13.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

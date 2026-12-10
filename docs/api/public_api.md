@@ -168,6 +168,12 @@ carry split identity, task, metric direction, sample count and schema version.
 | Protocol hashes, metric definitions, environment snapshot | stable fields |
 | Statistical significance semantics | documented; not practical importance |
 | timing/memory fields | stable; semantics documented as machine-load sensitive |
+| `BenchmarkProtocol`, `MetricSpec` | stable (1.13.0) |
+| `BenchmarkCase`, `BenchmarkSuite` | stable (1.13.0) |
+| `run_suite`, `SuiteRun`, `CaseResult` | stable (1.13.0) |
+| `load_run`, `exact_match_scorer`, `label_accuracy_scorer`, `describe_model` | stable (1.13.0) |
+| Protocol/suite hashes and run `schema_version: 1` | stable |
+| Model adapter registry | experimental future surface (1.14.0) |
 
 ## `visualization`
 
@@ -401,3 +407,16 @@ carry split identity, task, metric direction, sample count and schema version.
   not package API.
 - Legacy `.npz` training checkpoints remain supported; new code should prefer
   `research_workbench.serialization`.
+
+
+## Compatibility notes for 1.13.0
+
+- Added a versioned benchmark protocol/suite layer in
+  `research_workbench.benchmarking`.
+- Existing `Benchmark`, `BenchmarkResults` and statistical comparison APIs are
+  unchanged.
+- `SuiteRun` records use `schema_version: 1`; unknown versions fail explicitly.
+- Aggregate metrics are descriptive; no confidence intervals or
+  between-repetition variance decomposition in 1.13.0.
+- `timeout_seconds` is recorded metadata, not enforced cancellation.
+- No model adapters or domain benchmark packs shipped in 1.13.0.

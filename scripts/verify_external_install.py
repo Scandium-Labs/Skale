@@ -31,7 +31,14 @@ import numpy as np
 
 import research_workbench
 from research_workbench import environment_snapshot
-from research_workbench.benchmarking import Benchmark
+from research_workbench.benchmarking import (
+    Benchmark,
+    BenchmarkCase,
+    BenchmarkProtocol,
+    BenchmarkSuite,
+    MetricSpec,
+    run_suite,
+)
 from research_workbench.data import StandardScaler, make_moons, stratified_split
 from research_workbench.diagnostics import ModelDiagnostics
 from research_workbench.evaluation import ClassificationEvaluator, accuracy_score
@@ -119,12 +126,48 @@ restored = load_model(archive)
 assert np.allclose(model.predict(test_X), restored.predict(test_X))
 assert restored.archive_metadata["experiment"] == experiment.id
 
+logistic = LogisticRegression(learning_rate=0.3, epochs=200).fit(train_X, train.y)
+suite_cases = tuple(
+    BenchmarkCase(
+        id=f"case-{index:03d}",
+        inputs=test_X[index : index + 1],
+        target=test.y[index : index + 1],
+    )
+    for index in range(5)
+)
+suite_protocol = BenchmarkProtocol(
+    id="external-suite",
+    version="1.0.0",
+    task="binary_classification",
+    metrics=(MetricSpec("exact_match", direction="higher", input_kind="label"),),
+    repetitions=2,
+    seed=seed,
+    limitations=("External-install smoke suite; not a capability claim.",),
+)
+suite = BenchmarkSuite(
+    id="external-install",
+    version="1.0.0",
+    description="External-install benchmark lifecycle smoke test.",
+    task="binary_classification",
+    protocol=suite_protocol,
+    cases=suite_cases,
+    dataset_id="make_moons",
+    dataset_version="1.0.0",
+    license="synthetic",
+)
+suite_run = run_suite(suite, logistic)
+assert suite_run.aggregate["exact_match"]["n"] == 10
+assert suite_run.suite_hash == suite.hash
+assert suite_run.protocol_hash == suite_protocol.hash
+
 snapshot = environment_snapshot()
 print(json.dumps({
     "version": research_workbench.__version__,
     "accuracy": float(evaluation["accuracy"]),
     "benchmark_models": sorted({run.model for run in bench_results.runs}),
     "archive_bytes": archive.stat().st_size,
+    "suite_hash": suite_run.suite_hash[:16],
+    "suite_executions": suite_run.aggregate["_coverage"]["executions"],
     "optional_imports": loaded,
     "python": sys.version.split()[0],
     "platform": snapshot.get("platform", "unknown"),

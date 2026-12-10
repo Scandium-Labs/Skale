@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
+from research_workbench import __version__
 from research_workbench.cli.main import app
 
 runner = CliRunner()
@@ -12,7 +13,7 @@ runner = CliRunner()
 def test_version_command():
     result = runner.invoke(app, ["version"])
     assert result.exit_code == 0
-    assert "1.9.0" in result.stdout
+    assert __version__ in result.stdout
 
 
 def test_doctor_command():

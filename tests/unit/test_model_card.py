@@ -37,7 +37,7 @@ def test_model_card_contains_recorded_evidence(tmp_path):
     experiment = make_experiment()
     evaluation = RegressionEvaluator().evaluate([1, 2, 3], [1.1, 2.1, 2.9], split="test")
     card = render_model_card(experiment, evaluation=evaluation)
-    assert "# Model card: card-demo" in card
+    assert "# SKALE model card: card-demo" in card
     assert "test_accuracy" in card
     assert "test_mae" in card
     assert "possible_overfitting" in card
@@ -45,7 +45,7 @@ def test_model_card_contains_recorded_evidence(tmp_path):
     assert "Dataset hash" in card
     path = save_model_card(tmp_path / "card.md", experiment)
     assert path.exists()
-    assert "Model card" in path.read_text()
+    assert "SKALE model card" in path.read_text()
 
 
 def test_model_card_without_optional_evidence():

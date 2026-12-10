@@ -45,7 +45,7 @@ Streamlit is imported only by `app/`. The library never imports it.
 
 ## Consequences
 
-- `pip install ai-research-workbench` is lightweight and headless by default.
+- `pip install skale.ai` is lightweight and headless by default.
 - Plot examples must install the `visualization` extra.
 - The dashboard requires the `dashboard` extra and runs from a checkout.
 - Adding a new core dependency requires an ADR update and clean-install evidence.

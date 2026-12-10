@@ -11,13 +11,16 @@ Status definitions:
 
 ## Top level
 
+From 2.0, `skale` is the primary import namespace. `research_workbench` is a
+compatibility shim exposing the same modules and objects.
+
 | Entry point | Status |
 | --- | --- |
-| `research_workbench.__version__` | stable |
-| `research_workbench.set_seed` | stable |
-| `research_workbench.environment_snapshot` | stable |
-| `research_workbench.WorkbenchConfig` | experimental |
-| `research_workbench.<subsystem>` module exports | see below |
+| `skale.__version__` / `research_workbench.__version__` | stable |
+| `skale.set_seed` / `research_workbench.set_seed` | stable |
+| `skale.environment_snapshot` | stable |
+| `skale.WorkbenchConfig` | experimental |
+| `skale.<subsystem>` module exports | see below |
 
 ## `math_engine`
 
@@ -420,3 +423,16 @@ carry split identity, task, metric direction, sample count and schema version.
   between-repetition variance decomposition in 1.13.0.
 - `timeout_seconds` is recorded metadata, not enforced cancellation.
 - No model adapters or domain benchmark packs shipped in 1.13.0.
+
+
+## Compatibility notes for 2.0.0
+
+- Primary distribution: `skale.ai`; primary import: `skale`; primary CLI: `skale`.
+- Compatibility shims: distribution `ai-research-workbench` may still be installed
+  from earlier releases; `import research_workbench` and `rw` continue to work
+  against the same modules.
+- Capability-aware adapters are exported from `skale.adapters` /
+  `research_workbench.adapters`.
+- `BenchmarkProtocol` gained `required_capabilities`; suites that require
+  activations/gradients reject adapters that cannot provide them.
+- No experiment, event, snapshot, `.rwmodel` or `.rwcheckpoint` schema changed.

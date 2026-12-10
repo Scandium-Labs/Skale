@@ -1,6 +1,6 @@
 site_name: SKALE — AI Benchmarking & Evaluation
 site_description: SKALE by Scandium Labs — reproducible AI benchmarking, evaluation and research.
-repo_url: https://github.com/shamiquekhan/ai-research-workbench
+repo_url: https://github.com/Scandium-Labs/Skale
 theme:
   name: material
   features:
@@ -50,6 +50,7 @@ nav:
       - Overview: benchmarks/overview.md
       - Protocols: benchmarks/benchmark-protocol.md
       - Suite authoring: benchmarks/suite-authoring.md
+      - Model adapters: benchmarks/model-adapters.md
       - Result schema: benchmarks/result-schema.md
       - Reproducibility: benchmarks/reproducibility.md
       - Interpretation: benchmarks/result-interpretation.md
@@ -110,6 +111,7 @@ nav:
       - Release 1.11.0: release-evidence/release-1.11.md
       - Release 1.12.0: release-evidence/release-1.12.md
       - Release 1.13.0: release-evidence/release-1.13.md
+      - Release 2.0.0: release-evidence/release-2.0.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

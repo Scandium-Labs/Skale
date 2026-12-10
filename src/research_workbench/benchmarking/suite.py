@@ -32,7 +32,7 @@ from typing import Any
 import numpy as np
 
 from .._version import __version__
-from ..exceptions import ExperimentError
+from ..exceptions import CapabilityError, ExperimentError
 
 __all__ = [
     "MetricSpec",
@@ -178,6 +178,7 @@ class BenchmarkProtocol:
     split: str = "test"
     prompt_template_version: str | None = None
     timeout_seconds: float | None = None
+    required_capabilities: tuple[str, ...] = ()
     limitations: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -190,6 +191,9 @@ class BenchmarkProtocol:
             raise ValueError("seed must be an integer >= 0")
         if self.timeout_seconds is not None and self.timeout_seconds <= 0:
             raise ValueError("timeout_seconds must be positive or None")
+        for capability in self.required_capabilities:
+            if not isinstance(capability, str) or not capability.strip():
+                raise ValueError("required_capabilities must contain non-empty strings")
         names = [metric.name for metric in self.metrics]
         if len(set(names)) != len(names):
             raise ValueError("metric names must be unique")
@@ -210,6 +214,7 @@ class BenchmarkProtocol:
             "split": self.split,
             "prompt_template_version": self.prompt_template_version,
             "timeout_seconds": self.timeout_seconds,
+            "required_capabilities": list(self.required_capabilities),
             "limitations": list(self.limitations),
         }
 
@@ -226,6 +231,7 @@ class BenchmarkProtocol:
             split=payload.get("split", "test"),
             prompt_template_version=payload.get("prompt_template_version"),
             timeout_seconds=payload.get("timeout_seconds"),
+            required_capabilities=tuple(payload.get("required_capabilities", [])),
             limitations=tuple(payload.get("limitations", [])),
         )
 
@@ -454,6 +460,7 @@ class SuiteRun:
     aggregate: dict[str, dict[str, Any]]
     timing: dict[str, float]
     environment: dict[str, Any]
+    adapter_info: dict[str, Any] = field(default_factory=dict)
     created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat(timespec="seconds"))
     notes: list[str] = field(default_factory=list)
 
@@ -476,6 +483,7 @@ class SuiteRun:
             "protocol_hash": self.protocol_hash,
             "model": _jsonable(self.model),
             "adapter": self.adapter,
+            "adapter_info": _jsonable(self.adapter_info),
             "random_state": int(self.random_state),
             "repetitions": int(self.repetitions),
             "created_at": self.created_at,
@@ -506,6 +514,8 @@ class SuiteRun:
             f"| Protocol hash | `{self.protocol_hash[:16]}…` |",
             f"| Model | `{self.model.get('type')}` |",
             f"| Adapter | `{self.adapter}` |",
+            f"| Adapter capabilities | "
+            f"{', '.join(self.adapter_info.get('capabilities', [])) or 'unspecified'} |",
             f"| SKALE version | {__version__} |",
             f"| Repetitions | {self.repetitions} |",
             f"| Random state | {self.random_state} |",
@@ -649,6 +659,49 @@ def _aggregate(
 
 
 # ---------------------------------------------------------------------- runner
+def _capability_values(values: Any) -> set[str]:
+    names: set[str] = set()
+    for value in values or ():
+        if hasattr(value, "value"):
+            names.add(str(value.value))
+        else:
+            names.add(str(value))
+    return names
+
+
+def _available_capabilities(adapter: Any, model: Any) -> set[str]:
+    if adapter is not None:
+        if hasattr(adapter, "capabilities_for"):
+            try:
+                return _capability_values(adapter.capabilities_for(model))
+            except Exception:
+                return set()
+        if hasattr(adapter, "capabilities"):
+            return _capability_values(adapter.capabilities)
+    names: set[str] = set()
+    if hasattr(model, "predict"):
+        names.add("predict")
+    if hasattr(model, "predict_proba"):
+        names.add("predict_proba")
+    if hasattr(model, "decision_function"):
+        names.add("decision_function")
+    if hasattr(model, "generate"):
+        names.add("generate")
+    return names
+
+
+def _adapter_info(adapter: Any, available: set[str]) -> dict[str, Any]:
+    if adapter is not None and hasattr(adapter, "identity"):
+        try:
+            info = dict(adapter.identity())
+        except Exception:
+            info = {}
+    else:
+        info = {"name": _adapter_name(adapter), "type": _adapter_name(adapter)}
+    info["capabilities"] = sorted(available)
+    return _jsonable(info)
+
+
 def _environment() -> dict[str, Any]:
     import scipy
 
@@ -732,7 +785,21 @@ def run_suite(
     scorer = scorer or exact_match_scorer
     if not callable(scorer):
         raise TypeError("scorer must be callable")
+    available = _available_capabilities(adapter, model)
+    required = _capability_values(suite.protocol.required_capabilities)
+    missing = sorted(required - available)
+    if missing:
+        raise CapabilityError(
+            f"suite {suite.id!r} requires capabilities {missing}, "
+            f"but the adapter provides {sorted(available)}"
+        )
     descriptor = describe_model(model)
+    descriptor["capabilities"] = sorted(available)
+    if hasattr(adapter, "describe"):
+        try:
+            descriptor["adapter_descriptor"] = adapter.describe(model).to_dict()
+        except Exception:
+            pass
     if model_id is not None:
         descriptor["id"] = model_id
     started = time.perf_counter()
@@ -795,6 +862,7 @@ def run_suite(
         aggregate=aggregate,
         timing=timing,
         environment=_environment(),
+        adapter_info=_adapter_info(adapter, available),
     )
 
 
@@ -839,6 +907,7 @@ def load_run(directory: str | Path, verify_checksums: bool = True) -> SuiteRun:
         aggregate=aggregate,
         timing=dict(manifest.get("timing", {})),
         environment=dict(manifest.get("environment", {})),
+        adapter_info=dict(manifest.get("adapter_info", {})),
         created_at=manifest.get("created_at", ""),
         notes=list(manifest.get("notes", [])),
     )

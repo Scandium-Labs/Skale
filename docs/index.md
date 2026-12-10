@@ -4,7 +4,9 @@
 
 A Python library for reproducible benchmarking, evaluation, attribution, robustness analysis and research evidence.
 
-> Distribution: `ai-research-workbench` · Import: `research_workbench` · CLI: `rw`
+> Distribution: `skale.ai` · Import: `skale` · CLI: `skale` (and `rw`)
+>
+> The historical `research_workbench` namespace and `rw` command remain available for 1.x compatibility.
 
 This documentation explains the mathematics, the implementation, the evaluation protocol, and the diagnostics behind the library.
 

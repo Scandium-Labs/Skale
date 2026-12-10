@@ -134,7 +134,7 @@ def test_documented_modules_import():
 def test_core_metadata_excludes_optional_visual_dependencies():
     import importlib.metadata as metadata
 
-    package = metadata.metadata("ai-research-workbench")
+    package = metadata.metadata("skale.ai")
     requirements = package.get_all("Requires-Dist") or []
     core = [requirement for requirement in requirements if "extra ==" not in requirement]
     joined = " ".join(core).lower()
@@ -159,7 +159,7 @@ def test_runtime_version_matches_distribution_metadata():
 
     import research_workbench
 
-    package_version = metadata.version("ai-research-workbench")
+    package_version = metadata.version("skale.ai")
     assert research_workbench.__version__ == package_version
 
 

@@ -17,6 +17,7 @@ hashable and validated before a run starts.
 | `split` | Split name recorded in evidence (`test`, `validation`, …) |
 | `prompt_template_version` | Template version for generative suites |
 | `timeout_seconds` | Advisory per-case timeout metadata |
+| `required_capabilities` | Capabilities an adapter must provide (for example `activations`) |
 | `limitations` | Known limits of the protocol |
 
 ## Metric declarations

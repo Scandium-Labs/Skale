@@ -8,7 +8,7 @@
 ## Base install
 
 ```bash
-python -m pip install ai-research-workbench
+python -m pip install skale.ai
 ```
 
 Core dependencies: NumPy, SciPy, Pandas and Typer. The core package does not
@@ -17,24 +17,25 @@ require Streamlit, Matplotlib, Plotly, PyTorch, scikit-learn or an LLM provider.
 Verify:
 
 ```bash
-rw doctor
+skale doctor
+# historical alias: rw doctor
 python scripts/verify_installation.py
 ```
 
 ## Optional extras
 
 ```bash
-pip install "ai-research-workbench[visualization]"   # Matplotlib + Plotly
-pip install "ai-research-workbench[dashboard]"       # Streamlit demo client
-pip install "ai-research-workbench[reference]"       # scikit-learn + PyTorch references
-pip install "ai-research-workbench[dev]"             # tests, lint, build
+pip install "skale.ai[visualization]"   # Matplotlib + Plotly
+pip install "skale.ai[dashboard]"       # Streamlit demo client
+pip install "skale.ai[reference]"       # scikit-learn + PyTorch references
+pip install "skale.ai[dev]"             # tests, lint, build
 ```
 
 ## Development install
 
 ```bash
 git clone <repository>
-cd ai-research-workbench
+cd Skale
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"

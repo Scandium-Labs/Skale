@@ -62,7 +62,7 @@ for larger changes.
 
 ## After publishing
 
-- Verify `pip install ai-research-workbench==<version>` in a new environment.
+- Verify `pip install skale.ai==<version>` in a new environment.
 - Confirm the CLI `rw` and the import `research_workbench` work.
 - Archive the release evidence and checksums.
 - Record known limitations and any deferred work.

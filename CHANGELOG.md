@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.0.0 — SKALE Namespace and Model Adapters
+
+### Added
+
+- Primary `skale` import namespace. `research_workbench` remains a compatibility
+  shim exposing the same modules and objects.
+- `skale` CLI entry point; the `rw` command remains available.
+- Capability-aware model adapters in `skale.adapters`:
+  - `PredictionAdapter`, `NativePredictionAdapter`, `SklearnPredictionAdapter`;
+  - `GenerativeAdapter`, `LocalGenerativeAdapter`;
+  - `SequentialInspectionAdapter` for activations, input gradients and layer
+    metadata with state restoration;
+  - `RemoteAdapter` with explicit network opt-in, retries, response validation and
+    secret redaction.
+- `Capability`, `ModelDescriptor` and capability declarations.
+- `BenchmarkProtocol.required_capabilities`; `run_suite` rejects incompatible
+  adapters before executing cases.
+- Adapter provenance in benchmark run records and reports.
+- `examples/model_adapters.py` and adapter contract tests.
+
+### Changed
+
+- Distribution renamed from `ai-research-workbench` to `skale.ai`.
+- CLI version output now reports `skale.ai`.
+- Installation, quickstart, stability and compatibility docs use `skale`.
+
+### Compatibility
+
+- `import research_workbench` and `rw` continue to work.
+- No experiment, event, snapshot, `.rwmodel` or `.rwcheckpoint` schema changed.
+- Optional adapters add no core dependency.
+
+### Scope
+
+- No PyTorch, Hugging Face or provider SDK is bundled; adapters accept compatible
+  objects or injected transports.
+- Remote execution requires `allow_network=True`.
+- Checksums and adapter identities are not signatures or provider attestations.
+
 ## 1.13.0 — Benchmark Protocols and Suite Registry
 
 ### Added

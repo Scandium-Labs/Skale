@@ -23,6 +23,7 @@ run/
 | `protocol_hash` | Protocol identity |
 | `model` | Model descriptor (type, name, version, parameters) |
 | `adapter` | Adapter identifier |
+| `adapter_info` | Adapter identity, version and model-specific capabilities |
 | `random_state` | Base seed |
 | `repetitions` | Executions per case |
 | `package_version` | SKALE version |

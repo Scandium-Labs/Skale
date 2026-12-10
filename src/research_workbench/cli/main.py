@@ -20,7 +20,7 @@ app = typer.Typer(
 def version() -> None:
     """Print the installed version."""
 
-    typer.echo(f"ai-research-workbench {__version__}")
+    typer.echo(f"skale.ai {__version__}")
 
 
 @app.command()

@@ -4,9 +4,10 @@
 
 A transparent, from-scratch research environment for **understanding, implementing, benchmarking, evaluating, and diagnosing** machine learning models.
 
-> The product is **SKALE**. The distribution remains `ai-research-workbench`, the import namespace remains `research_workbench`, and the CLI remains `rw`.
+> Distribution: `skale.ai` · Import: `skale` · CLI: `skale` (and the historical `rw` alias).
+> The `research_workbench` namespace remains available as a 1.x compatibility shim.
 
-**Current release: 1.13.0** — API-stable benchmarking and evaluation library with versioned benchmark protocols, per-case evidence, research protocols, attribution, robustness, safe model archives and external-developer tooling. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 2.0.0** — SKALE benchmarking and evaluation library with versioned benchmark protocols, capability-aware model adapters, per-case evidence, research protocols, attribution, robustness and safe model archives. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 
@@ -38,24 +39,39 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 | **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-**400 tests pass**, including finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+The test suite includes finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, benchmark lifecycle and adapter contract tests, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
 
-### Deliberately not built yet
+### Scope boundaries
 
-CNNs, RNNs, transformers, reinforcement learning, SHAP/UMAP, distributed training, hyperparameter search and autonomous AI agents. The architecture allows them; the first release prioritises correctness and transparency over breadth. See [GUIDE.md](GUIDE.md) for the full roadmap.
+SKALE is a research library, not a certification system or hosted service. It does
+not claim that a benchmark score establishes general capability, safety or
+alignment. GPU/distributed training, a model hub and domain benchmark packs remain
+out of the 2.0 core. See [GUIDE.md](GUIDE.md) for the roadmap.
 
 ---
 
 ## Install
 
 ```bash
-git clone <this-repo>
-cd ai-research-workbench
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"  # includes all test extras
+pip install skale.ai
+```
 
-pytest                       # 400 tests
-rw version
+```python
+import skale
+```
+
+The `research_workbench` import and `rw` command remain available for 1.x code.
+
+For development from source:
+
+```bash
+git clone https://github.com/Scandium-Labs/Skale.git
+cd Skale
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+pytest
+skale version
 ```
 
 Python 3.11+ is required. Core dependencies are NumPy, SciPy, Pandas and Typer. Matplotlib/Plotly live in the `visualization` extra, Streamlit in the `dashboard` extra, and scikit-learn/PyTorch are optional reference implementations used only in comparison tests — never as substitutes for the from-scratch code.
@@ -67,7 +83,7 @@ Python 3.11+ is required. Core dependencies are NumPy, SciPy, Pandas and Typer. 
 ### 1. Mathematics
 
 ```python
-from research_workbench.math_engine import Calculus
+from skale.math_engine import Calculus
 
 calculus = Calculus()
 result = calculus.derivative(lambda x: x**2, point=3)
@@ -78,10 +94,10 @@ print(result)            # DerivativeResult(f'(3)=6, method='central')
 ### 2. Classical machine learning
 
 ```python
-from research_workbench.data import make_moons, stratified_split
-from research_workbench.models import LogisticRegression
-from research_workbench.evaluation import accuracy_score, roc_auc_score
-from research_workbench.visualization import plot_decision_boundary
+from skale.data import make_moons, stratified_split
+from skale.models import LogisticRegression
+from skale.evaluation import accuracy_score, roc_auc_score
+from skale.visualization import plot_decision_boundary
 
 data = make_moons(n_samples=400, noise=0.15, seed=7)
 train, test = stratified_split(data, seed=7)
@@ -96,9 +112,9 @@ plot_decision_boundary(model, train.X, train.y).savefig("boundary.png")
 ### 3. A neural network with full instrumentation
 
 ```python
-from research_workbench.data import StandardScaler, make_xor, train_test_split
-from research_workbench.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
-from research_workbench.training import Trainer, EarlyStopping
+from skale.data import StandardScaler, make_xor, train_test_split
+from skale.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
+from skale.training import Trainer, EarlyStopping
 
 data = make_xor(n_samples=500, noise=0.05, seed=1)
 train, test = train_test_split(data, 0.2, seed=1)
@@ -129,7 +145,7 @@ history.plot()
 ### 4. Diagnose the training run
 
 ```python
-from research_workbench.diagnostics import ModelDiagnostics, diagnose
+from skale.diagnostics import ModelDiagnostics, diagnose
 
 analysis = ModelDiagnostics().analyze(history)
 print(analysis.show())
@@ -142,9 +158,9 @@ print(report.report.summary())
 ### 5. Benchmark fairly
 
 ```python
-from research_workbench.benchmarking import Benchmark
-from research_workbench.data import make_blobs
-from research_workbench.models import LogisticRegression
+from skale.benchmarking import Benchmark
+from skale.data import make_blobs
+from skale.models import LogisticRegression
 
 results = Benchmark(
     dataset=make_blobs(n_samples=300, centers=2, seed=3),
@@ -162,7 +178,7 @@ results.report("benchmark_report.html")
 ### 6. Optional AI assistant (works offline)
 
 ```python
-from research_workbench.assistant import ResearchAssistant
+from skale.assistant import ResearchAssistant
 
 assistant = ResearchAssistant()          # offline unless a provider is configured
 print(assistant.explain_concept("backpropagation"))

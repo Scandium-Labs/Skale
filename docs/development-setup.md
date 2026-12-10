@@ -17,8 +17,8 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 ```
 
-The editable install keeps the distribution name `ai-research-workbench`, the
-import namespace `research_workbench` and the CLI `rw`.
+The editable install uses the distribution name `skale.ai`, the primary import
+namespace `skale`, and the CLI `skale` (with the historical `rw` alias).
 
 ## Verify the environment
 

@@ -1,0 +1,166 @@
+"""Remote model adapter with explicit opt-in and no secret leakage."""
+
+from __future__ import annotations
+
+import inspect
+from collections.abc import Callable, Mapping
+from typing import Any
+
+from ..exceptions import AdapterError
+from .base import BaseAdapter, Capability, ModelDescriptor, capability_names, jsonable
+
+__all__ = ["RemoteAdapter"]
+
+
+def _default_payload(case: Any) -> dict[str, Any]:
+    return {
+        "case_id": getattr(case, "id", None),
+        "input": jsonable(getattr(case, "inputs", None)),
+        "metadata": jsonable(getattr(case, "metadata", {})),
+    }
+
+
+def _default_parser(response: Any) -> str:
+    if isinstance(response, str):
+        return response
+    if isinstance(response, bytes):
+        try:
+            return response.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise AdapterError("remote response is not UTF-8 text") from exc
+    if isinstance(response, Mapping):
+        for key in ("output", "text", "completion", "content"):
+            value = response.get(key)
+            if isinstance(value, str):
+                return value
+    raise AdapterError(
+        "remote response must be text or a mapping with output/text/completion/content"
+    )
+
+
+class RemoteAdapter(BaseAdapter):
+    """Wrap an explicit transport for a remote model.
+
+    Network access is disabled unless ``allow_network=True``. The adapter sends
+    only the payload built from the benchmark case; it never transmits datasets
+    implicitly. Credentials are accepted as ``secret`` and are excluded from all
+    descriptors and identity records.
+    """
+
+    name = "remote"
+    version = "1.0.0"
+
+    def __init__(
+        self,
+        provider: str,
+        model: str,
+        *,
+        transport: Callable[..., Any] | None = None,
+        endpoint: str | None = None,
+        revision: str | None = None,
+        allow_network: bool = False,
+        timeout: float = 30.0,
+        max_retries: int = 1,
+        secret: str | None = None,
+        payload_builder: Callable[[Any], Mapping[str, Any]] | None = None,
+        output_parser: Callable[[Any], str] | None = None,
+        data_retention: str | None = None,
+        capabilities: Any = None,
+    ) -> None:
+        if not provider or not model:
+            raise ValueError("provider and model must be non-empty")
+        if timeout <= 0:
+            raise ValueError("timeout must be positive")
+        if max_retries < 0:
+            raise ValueError("max_retries must be >= 0")
+        self.provider = provider
+        self.model = model
+        self.endpoint = endpoint
+        self.revision = revision
+        self.allow_network = bool(allow_network)
+        self.timeout = float(timeout)
+        self.max_retries = int(max_retries)
+        self.secret = secret
+        self.transport = transport
+        self.payload_builder = payload_builder or _default_payload
+        self.output_parser = output_parser or _default_parser
+        self.data_retention = data_retention
+        self._capabilities = (
+            capability_names(capabilities)
+            if capabilities is not None
+            else {Capability.PREDICT.value, Capability.REMOTE.value}
+        )
+
+    def capabilities_for(self, model: Any) -> frozenset[str]:
+        capabilities = set(self._capabilities)
+        if self.allow_network:
+            capabilities.add(Capability.NETWORK.value)
+        return frozenset(capabilities)
+
+    def describe(self, model: Any) -> ModelDescriptor:
+        return ModelDescriptor(
+            family="remote",
+            name=f"{self.provider}/{self.model}",
+            revision=self.revision,
+            local=False,
+            capabilities=tuple(sorted(self.capabilities_for(model))),
+            network_required=self.allow_network,
+            data_retention=self.data_retention,
+            metadata={"endpoint": self.endpoint, "provider": self.provider},
+        )
+
+    def run_case(self, model: Any, case: Any, repetition: int, seed: int) -> str:
+        if not self.allow_network:
+            raise AdapterError(
+                "remote adapter is disabled; pass allow_network=True only for authorised runs"
+            )
+        if self.transport is None:
+            raise AdapterError("remote adapter requires a transport callable")
+        payload = dict(self.payload_builder(case))
+        payload.setdefault("repetition", repetition)
+        payload.setdefault("seed", seed)
+        last_error: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                response = self._call_transport(payload)
+                return self.output_parser(response)
+            except AdapterError:
+                raise
+            except Exception as exc:  # retry transport failures only
+                last_error = exc
+                if attempt >= self.max_retries:
+                    break
+        raise AdapterError(
+            f"remote request failed after {self.max_retries + 1} attempt(s): "
+            f"{type(last_error).__name__}: {last_error}"
+        ) from last_error
+
+    def _call_transport(self, payload: Mapping[str, Any]) -> Any:
+        try:
+            signature = inspect.signature(self.transport)
+            parameters = signature.parameters
+        except (TypeError, ValueError):
+            parameters = {}
+        accepts_kwargs = any(
+            parameter.kind is inspect.Parameter.VAR_KEYWORD for parameter in parameters.values()
+        )
+        if "timeout" in parameters or accepts_kwargs:
+            return self.transport(payload, timeout=self.timeout)
+        return self.transport(payload)
+
+    def identity(self) -> dict[str, Any]:
+        info = super().identity()
+        info.update(
+            {
+                "provider": self.provider,
+                "model": self.model,
+                "revision": self.revision,
+                "endpoint": self.endpoint,
+                "allow_network": self.allow_network,
+                "timeout": self.timeout,
+                "max_retries": self.max_retries,
+                "secret": "<redacted>" if self.secret else None,
+                "data_retention": self.data_retention,
+            }
+        )
+        return info

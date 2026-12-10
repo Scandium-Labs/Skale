@@ -127,7 +127,9 @@ jobs:
           python -m venv /tmp/skale-wheel
           /tmp/skale-wheel/bin/python -m pip install --upgrade pip
           /tmp/skale-wheel/bin/python -m pip install dist/*.whl
-          /tmp/skale-wheel/bin/python -c "import research_workbench; print(research_workbench.__version__)"
+          /tmp/skale-wheel/bin/python -c "import skale, research_workbench; assert skale.__version__ == research_workbench.__version__; print(skale.__version__)"
+          /tmp/skale-wheel/bin/skale version
+          /tmp/skale-wheel/bin/rw version
       - name: External install verification
         run: python scripts/verify_external_install.py --skip-build
       - uses: actions/upload-artifact@v4

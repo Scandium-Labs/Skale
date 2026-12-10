@@ -4,7 +4,7 @@ from __future__ import annotations
 
 __all__ = ["require_matplotlib", "require_plotly"]
 
-_INSTALL_HINT = 'pip install "ai-research-workbench[visualization]"'
+_INSTALL_HINT = 'pip install "skale.ai[visualization]"'
 
 
 def require_matplotlib():

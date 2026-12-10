@@ -16,7 +16,7 @@ def _pyplot():
     except ImportError as exc:  # pragma: no cover - depends on extras
         raise ImportError(
             "Visualisation requires Matplotlib. Install with: pip install "
-            '"ai-research-workbench[visualization]"'
+            '"skale.ai[visualization]"'
         ) from exc
     return plt
 ```

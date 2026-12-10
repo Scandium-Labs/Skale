@@ -79,10 +79,24 @@ from research_workbench.training.early_stopping import EarlyStopping
 - Unsupported experiment/event/snapshot schemas fail explicitly.
 - Checkpoints are `.npz` + JSON metadata; no arbitrary pickle execution.
 
-## 1.x policy summary
+## 2.0.0 migration
 
-- Distribution stays `ai-research-workbench`; import stays `research_workbench`;
-  CLI stays `rw`.
+| Change | Action |
+| --- | --- |
+| Distribution renamed to `skale.ai` | install with `pip install skale.ai` |
+| Primary import namespace is `skale` | prefer `import skale` |
+| `research_workbench` namespace retained | existing 1.x imports keep working |
+| Primary CLI is `skale` | `rw` remains as an alias |
+| Capability-aware model adapters added | optional; `run_suite` still accepts plain models |
+| Benchmark protocols require versioned metadata | see `docs/benchmarks/` |
+
+No experiment, event, snapshot, `.rwmodel` or `.rwcheckpoint` schema changed in
+2.0.
+
+## 1.x policy summary (historical)
+
+- The 1.x line used `ai-research-workbench`, `research_workbench` and `rw`.
+- These names remain available as compatibility shims in 2.x.
 - Minor releases are additive for stable APIs.
 - Experimental APIs may change in a minor release.
 - Deprecated public APIs remain functional for at least one minor release and are

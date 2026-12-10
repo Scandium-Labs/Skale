@@ -7,7 +7,7 @@ record instead of a single number. It is built on top of the existing
 ## Install
 
 ```bash
-python -m pip install ai-research-workbench
+python -m pip install skale.ai
 ```
 
 Core only; no visualization, dashboard, PyTorch, scikit-learn or provider SDK is
@@ -76,6 +76,12 @@ python examples/benchmark_suite.py
 - every case result, including failures and exclusions;
 - aggregate metric summaries and coverage counts;
 - known limitations.
+
+## Model adapters
+
+Use `skale.adapters` when a suite must invoke estimators, generative models,
+inspectable networks or remote transports through a common contract. See
+[Model adapters](model-adapters.md).
 
 ## What it does not claim
 

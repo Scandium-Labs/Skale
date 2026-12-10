@@ -94,11 +94,12 @@ thread counts or GPU kernels is not guaranteed.
 - Autonomous AI changes to models or experiments.
 - Bit-for-bit reproducibility across all platforms.
 
-## 1.x compatibility and deprecation policy
+## Compatibility and deprecation policy
 
-The 1.x line keeps the distribution `ai-research-workbench`, the import namespace
-`research_workbench`, and the CLI `rw`. Product branding as SKALE is additive; it
-does not rename code.
+From 2.0 the primary distribution is `skale.ai`, the primary import namespace is
+`skale`, and the primary CLI is `skale`. The 1.x distribution
+`ai-research-workbench`, the `research_workbench` namespace and the `rw` command
+remain available as compatibility shims.
 
 - **Stable APIs** receive no breaking change in a minor release.
 - **Experimental APIs** may change in a minor release; pin the version if you
@@ -119,3 +120,11 @@ does not rename code.
 - Core dependencies: NumPy, SciPy, Pandas, Typer.
 - Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
 - Platform CI currently covers Linux. Windows and macOS are not yet tested.
+
+## 2.0 migration
+
+- Install with `pip install skale.ai`; `import skale` is the primary namespace.
+- `import research_workbench` continues to resolve to the same modules.
+- `skale` and `rw` invoke the same CLI.
+- No result, experiment or serialization schema was renamed.
+- Adapters and benchmark suites added in 2.0 are additive.

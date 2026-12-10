@@ -6,17 +6,19 @@ Scandium Labs.
 ## Installation and import
 
 ```bash
-pip install ai-research-workbench
+pip install skale.ai
 ```
 
 ```python
-import research_workbench
+import skale
 ```
 
-CLI: `rw`.
+CLI: `skale` (and the historical `rw` alias).
 
-The distribution name, import namespace and CLI are intentionally unchanged in
-1.x. A rename would be a planned breaking migration.
+From 2.0 the primary distribution is `skale.ai` and the primary import is
+`skale`. The historical `research_workbench` namespace and the `rw` command
+remain available as compatibility shims for 1.x code. See the
+[compatibility guide](compatibility.md) for migration notes.
 
 ## What SKALE is
 

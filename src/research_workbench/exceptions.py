@@ -37,3 +37,11 @@ class AssistantResponseError(WorkbenchError, ValueError):
 
 class ModelArchiveError(WorkbenchError):
     """Raised for invalid, unsafe or unsupported model archives."""
+
+
+class AdapterError(WorkbenchError):
+    """Raised when a model adapter cannot fulfil a request."""
+
+
+class CapabilityError(AdapterError):
+    """Raised when a benchmark requires capabilities an adapter lacks."""

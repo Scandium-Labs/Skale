@@ -21,6 +21,7 @@ from __future__ import annotations
 # Import the stable public surface lazily-adjacent modules.  These imports are
 # intentionally explicit: they are the API contract.
 from . import (
+    adapters,
     assistant,
     benchmarking,
     data,
@@ -41,7 +42,9 @@ from .assistant import ResearchAssistant
 from .config import WorkbenchConfig, environment_snapshot, set_seed
 from .diagnostics import ModelDiagnostics, diagnose
 from .exceptions import (
+    AdapterError,
     AssistantResponseError,
+    CapabilityError,
     DataError,
     DiagnosticError,
     ExperimentError,
@@ -61,7 +64,9 @@ __all__ = [
     "WorkbenchConfig",
     "environment_snapshot",
     "set_seed",
+    "AdapterError",
     "AssistantResponseError",
+    "CapabilityError",
     "DataError",
     "DiagnosticError",
     "ExperimentError",
@@ -69,6 +74,7 @@ __all__ = [
     "ProviderError",
     "ShapeError",
     "WorkbenchError",
+    "adapters",
     "assistant",
     "benchmarking",
     "data",

@@ -30,6 +30,7 @@ import sys
 import numpy as np
 
 import research_workbench
+import skale
 from research_workbench import environment_snapshot
 from research_workbench.benchmarking import (
     Benchmark,
@@ -162,7 +163,7 @@ assert suite_run.protocol_hash == suite_protocol.hash
 
 snapshot = environment_snapshot()
 print(json.dumps({
-    "version": research_workbench.__version__,
+    "version": skale.__version__,
     "accuracy": float(evaluation["accuracy"]),
     "benchmark_models": sorted({run.model for run in bench_results.runs}),
     "archive_bytes": archive.stat().st_size,
@@ -215,9 +216,9 @@ def run_in_venv(python: Path, wheel: Path, workdir: Path) -> dict:
     )
     import importlib.metadata
 
-    version = importlib.metadata.version("ai-research-workbench")
+    version = importlib.metadata.version("skale.ai")
     check = subprocess.run(
-        [str(python), "-c", "import research_workbench; print(research_workbench.__version__)"],
+        [str(python), "-c", "import skale; print(skale.__version__)"],
         check=True,
         capture_output=True,
         text=True,
@@ -226,16 +227,19 @@ def run_in_venv(python: Path, wheel: Path, workdir: Path) -> dict:
     if runtime != version:
         raise SystemExit(f"runtime version {runtime} != metadata {version}")
 
-    cli_path = python.parent / "rw"
-    cli = subprocess.run(
-        [str(cli_path), "version"]
-        if cli_path.exists()
-        else [str(python), "-m", "research_workbench.cli.main", "version"],
-        capture_output=True,
-        text=True,
-    )
-    if cli.returncode != 0 or version not in cli.stdout:
-        raise SystemExit(f"CLI version check failed: {cli.stdout} {cli.stderr}")
+    for executable in ("skale", "rw"):
+        cli_path = python.parent / executable
+        if not cli_path.exists():
+            cli_path = python.parent / "Scripts" / f"{executable}.exe"
+        cli = subprocess.run(
+            [str(cli_path), "version"]
+            if cli_path.exists()
+            else [str(python), "-m", "research_workbench.cli.main", "version"],
+            capture_output=True,
+            text=True,
+        )
+        if cli.returncode != 0 or version not in cli.stdout:
+            raise SystemExit(f"{executable} CLI version check failed: {cli.stdout} {cli.stderr}")
 
     script = workdir / "workflow.py"
     script.write_text(WORKFLOW)

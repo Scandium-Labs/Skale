@@ -69,7 +69,7 @@ def test_compatibility_import_paths():
 
 
 def test_extras_use_the_documented_names():
-    package = metadata.metadata("ai-research-workbench")
+    package = metadata.metadata("skale.ai")
     extras = set(package.get_all("Provides-Extra") or [])
     assert {"visualization", "dashboard", "reference", "dev", "all"} <= extras
     assert "ui" not in extras
@@ -79,7 +79,7 @@ def test_extras_use_the_documented_names():
 def test_removed_extras_fail_clearly():
     """Installing an old extra name should not be silently equivalent."""
 
-    package = metadata.metadata("ai-research-workbench")
+    package = metadata.metadata("skale.ai")
     extras = set(package.get_all("Provides-Extra") or [])
     for removed in ("ui", "app"):
         assert removed not in extras

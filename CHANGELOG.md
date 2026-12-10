@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.10.0 — Profiling and Targeted Performance
+
+### Added
+
+- Repeatable benchmark runner covering K-means, Dense, Conv2D, decision trees,
+  attention and GRU workloads.
+- `cProfile` training script and `tracemalloc` memory script.
+- Benchmark methodology, profiling workflow and measured-results documentation.
+- Numerical equivalence test comparing optimised and reference tree split search.
+
+### Changed
+
+- `DecisionTreeClassifier` split search uses cumulative class counts, reducing
+  impurity evaluation from `O(n²·k)` to `O(n·k)` per feature.
+- Performance notes now point to the recorded 1.10.0 methodology and results.
+
+### Scope
+
+- Timings are machine-dependent smoke measurements, not leaderboard claims.
+- Conv2D, attention and recurrent layers remain readable Python implementations.
+- No new runtime dependency, backend or public API rename.
+
 ## 1.9.0 — Research Protocols and Evaluation Integrity
 
 ### Added

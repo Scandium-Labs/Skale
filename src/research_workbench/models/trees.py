@@ -137,14 +137,18 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
         self, X: np.ndarray, y: np.ndarray
     ) -> tuple[int, float, np.ndarray, np.ndarray, float] | None:
         n_samples = X.shape[0]
+        assert self.classes_ is not None
         parent_impurity = self._impurity(y)
         best: tuple[int, float, np.ndarray, np.ndarray, float] | None = None
         best_gain = 0.0
+        total_counts = np.array([np.sum(y == label) for label in self.classes_], dtype=float)
         for feature in self._candidate_features():
             values = X[:, feature]
             order = np.argsort(values, kind="stable")
             sorted_values = values[order]
             sorted_labels = y[order]
+            one_hot = (sorted_labels[:, None] == self.classes_[None, :]).astype(float)
+            cumulative = np.cumsum(one_hot, axis=0)
             for position in range(1, n_samples):
                 if sorted_values[position] == sorted_values[position - 1]:
                     continue
@@ -152,16 +156,27 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
                 right_size = n_samples - position
                 if left_size < self.min_samples_leaf or right_size < self.min_samples_leaf:
                     continue
-                left_labels = sorted_labels[:position]
-                right_labels = sorted_labels[position:]
-                weighted = left_size / n_samples * self._impurity(
-                    left_labels
-                ) + right_size / n_samples * self._impurity(right_labels)
+                left_counts = cumulative[position - 1]
+                right_counts = total_counts - left_counts
+                if self.criterion == "gini":
+                    left_p = left_counts / left_size
+                    right_p = right_counts / right_size
+                    left_impurity = 1.0 - float(np.sum(left_p * left_p))
+                    right_impurity = 1.0 - float(np.sum(right_p * right_p))
+                else:
+                    left_p = left_counts[left_counts > 0] / left_size
+                    right_p = right_counts[right_counts > 0] / right_size
+                    left_impurity = -float(np.sum(left_p * np.log2(left_p)))
+                    right_impurity = -float(np.sum(right_p * np.log2(right_p)))
+                weighted = (
+                    left_size / n_samples * left_impurity
+                    + right_size / n_samples * right_impurity
+                )
                 gain = parent_impurity - weighted
                 if gain > best_gain + 1e-12:
                     best_gain = gain
                     threshold = 0.5 * (sorted_values[position - 1] + sorted_values[position])
-                    best = (int(feature), float(threshold), left_labels, right_labels, float(gain))
+                    best = (int(feature), float(threshold), sorted_labels[:position], sorted_labels[position:], float(gain))
         return best
 
     def _build(self, X: np.ndarray, y: np.ndarray, depth: int) -> _Node:

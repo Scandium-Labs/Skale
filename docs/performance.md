@@ -3,6 +3,13 @@
 Performance is secondary to correctness and observability. These notes record
 known costs and the measurements that motivated the 0.8.0 changes.
 
+For the 1.10.0 measurement protocol and results see:
+
+- [Benchmark methodology](performance/benchmark-methodology.md)
+- [Profiling workflow](performance/profiling.md)
+- [Results — 1.10.0](performance/results-1.10.md)
+
+
 ## K-means distance computation
 
 Before 0.8.0, Lloyd's algorithm allocated an `(n_samples, n_clusters, n_features)`

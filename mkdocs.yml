@@ -23,6 +23,10 @@ nav:
   - Stability policy: stability.md
   - Compatibility and migration: compatibility.md
   - Performance notes: performance.md
+  - Performance:
+      - Benchmark methodology: performance/benchmark-methodology.md
+      - Profiling: performance/profiling.md
+      - Results 1.10.0: performance/results-1.10.md
   - Interpretability: interpretability.md
   - Research protocols: research_protocols.md
   - Research workflow: research_workflow.md
@@ -78,6 +82,7 @@ nav:
       - 1.8.0 baseline: release-evidence/1.8-baseline.md
       - Release 1.9.0: release-evidence/release-1.9.md
       - 1.9.0 baseline: release-evidence/1.9-baseline.md
+      - Release 1.10.0: release-evidence/release-1.10.md
       - Correctness matrix: release-evidence/correctness-matrix-1.7.md
       - Completion audit: release-evidence/completion-audit.md
       - 1.6.0 baseline: release-evidence/1.6-baseline.md

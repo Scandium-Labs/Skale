@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
-from skale import WorkbenchConfig
 from skale.exceptions import (
     DiagnosticError,
     ExperimentError,
@@ -13,6 +11,8 @@ from skale.exceptions import (
     WorkbenchError,
 )
 from skale.experiments import ExperimentTracker
+
+from skale import WorkbenchConfig
 
 
 def test_exception_hierarchy_is_consistent():

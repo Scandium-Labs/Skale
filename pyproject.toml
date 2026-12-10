@@ -44,6 +44,7 @@ dev = [
     "hypothesis>=6.0",
     "ruff>=0.6",
     "build>=1.0",
+    "twine>=5.0",
     "matplotlib>=3.7",
     "plotly>=5.0",
     "streamlit>=1.30",

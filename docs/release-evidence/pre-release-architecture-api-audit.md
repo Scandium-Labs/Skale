@@ -83,6 +83,7 @@ authoritative stability inventory is `docs/api/public_api.md`.
 | A11 | Info | `all` extra self-references `skale.ai` | Valid build; retained for simplicity |
 | A12 | Info | Line coverage unavailable due to NumPy/coverage instrumentation conflict | Recorded; behavioural suites used |
 | A13 | Medium | Generated `site/` documentation build (166 files) was tracked in Git | **Fixed**; removed from the index and added to `.gitignore` |
+| A14 | High (CI) | Ruff 0.17 `UP042` failed on `str, Enum`; package job lacked `twine` | **Fixed**; `StrEnum` and `twine` dev dependency; CI re-run required |
 
 ## Dependency audit
 

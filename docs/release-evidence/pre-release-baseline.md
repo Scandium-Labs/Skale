@@ -35,8 +35,8 @@
 Built from the audited release-candidate tree (freeze commit plus the audit fixes recorded below):
 
 ```text
-d3580496fa3a7b8f2e304d7969cab529cc92955d7cc99dc7c599fcb8b485867c  skale_ai-1.0.0-py3-none-any.whl  (240 KB)
-7ca7373eb9599c654d2e6804afaa5e2914b8bc12f7849edf9a9fa880fc05e82e  skale_ai-1.0.0.tar.gz          (192 KB)
+c845ae99ab273fb36beb25a9a09c587ce720d610c1ecfd3595c74d906013c292  skale_ai-1.0.0-py3-none-any.whl  (240 KB)
+7b3a125c4fc8c9695bb31af927c9160d130849171d79ab2bcb3fa6f2d536ba99  skale_ai-1.0.0.tar.gz          (192 KB)
 ```
 
 `twine check` passed for both artifacts.
@@ -83,6 +83,8 @@ These are environment/test warnings, not release-blocking failures.
    `max_response_chars` and a `str` check were added.
 6. The generated `site/` build (166 files) was tracked in Git; it is now removed
    from the index and ignored.
+7. CI used a newer Ruff that flagged `str, Enum` (`UP042`), and the package job
+   did not install `twine`; both are fixed and require a green CI run.
 
 ## Reproduction commands
 

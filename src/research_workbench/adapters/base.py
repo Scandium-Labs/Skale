@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +27,7 @@ __all__ = [
 ]
 
 
-class Capability(str, Enum):
+class Capability(StrEnum):
     PREDICT = "predict"
     PREDICT_PROBA = "predict_proba"
     DECISION_FUNCTION = "decision_function"

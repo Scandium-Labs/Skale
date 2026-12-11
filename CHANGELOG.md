@@ -14,6 +14,9 @@
 
 ### Changed
 
+- README opens with the SKALE wordmark. It ships as a transparent PNG in two
+  polarities so it stays legible on light and dark backgrounds; PyPI's renderer
+  drops the `<source>` element and uses the dark variant.
 - README status tables use plain words instead of check marks, and the docs
   navigation lists user-facing pages instead of every internal release-evidence
   file.

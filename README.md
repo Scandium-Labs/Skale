@@ -1,11 +1,17 @@
-# SKALE
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/Scandium-Labs/Skale/main/assets/skale-wordmark-light.png">
+    <img
+      src="https://raw.githubusercontent.com/Scandium-Labs/Skale/main/assets/skale-wordmark-dark.png"
+      alt="SKALE: AI benchmarking and evaluation by Scandium Labs" width="460">
+  </picture>
+</p>
 
 [![tests](https://github.com/Scandium-Labs/Skale/actions/workflows/tests.yml/badge.svg)](https://github.com/Scandium-Labs/Skale/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/skale.ai.svg)](https://pypi.org/project/skale.ai/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
-
-**AI Benchmarking & Evaluation Library by Scandium Labs**
 
 SKALE implements machine learning from scratch and leaves the internals visible, so you can inspect how a model trains, why it fails, and what the evidence supports.
 

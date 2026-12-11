@@ -3,6 +3,7 @@ site_description: SKALE by Scandium Labs — reproducible AI benchmarking, evalu
 repo_url: https://github.com/Scandium-Labs/Skale
 theme:
   name: material
+  favicon: assets/favicon.png
   features:
     - navigation.sections
     - content.code.copy

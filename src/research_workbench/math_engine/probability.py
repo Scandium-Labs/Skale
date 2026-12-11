@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 __all__ = [
     "normal_pdf",
@@ -46,29 +46,36 @@ def normal_cdf(x, mu: float = 0.0, sigma: float = 1.0):
     return float(result) if np.isscalar(x) else result
 
 
-def binomial_pmf(k: int, n: int, p: float):
+def binomial_pmf(k: int | ArrayLike, n: int, p: float):
     """``P(X = k) = C(n, k) p^k (1−p)^{n−k}``."""
 
-    if n < 0 or k < 0 or k > n:
+    if n < 0:
         raise ValueError("require 0 <= k <= n")
     if not 0.0 <= p <= 1.0:
         raise ValueError("p must be in [0, 1]")
-    k_arr = np.asarray(k) if not np.isscalar(k) else None
-    if k_arr is not None:
-        return np.array([binomial_pmf(int(ki), n, p) for ki in np.ravel(k_arr)])
-    return math.comb(n, k) * (p**k) * ((1 - p) ** (n - k))
+    k_array = np.asarray(k)
+    if k_array.ndim > 0:
+        if np.any(k_array < 0) or np.any(k_array > n):
+            raise ValueError("require 0 <= k <= n")
+        return np.array([binomial_pmf(int(ki), n, p) for ki in k_array.ravel().tolist()])
+    k_int = int(k_array.item())
+    if k_int < 0 or k_int > n:
+        raise ValueError("require 0 <= k <= n")
+    return math.comb(n, k_int) * (p**k_int) * ((1 - p) ** (n - k_int))
 
 
-def poisson_pmf(k: int, lam: float):
+def poisson_pmf(k: int | ArrayLike, lam: float):
     """``P(X = k) = λ^k e^{−λ} / k!``."""
 
     if lam <= 0:
         raise ValueError("lambda must be positive")
-    if np.isscalar(k):
-        if k < 0:
-            raise ValueError("k must be non-negative")
-        return math.exp(-lam) * lam**k / math.factorial(k)
-    return np.array([poisson_pmf(int(ki), lam) for ki in np.ravel(k)])
+    k_array = np.asarray(k)
+    if k_array.ndim > 0:
+        return np.array([poisson_pmf(int(ki), lam) for ki in k_array.ravel().tolist()])
+    k_int = int(k_array.item())
+    if k_int < 0:
+        raise ValueError("k must be non-negative")
+    return math.exp(-lam) * lam**k_int / math.factorial(k_int)
 
 
 def uniform_pdf(x, low: float = 0.0, high: float = 1.0):
@@ -79,7 +86,7 @@ def uniform_pdf(x, low: float = 0.0, high: float = 1.0):
     return float(result) if np.isscalar(x) else result
 
 
-def expectation(values: Sequence[float], probabilities: Sequence[float] | None = None) -> float:
+def expectation(values: ArrayLike, probabilities: ArrayLike | None = None) -> float:
     """``E[X] = Σ x_i p_i`` (uniform probabilities by default)."""
 
     x = np.asarray(values, dtype=float)
@@ -93,7 +100,7 @@ def expectation(values: Sequence[float], probabilities: Sequence[float] | None =
     return float(np.sum(x * p))
 
 
-def variance(values: Sequence[float], probabilities: Sequence[float] | None = None) -> float:
+def variance(values: ArrayLike, probabilities: ArrayLike | None = None) -> float:
     """``Var(X) = E[(X − E[X])²]``."""
 
     x = np.asarray(values, dtype=float)
@@ -113,7 +120,7 @@ def bayes_theorem(
     return float(prior * likelihood / evidence)
 
 
-def mle_bernoulli(samples: Sequence[int]) -> float:
+def mle_bernoulli(samples: ArrayLike) -> float:
     """Maximum-likelihood Bernoulli parameter is the sample mean."""
 
     data = np.asarray(samples, dtype=float)
@@ -124,7 +131,7 @@ def mle_bernoulli(samples: Sequence[int]) -> float:
     return float(np.mean(data))
 
 
-def mle_gaussian(samples: Sequence[float]) -> dict[str, float]:
+def mle_gaussian(samples: ArrayLike) -> dict[str, float]:
     """Closed-form Gaussian MLE; note the ``1/n`` variance denominator."""
 
     data = np.asarray(samples, dtype=float)
@@ -141,7 +148,7 @@ class SamplingResult:
 
 
 def sampling_distribution(
-    population: Sequence[float],
+    population: ArrayLike,
     sample_size: int,
     repetitions: int = 1000,
     seed: int | None = None,
@@ -170,6 +177,7 @@ def central_limit_demo(
     """Sample means from a non-normal population to demonstrate the CLT."""
 
     rng = np.random.default_rng(seed)
+    population: np.ndarray
     if distribution == "uniform":
         population = rng.uniform(0.0, 1.0, size=100_000)
     elif distribution == "exponential":

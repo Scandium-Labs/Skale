@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `mypy` and `bandit` checks in CI and the release workflow.
+- A minimum dependency-versions CI job covering NumPy 1.24, SciPy 1.10,
+  pandas 2.0 and Typer 0.15.
+- An honest maturity table in the README.
+
+### Changed
+
+- Merged the development setup page into the development guide; the old URL
+  redirects to the merged page.
+- Raised the Typer minimum to 0.15 to avoid an incompatible Click resolution.
+- Removed the stale 1.10.0 performance results page from the docs navigation and
+  marked it as a historical artifact.
+
+### Fixed
+
+- Typed the public package end to end; `mypy src` is clean.
+- Added a NumPy < 2 fallback for `trapezoid` integration.
+
 ## 1.1.0 — 2026-12-12
 
 ### Fixed

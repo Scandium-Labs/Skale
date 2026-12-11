@@ -31,7 +31,7 @@ class PCA(BaseModel):
         self.explained_variance_: np.ndarray | None = None
         self.explained_variance_ratio_: np.ndarray | None = None
 
-    def fit(self, X: np.ndarray) -> PCA:
+    def fit(self, X: np.ndarray, y: np.ndarray | None = None) -> PCA:
         X_arr = self._check_X(X)
         n_samples, n_features = X_arr.shape
         k = self.n_components or n_features
@@ -53,14 +53,18 @@ class PCA(BaseModel):
         return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
-        if self.components_ is None or self.mean_ is None:
+        components = self.components_
+        mean = self.mean_
+        if components is None or mean is None:
             raise DataError("call fit before transform")
         X_arr = self._check_X(X)
-        if X_arr.shape[1] != self.mean_.size:
-            raise DataError(f"expected {self.mean_.size} features, got {X_arr.shape[1]}")
-        scores = (X_arr - self.mean_) @ self.components_.T
+        if X_arr.shape[1] != mean.size:
+            raise DataError(f"expected {mean.size} features, got {X_arr.shape[1]}")
+        scores = (X_arr - mean) @ components.T
         if self.whiten:
-            scale = np.sqrt(np.maximum(self.explained_variance_, 1e-12))
+            variance = self.explained_variance_
+            assert variance is not None
+            scale = np.sqrt(np.maximum(variance, 1e-12))
             scores = scores / scale
         return scores
 
@@ -68,15 +72,19 @@ class PCA(BaseModel):
         return self.fit(X).transform(X)
 
     def inverse_transform(self, Z: np.ndarray) -> np.ndarray:
-        if self.components_ is None or self.mean_ is None:
+        components = self.components_
+        mean = self.mean_
+        if components is None or mean is None:
             raise DataError("call fit before inverse_transform")
         Z_arr = np.asarray(Z, dtype=float)
-        if Z_arr.ndim != 2 or Z_arr.shape[1] != self.components_.shape[0]:
-            raise DataError(f"expected shape (n, {self.components_.shape[0]})")
+        if Z_arr.ndim != 2 or Z_arr.shape[1] != components.shape[0]:
+            raise DataError(f"expected shape (n, {components.shape[0]})")
         if self.whiten:
-            scale = np.sqrt(np.maximum(self.explained_variance_, 1e-12))
+            variance = self.explained_variance_
+            assert variance is not None
+            scale = np.sqrt(np.maximum(variance, 1e-12))
             Z_arr = Z_arr * scale
-        return Z_arr @ self.components_ + self.mean_
+        return Z_arr @ components + mean
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         """Alias for :meth:`transform` (keeps the estimator contract)."""

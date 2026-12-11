@@ -111,6 +111,7 @@ def request_json(
     last_error: Exception | None = None
     for attempt in range(max_retries + 1):
         try:
+            # The URL scheme and host are restricted by validate_base_url.
             with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310
                 data = read_limited(response, max_response_bytes)
             try:

@@ -1,4 +1,4 @@
-.PHONY: install test test-numerical test-ui ui lint format check examples verify scan-secrets clean
+.PHONY: install test test-numerical test-ui ui lint typecheck security format check quickstart examples verify scan-secrets clean
 
 install:
 	python -m pip install -e ".[dev]"
@@ -18,13 +18,21 @@ ui:
 lint:
 	python -m ruff check .
 
+typecheck:
+	python -m mypy src
+
+security:
+	python -m bandit -q -r src app scripts -ll
+
 format:
-	python -m ruff format src tests examples scripts
+	python -m ruff format src tests examples scripts app
 
 check:
-	python -m compileall -q src
+	python -m compileall -q src tests examples scripts
 	python -m ruff check .
-	python -m ruff format --check src tests examples scripts
+	python -m ruff format --check src tests examples scripts app
+	python -m mypy src
+	python -m bandit -q -r src app scripts -ll
 	python -m pytest
 	python scripts/scan_secrets.py
 	python scripts/verify_installation.py
@@ -42,5 +50,5 @@ scan-secrets:
 	python scripts/scan_secrets.py
 
 clean:
-	rm -rf build dist .pytest_cache .ruff_cache htmlcov .coverage
+	rm -rf build dist .pytest_cache .ruff_cache .mypy_cache htmlcov .coverage
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +

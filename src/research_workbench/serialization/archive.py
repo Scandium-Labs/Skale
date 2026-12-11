@@ -113,7 +113,7 @@ def save_model(
         for name, array in state.items()
     }
     buffer = io.BytesIO()
-    np.savez_compressed(buffer, **state)
+    np.savez_compressed(buffer, **state)  # type: ignore[arg-type]
     arrays_bytes = buffer.getvalue()
     manifest = {
         "schema_version": ARCHIVE_SCHEMA_VERSION,

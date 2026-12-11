@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import typer
 
 from .. import __version__
@@ -124,6 +125,11 @@ def demo(
     dataset = make_moons(n_samples=500, noise=0.2, seed=seed)
     train_plus_val, test_set = stratified_split(dataset, test_size=0.2, seed=seed)
     train_set, validation_set = stratified_split(train_plus_val, test_size=0.25, seed=seed)
+    if train_set.y is None or validation_set.y is None or test_set.y is None:
+        raise RuntimeError("demo requires classification targets")
+    train_y = train_set.y
+    validation_y = validation_set.y
+    test_y = test_set.y
     scaler = StandardScaler().fit(train_set.X)
     train_X = scaler.transform(train_set.X)
     validation_X = scaler.transform(validation_set.X)
@@ -144,29 +150,30 @@ def demo(
         loss=BCEWithLogitsLoss(),
         metrics={
             "accuracy": lambda y, p: accuracy_score(
-                y.ravel(), (stable_sigmoid(p).ravel() >= 0.5).astype(int)
+                np.asarray(y).ravel(),
+                (np.asarray(stable_sigmoid(p)).ravel() >= 0.5).astype(int),
             )
         },
         seed=seed,
     )
     history = trainer.fit(
         train_X,
-        train_set.y.astype(float),
-        validation_data=(validation_X, validation_set.y.astype(float)),
+        train_y.astype(float),
+        validation_data=(validation_X, validation_y.astype(float)),
         epochs=epochs,
         batch_size=32,
         verbose=0,
     )
 
-    probabilities = stable_sigmoid(model.predict(test_X).ravel())
+    probabilities = np.asarray(stable_sigmoid(model.predict(test_X))).ravel()
     predictions = (probabilities >= 0.5).astype(int)
     metrics = {
-        "accuracy": accuracy_score(test_set.y, predictions),
-        "roc_auc": roc_auc_score(test_set.y, probabilities),
+        "accuracy": accuracy_score(test_y, predictions),
+        "roc_auc": roc_auc_score(test_y, probabilities),
     }
     analysis = ModelDiagnostics().analyze(
         history,
-        y_true=test_set.y,
+        y_true=test_y,
         y_pred=predictions,
         y_prob=probabilities,
         train_X=train_X,

@@ -76,7 +76,7 @@ class KMeans(ClusterMixin, BaseModel):
         self.n_iter_: int = 0
         self.history_: KMeansHistory | None = None
 
-    def fit(self, X: np.ndarray) -> KMeans:
+    def fit(self, X: np.ndarray, y: np.ndarray | None = None) -> KMeans:
         X_arr = self._check_X(X)
         if self.n_clusters > X_arr.shape[0]:
             raise DataError(f"n_clusters={self.n_clusters} exceeds n_samples={X_arr.shape[0]}")

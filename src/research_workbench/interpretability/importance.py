@@ -23,7 +23,7 @@ class PermutationImportance:
 
     def summary(self) -> str:
         lines = [f"Permutation importance (baseline={self.baseline:.4f})"]
-        for name in sorted(self.means, key=self.means.get, reverse=True):
+        for name in sorted(self.means, key=lambda item: self.means[item], reverse=True):
             lines.append(f"  {name:<20} {self.means[name]:+.4f} ± {self.stds[name]:.4f}")
         return "\n".join(lines)
 

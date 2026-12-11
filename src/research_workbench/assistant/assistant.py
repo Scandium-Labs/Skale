@@ -262,7 +262,7 @@ class ResearchAssistant:
                     ("history",),
                 )
             )
-        findings = []
+        findings: list[dict[str, Any]] = []
         diagnostics = fields.get("diagnostics")
         if isinstance(diagnostics, dict):
             findings = diagnostics.get("report", {}).get("results", []) or []

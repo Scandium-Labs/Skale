@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import inspect
+from typing import Any
 
 import numpy as np
 
@@ -48,7 +49,7 @@ class CalibratedClassifier(ClassifierMixin, BaseModel):
         self.method = method
         self.cv = int(cv)
         self.seed = seed
-        self.estimator = None
+        self.estimator: Any | None = None
         self.calibrator: LogisticRegression | None = None
         self.classes_: np.ndarray | None = None
         self.calibration_source_ = "out_of_fold_train"

@@ -30,6 +30,8 @@ jobs:
           python -m compileall -q src tests examples scripts
           python -m ruff check .
           python -m ruff format --check src tests examples scripts app
+          python -m mypy src
+          python -m bandit -q -r src app scripts -ll
           python scripts/scan_secrets.py
           python -m pytest -q
       - name: Build

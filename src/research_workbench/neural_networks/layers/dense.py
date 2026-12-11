@@ -37,6 +37,7 @@ class Dense(Module):
         self.weight = Parameter(
             init((in_features, out_features), in_features, out_features, rng), name="weight"
         )
+        self.bias: Parameter | None
         if self.use_bias:
             self.bias = Parameter(np.zeros(out_features), name="bias")
         else:

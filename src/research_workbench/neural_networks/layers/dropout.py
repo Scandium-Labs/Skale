@@ -28,7 +28,7 @@ class Dropout(Module):
     def forward(self, x: Tensor) -> Tensor:
         if not self.training or self.p == 0.0:
             return x
-        keep = (self.rng.random(x.data.shape) >= self.p).astype(float) / (1.0 - self.p)
+        keep = np.asarray(self.rng.random(x.data.shape) >= self.p, dtype=float) / (1.0 - self.p)
         return x * Tensor(keep)
 
     def get_config(self) -> dict:

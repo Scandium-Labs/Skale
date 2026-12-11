@@ -7,10 +7,10 @@ normal approximation is used and the result records that fact.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 __all__ = [
     "describe",
@@ -25,7 +25,7 @@ __all__ = [
 ]
 
 
-def describe(values: Sequence[float]) -> dict[str, float]:
+def describe(values: ArrayLike) -> dict[str, float]:
     """Descriptive statistics with the sample (``n−1``) standard deviation."""
 
     data = np.asarray(values, dtype=float)
@@ -44,7 +44,7 @@ def describe(values: Sequence[float]) -> dict[str, float]:
     }
 
 
-def covariance(x: Sequence[float], y: Sequence[float]) -> float:
+def covariance(x: ArrayLike, y: ArrayLike) -> float:
     """Sample covariance ``Cov(X, Y) = Σ(x−x̄)(y−ȳ)/(n−1)``."""
 
     x_arr, y_arr = np.asarray(x, float), np.asarray(y, float)
@@ -55,7 +55,7 @@ def covariance(x: Sequence[float], y: Sequence[float]) -> float:
     return float(np.cov(x_arr, y_arr, ddof=1)[0, 1])
 
 
-def correlation(x: Sequence[float], y: Sequence[float], method: str = "pearson") -> float:
+def correlation(x: ArrayLike, y: ArrayLike, method: str = "pearson") -> float:
     """Pearson or Spearman correlation."""
 
     x_arr, y_arr = np.asarray(x, float), np.asarray(y, float)
@@ -90,7 +90,7 @@ def _rank(values: np.ndarray) -> np.ndarray:
     return ranks
 
 
-def standard_error(values: Sequence[float]) -> float:
+def standard_error(values: ArrayLike) -> float:
     data = np.asarray(values, dtype=float)
     if data.size < 2:
         raise ValueError("need at least two observations")
@@ -98,9 +98,9 @@ def standard_error(values: Sequence[float]) -> float:
 
 
 def confidence_interval(
-    values: Sequence[float],
+    values: ArrayLike,
     confidence: float = 0.95,
-) -> dict[str, float]:
+) -> dict[str, float | str]:
     """Two-sided confidence interval for the mean.
 
     Uses the Student-t quantile when SciPy is installed and falls back to the
@@ -135,7 +135,7 @@ def confidence_interval(
 
 
 def bootstrap_ci(
-    values: Sequence[float],
+    values: ArrayLike,
     statistic=None,
     confidence: float = 0.95,
     repetitions: int = 2000,
@@ -172,7 +172,7 @@ class TestResult:
         return f"{self.method}: t={self.statistic:.4f}, p={self.p_value:.4g} ({verdict})"
 
 
-def paired_t_test(before: Sequence[float], after: Sequence[float]) -> TestResult:
+def paired_t_test(before: ArrayLike, after: ArrayLike) -> TestResult:
     """Paired t-test on the differences (same units, same observations)."""
 
     a, b = np.asarray(before, float), np.asarray(after, float)
@@ -203,7 +203,7 @@ def paired_t_test(before: Sequence[float], after: Sequence[float]) -> TestResult
         )
 
 
-def welch_t_test(a: Sequence[float], b: Sequence[float]) -> TestResult:
+def welch_t_test(a: ArrayLike, b: ArrayLike) -> TestResult:
     """Welch's unequal-variance t-test for two independent samples."""
 
     x, y = np.asarray(a, float), np.asarray(b, float)
@@ -226,7 +226,7 @@ def welch_t_test(a: Sequence[float], b: Sequence[float]) -> TestResult:
         return TestResult(float(statistic), float("nan"), "Welch t-test (p unavailable)", False)
 
 
-def cohens_d(a: Sequence[float], b: Sequence[float]) -> float:
+def cohens_d(a: ArrayLike, b: ArrayLike) -> float:
     """Standardised mean difference using pooled standard deviation."""
 
     x, y = np.asarray(a, float), np.asarray(b, float)

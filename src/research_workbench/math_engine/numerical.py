@@ -221,7 +221,11 @@ def trapezoid(
         raise ValueError("n must be >= 1")
     xs = np.linspace(a, b, n + 1)
     ys = np.array([function(float(x)) for x in xs])
-    return float(np.trapezoid(ys, xs))
+    try:
+        integrate = np.trapezoid
+    except AttributeError:  # NumPy < 2.0
+        integrate = np.trapz  # type: ignore[attr-defined]
+    return float(integrate(ys, xs))
 
 
 def simpson(

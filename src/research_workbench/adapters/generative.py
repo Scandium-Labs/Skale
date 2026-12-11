@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import inspect
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from ..exceptions import AdapterError
@@ -56,7 +56,7 @@ class GenerativeAdapter(BaseAdapter):
     def capabilities(self) -> frozenset[Capability]:
         return frozenset({Capability.GENERATE})
 
-    def _resolve(self, model: Any):
+    def _resolve(self, model: Any) -> Callable[..., Any]:
         generate = self.generate or getattr(model, "generate", None)
         if not callable(generate):
             raise AdapterError("model does not expose a callable generate()")
@@ -67,9 +67,9 @@ class GenerativeAdapter(BaseAdapter):
         prompt = _extract_prompt(case)
         if not prompt.strip():
             raise AdapterError(f"case {getattr(case, 'id', '?')!r} has an empty prompt")
+        parameters: Mapping[str, inspect.Parameter]
         try:
-            signature = inspect.signature(generate)
-            parameters = signature.parameters
+            parameters = inspect.signature(generate).parameters
         except (TypeError, ValueError):
             parameters = {}
         accepts_kwargs = any(

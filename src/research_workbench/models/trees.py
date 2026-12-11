@@ -286,8 +286,12 @@ class RandomForestClassifier(ClassifierMixin, BaseModel):
                 max_features=self.max_features,
                 seed=tree_seed,
             )
+            indices: np.ndarray
             if self.bootstrap:
-                indices = rng.integers(0, X_arr.shape[0], size=X_arr.shape[0])
+                indices = np.asarray(
+                    rng.integers(0, X_arr.shape[0], size=X_arr.shape[0]),
+                    dtype=np.intp,
+                )
             else:
                 indices = np.arange(X_arr.shape[0])
             tree.fit(X_arr[indices], y_arr[indices])

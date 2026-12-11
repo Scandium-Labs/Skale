@@ -110,6 +110,7 @@ class Conv2D(Module):
         if result.requires_grad:
 
             def _backward() -> None:
+                assert result.grad is not None
                 gradient = result.grad
                 dw = np.zeros_like(self.weight.data)
                 dx_padded = np.zeros_like(padded)
@@ -230,6 +231,7 @@ class MaxPool2D(Module):
         if result.requires_grad:
 
             def _backward() -> None:
+                assert result.grad is not None
                 dx_padded = np.zeros(padded_shape)
                 flat_dx = dx_padded.reshape(-1)
                 np.add.at(flat_dx, flat_indices.reshape(-1), result.grad.reshape(-1))

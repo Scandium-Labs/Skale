@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Any
 
 import numpy as np
 
@@ -20,6 +21,10 @@ class Sequential(Module):
         self.layers: list[Module] = list(layers or [])
         self.input_shape_: tuple[int, ...] | None = None
         self._output_shapes: list[tuple[int, ...]] = []
+        self.archive_manifest: dict[str, Any] = {}
+        self.archive_metadata: dict[str, Any] = {}
+        self.archive_preprocessing: dict[str, Any] = {}
+        self.archive_class_labels: list[Any] | None = None
 
     def add(self, layer: Module) -> Sequential:
         self.layers.append(layer)
@@ -62,7 +67,7 @@ class Sequential(Module):
             current = layer.output_shape(current)
         return current
 
-    def summary(self, input_shape: tuple[int, ...] | None = None) -> str:
+    def summary(self, input_shape: tuple[int | None, ...] | None = None) -> str:
         shape = input_shape or self.input_shape_
         lines = ["Model: Sequential", ""]
         lines.append(f"{'Layer':<24}{'Output Shape':<24}{'Parameters':>12}")
@@ -70,7 +75,11 @@ class Sequential(Module):
         total = 0
         if shape is not None:
             lines.append(f"{'Input':<24}{str((None, *shape[1:])):<24}{0:>12}")
-        current = shape
+        current = (
+            tuple(1 if dimension is None else dimension for dimension in shape)
+            if shape is not None
+            else None
+        )
         for index, layer in enumerate(self.layers):
             name = type(layer).__name__
             config = layer.get_config() if hasattr(layer, "get_config") else {}

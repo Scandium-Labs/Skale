@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 __all__ = ["render_model_card", "save_model_card"]
 
@@ -33,7 +34,7 @@ def render_model_card(
             for name, value in values.items():
                 metrics[f"{result.split}_{name}"] = value
 
-    findings = []
+    findings: list[dict[str, Any]] = []
     analysis = experiment.diagnostics if diagnostics is None else diagnostics
     if isinstance(analysis, dict):
         findings = analysis.get("report", {}).get("results", []) or []

@@ -70,27 +70,31 @@ class BenchmarkResults:
     protocol: dict[str, Any] = field(default_factory=dict)
 
     def aggregate(self) -> dict[str, dict[str, dict[str, float]]]:
-        summary: dict[str, dict[str, dict[str, float]]] = {}
+        raw: dict[str, dict[str, list[float]]] = {}
         for run in self.runs:
-            model_summary = summary.setdefault(run.model, {})
+            model_summary = raw.setdefault(run.model, {})
             for name, value in run.metrics.items():
-                entry = model_summary.setdefault(name, {"values": []})
-                entry["values"].append(value)
-        for model_summary in summary.values():
-            for entry in model_summary.values():
-                values = np.asarray(entry.pop("values"), dtype=float)
-                entry["mean"] = float(np.mean(values))
-                entry["std"] = float(np.std(values, ddof=1)) if values.size > 1 else 0.0
-                entry["min"] = float(np.min(values))
-                entry["max"] = float(np.max(values))
-                entry["n"] = int(values.size)
+                model_summary.setdefault(name, []).append(value)
+        summary: dict[str, dict[str, dict[str, float]]] = {}
+        for model, model_summary in raw.items():
+            summary[model] = {}
+            for name, collected in model_summary.items():
+                values = np.asarray(collected, dtype=float)
+                summary[model][name] = {
+                    "mean": float(np.mean(values)),
+                    "std": float(np.std(values, ddof=1)) if values.size > 1 else 0.0,
+                    "min": float(np.min(values)),
+                    "max": float(np.max(values)),
+                    "n": int(values.size),
+                }
         return summary
 
     def timing(self) -> dict[str, dict[str, float]]:
-        timing: dict[str, dict[str, float]] = {}
+        timing: dict[str, dict[str, list[float]]] = {}
         for run in self.runs:
             entry = timing.setdefault(
-                run.model, {"train_seconds": [], "predict_seconds": [], "peak_memory_mb": []}
+                run.model,
+                {"train_seconds": [], "predict_seconds": [], "peak_memory_mb": []},
             )
             entry["train_seconds"].append(run.train_seconds)
             entry["predict_seconds"].append(run.predict_seconds)

@@ -135,13 +135,17 @@ def compare_split_manifests(
     difference means the runs are not directly comparable under the same split.
     """
 
-    left_splits = left.get("splits", {}) if isinstance(left, dict) else {}
-    right_splits = right.get("splits", {}) if isinstance(right, dict) else {}
+    left_splits = left.get("splits") if isinstance(left, dict) else None
+    right_splits = right.get("splits") if isinstance(right, dict) else None
+    if not isinstance(left_splits, dict):
+        left_splits = {}
+    if not isinstance(right_splits, dict):
+        right_splits = {}
     names = sorted(set(left_splits) | set(right_splits))
     differences: dict[str, object] = {}
     for name in names:
-        left_entry = left_splits.get(name, {}) if isinstance(left_splits, dict) else {}
-        right_entry = right_splits.get(name, {}) if isinstance(right_splits, dict) else {}
+        left_entry = left_splits.get(name, {})
+        right_entry = right_splits.get(name, {})
         fields = {}
         for field_name in ("dataset_hash", "n_samples", "class_counts"):
             if left_entry.get(field_name) != right_entry.get(field_name):

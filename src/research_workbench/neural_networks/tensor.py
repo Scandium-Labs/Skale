@@ -16,6 +16,7 @@ finite differences in ``tests/numerical``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import contextmanager
 
 import numpy as np
@@ -61,10 +62,22 @@ def _accumulate(tensor: Tensor, gradient: np.ndarray) -> None:
     tensor.grad += gradient
 
 
+def _checked_grad(tensor: Tensor) -> np.ndarray:
+    if tensor.grad is None:
+        raise RuntimeError("backward() called before a gradient was assigned")
+    return tensor.grad
+
+
 class Tensor:
     """An N-dimensional array that remembers how it was produced."""
 
     __slots__ = ("data", "requires_grad", "grad", "_backward", "_prev", "_op")
+    data: np.ndarray
+    requires_grad: bool
+    grad: np.ndarray | None
+    _backward: Callable[[], None]
+    _prev: tuple[Tensor, ...]
+    _op: str
 
     def __init__(
         self,
@@ -93,7 +106,7 @@ class Tensor:
         if out.requires_grad:
 
             def _backward() -> None:
-                grad = out.grad
+                grad = _checked_grad(out)
                 _accumulate(
                     self, _unbroadcast(backward_self(grad, self.data, other.data), self.data.shape)
                 )
@@ -170,14 +183,14 @@ class Tensor:
     def __neg__(self) -> Tensor:
         out = Tensor._wrap(-self.data, (self,), "neg")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, -out.grad)
+            out._backward = lambda: _accumulate(self, -_checked_grad(out))
         return out
 
     def __pow__(self, exponent: float) -> Tensor:
         out = Tensor._wrap(self.data**exponent, (self,), "pow")
         if out.requires_grad:
             out._backward = lambda: _accumulate(
-                self, out.grad * exponent * self.data ** (exponent - 1)
+                self, _checked_grad(out) * exponent * self.data ** (exponent - 1)
             )
         return out
 
@@ -187,7 +200,7 @@ class Tensor:
         if out.requires_grad:
 
             def _backward() -> None:
-                grad = out.grad
+                grad = _checked_grad(out)
                 grad_self = grad @ np.swapaxes(other.data, -1, -2)
                 grad_other = np.swapaxes(self.data, -1, -2) @ grad
                 _accumulate(self, _unbroadcast(grad_self, self.data.shape))
@@ -198,11 +211,15 @@ class Tensor:
 
     # ---------------------------------------------------------- reductions
     def sum(self, axis: int | tuple[int, ...] | None = None, keepdims: bool = False) -> Tensor:
-        out = Tensor._wrap(np.sum(self.data, axis=axis, keepdims=keepdims), (self,), "sum")
+        out = Tensor._wrap(
+            np.sum(self.data, axis=axis, keepdims=keepdims),  # type: ignore[call-overload]
+            (self,),
+            "sum",
+        )
         if out.requires_grad:
 
             def _backward() -> None:
-                grad = out.grad
+                grad = _checked_grad(out)
                 if axis is not None and not keepdims:
                     grad = np.expand_dims(grad, axis if isinstance(axis, tuple) else (axis,))
                 _accumulate(self, np.broadcast_to(grad, self.data.shape).copy())
@@ -225,12 +242,12 @@ class Tensor:
     def max(self, axis: int | None = None, keepdims: bool = False) -> Tensor:
         """Maximum reduction; ties split the incoming gradient evenly."""
 
-        data = np.max(self.data, axis=axis, keepdims=keepdims)
+        data = np.max(self.data, axis=axis, keepdims=keepdims)  # type: ignore[call-overload]
         out = Tensor._wrap(data, (self,), "max")
         if out.requires_grad:
 
             def _backward() -> None:
-                grad = out.grad
+                grad = _checked_grad(out)
                 if axis is not None and not keepdims:
                     grad = np.expand_dims(grad, axis)
                 target = np.max(self.data, axis=axis, keepdims=True)
@@ -247,7 +264,7 @@ class Tensor:
             shape = tuple(shape[0])
         out = Tensor._wrap(self.data.reshape(shape), (self,), "reshape")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad.reshape(self.data.shape))
+            out._backward = lambda: _accumulate(self, _checked_grad(out).reshape(self.data.shape))
         return out
 
     def transpose(self, *axes) -> Tensor:
@@ -258,45 +275,45 @@ class Tensor:
         out = Tensor._wrap(np.transpose(self.data, axes), (self,), "transpose")
         if out.requires_grad:
             inverse = np.argsort(axes)
-            out._backward = lambda: _accumulate(self, np.transpose(out.grad, inverse))
+            out._backward = lambda: _accumulate(self, np.transpose(_checked_grad(out), inverse))
         return out
 
     # ------------------------------------------------------ element-wise
     def exp(self) -> Tensor:
         out = Tensor._wrap(np.exp(self.data), (self,), "exp")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad * out.data)
+            out._backward = lambda: _accumulate(self, _checked_grad(out) * out.data)
         return out
 
     def log(self) -> Tensor:
         out = Tensor._wrap(np.log(self.data), (self,), "log")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad / self.data)
+            out._backward = lambda: _accumulate(self, _checked_grad(out) / self.data)
         return out
 
     def sqrt(self) -> Tensor:
         out = Tensor._wrap(np.sqrt(self.data), (self,), "sqrt")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad / (2.0 * out.data))
+            out._backward = lambda: _accumulate(self, _checked_grad(out) / (2.0 * out.data))
         return out
 
     def abs(self) -> Tensor:
         out = Tensor._wrap(np.abs(self.data), (self,), "abs")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad * np.sign(self.data))
+            out._backward = lambda: _accumulate(self, _checked_grad(out) * np.sign(self.data))
         return out
 
     def clip(self, low: float, high: float) -> Tensor:
         out = Tensor._wrap(np.clip(self.data, low, high), (self,), "clip")
         if out.requires_grad:
             mask = (self.data >= low) & (self.data <= high)
-            out._backward = lambda: _accumulate(self, out.grad * mask)
+            out._backward = lambda: _accumulate(self, _checked_grad(out) * mask)
         return out
 
     def relu(self) -> Tensor:
         out = Tensor._wrap(np.maximum(self.data, 0.0), (self,), "relu")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad * (self.data > 0))
+            out._backward = lambda: _accumulate(self, _checked_grad(out) * (self.data > 0))
         return out
 
     def sigmoid(self) -> Tensor:
@@ -307,14 +324,18 @@ class Tensor:
         data[~positive] = exp_x / (1.0 + exp_x)
         out = Tensor._wrap(data, (self,), "sigmoid")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad * out.data * (1.0 - out.data))
+            out._backward = lambda: _accumulate(
+                self, _checked_grad(out) * out.data * (1.0 - out.data)
+            )
         return out
 
     def tanh(self) -> Tensor:
         data = np.tanh(self.data)
         out = Tensor._wrap(data, (self,), "tanh")
         if out.requires_grad:
-            out._backward = lambda: _accumulate(self, out.grad * (1.0 - out.data * out.data))
+            out._backward = lambda: _accumulate(
+                self, _checked_grad(out) * (1.0 - out.data * out.data)
+            )
         return out
 
     # ------------------------------------------------------------- backward
@@ -326,7 +347,7 @@ class Tensor:
 
             def _backward() -> None:
                 gradient = np.zeros_like(self.data)
-                gradient[index] += out.grad
+                gradient[index] += _checked_grad(out)
                 _accumulate(self, gradient)
 
             out._backward = _backward
@@ -345,7 +366,7 @@ class Tensor:
 
             def _backward() -> None:
                 for index, item in enumerate(items):
-                    _accumulate(item, np.take(out.grad, index, axis=axis))
+                    _accumulate(item, np.take(_checked_grad(out), index, axis=axis))
 
             out._backward = _backward
         return out

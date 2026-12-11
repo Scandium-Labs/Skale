@@ -100,7 +100,10 @@ class KNeighborsClassifier(ClassifierMixin, _NeighborsBase):
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         probabilities = self.predict_proba(X)
-        return self.classes_[np.argmax(probabilities, axis=1)]
+        classes = self.classes_
+        if classes is None:
+            raise DataError("call fit before predict")
+        return classes[np.argmax(probabilities, axis=1)]
 
 
 class KNeighborsRegressor(RegressorMixin, _NeighborsBase):

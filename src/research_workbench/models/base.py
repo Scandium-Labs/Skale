@@ -50,6 +50,9 @@ class BaseModel(ABC):
 
 
 class RegressorMixin:
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
     def score(self, X: np.ndarray, y: np.ndarray) -> float:
         from ..evaluation.regression import r2_score
 
@@ -57,6 +60,9 @@ class RegressorMixin:
 
 
 class ClassifierMixin:
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
     def score(self, X: np.ndarray, y: np.ndarray) -> float:
         from ..evaluation.classification import accuracy_score
 
@@ -64,7 +70,10 @@ class ClassifierMixin:
 
 
 class ClusterMixin:
-    def score(self, X: np.ndarray) -> float:
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
+    def score(self, X: np.ndarray, y: np.ndarray | None = None) -> float:
         from ..evaluation.clustering import silhouette_score
 
         labels = self.predict(X)

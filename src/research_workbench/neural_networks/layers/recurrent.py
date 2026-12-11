@@ -77,7 +77,9 @@ class LSTMCell(Module):
         self.input_proj = Dense(input_size, 4 * hidden_size, seed=base)
         self.hidden_proj = Dense(hidden_size, 4 * hidden_size, seed=base + 1)
 
-    def forward(self, x: Tensor, state: tuple[Tensor, Tensor]) -> tuple[Tensor, Tensor]:
+    def forward(  # type: ignore[override]
+        self, x: Tensor, state: tuple[Tensor, Tensor]
+    ) -> tuple[Tensor, Tensor]:
         hidden, cell = state
         gates = self.input_proj(x) + self.hidden_proj(hidden)
         size = self.hidden_size
@@ -111,6 +113,7 @@ class RNN(Module):
         self.hidden_size = int(hidden_size)
         self.cell_type = cell
         self.return_sequences = bool(return_sequences)
+        self.cell: RNNCell | GRUCell | LSTMCell
         if cell == "rnn":
             self.cell = RNNCell(input_size, hidden_size, seed=seed)
         elif cell == "gru":
@@ -118,7 +121,7 @@ class RNN(Module):
         else:
             self.cell = LSTMCell(input_size, hidden_size, seed=seed)
 
-    def zero_state(self, batch_size: int):
+    def zero_state(self, batch_size: int) -> Tensor | tuple[Tensor, Tensor]:
         hidden = Tensor(np.zeros((batch_size, self.hidden_size)))
         if self.cell_type == "lstm":
             return hidden, Tensor(np.zeros((batch_size, self.hidden_size)))
@@ -133,11 +136,17 @@ class RNN(Module):
         for step in range(sequence):
             token = x[:, step, :]
             if self.cell_type == "lstm":
-                hidden, cell = self.cell(token, state)
+                lstm = self.cell
+                assert isinstance(lstm, LSTMCell)
+                assert isinstance(state, tuple)
+                hidden, cell = lstm.forward(token, state)
                 state = (hidden, cell)
                 outputs.append(hidden)
             else:
-                state = self.cell(token, state)
+                recurrent = self.cell
+                assert isinstance(recurrent, (RNNCell, GRUCell))
+                assert isinstance(state, Tensor)
+                state = recurrent.forward(token, state)
                 outputs.append(state)
         output = Tensor.stack(outputs, axis=1) if self.return_sequences else outputs[-1]
         return output, state

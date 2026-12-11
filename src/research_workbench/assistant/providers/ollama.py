@@ -47,7 +47,8 @@ class OllamaProvider(AIProvider):
 
     def _ping(self) -> bool:
         try:
-            with urllib.request.urlopen(  # nosec B310 - base URL validated above
+            # The constructor validates the URL scheme and host.
+            with urllib.request.urlopen(  # nosec B310
                 f"{self.base_url}/api/tags", timeout=1.5
             ) as response:
                 read_limited(response, self.max_response_bytes)

@@ -157,17 +157,20 @@ class RemoteAdapter(BaseAdapter):
         ) from last_error
 
     def _call_transport(self, payload: Mapping[str, Any]) -> Any:
+        transport = self.transport
+        if transport is None:
+            raise AdapterError("remote adapter requires a transport callable")
+        parameters: Mapping[str, inspect.Parameter]
         try:
-            signature = inspect.signature(self.transport)
-            parameters = signature.parameters
+            parameters = inspect.signature(transport).parameters
         except (TypeError, ValueError):
             parameters = {}
         accepts_kwargs = any(
             parameter.kind is inspect.Parameter.VAR_KEYWORD for parameter in parameters.values()
         )
         if "timeout" in parameters or accepts_kwargs:
-            return self.transport(payload, timeout=self.timeout)
-        return self.transport(payload)
+            return transport(payload, timeout=self.timeout)
+        return transport(payload)
 
     def identity(self) -> dict[str, Any]:
         info = super().identity()

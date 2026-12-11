@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
@@ -123,7 +124,7 @@ def svd(a: np.ndarray, full_matrices: bool = False, tolerance: float = 1e-10) ->
     return SVDResult(u, s, vt, rank)
 
 
-def norms(a: np.ndarray, ord: float | str | None = None) -> dict[str, float]:
+def norms(a: np.ndarray, ord: float | Literal["fro", "nuc"] | None = None) -> dict[str, float]:
     """Common vector/matrix norms, keyed by name."""
 
     array = np.asarray(a, float).ravel()

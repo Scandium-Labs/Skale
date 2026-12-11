@@ -480,7 +480,7 @@ class ClassImbalanceRule(Rule):
         minority_fraction = float(fractions[minority_index])
         if minority_fraction >= thresholds.imbalance_minority_fraction:
             return []
-        evidence: dict[str, float | int | dict] = {
+        evidence: dict[str, object] = {
             "classes": {
                 str(label): int(count) for label, count in zip(unique, counts, strict=True)
             },

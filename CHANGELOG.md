@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.2 — Unreleased
+## 1.0.2 — 2026-12-11
 
 ### Added
 
@@ -13,6 +13,11 @@
   reporting link and a response expectation.
 
 ### Changed
+
+- README and documentation prose rewritten to remove AI writing patterns:
+  "not just X, but Y" contrasts, slogan-style principles, one-line closers,
+  em-dash connectors and bold labels that carried no information. No code,
+  command, path, link or technical claim changed.
 
 - PyPI project URLs now point at the product site and the rendered docs instead
   of the GitHub README anchor, and add Changelog, Bug Tracker and Security.

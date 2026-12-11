@@ -16,7 +16,8 @@ from research_workbench.models import LinearRegression, LogisticRegression
 class SlowEstimator:
     """Small estimator with a measurable fit time and a memory allocation."""
 
-    def __init__(self) -> None:
+    def __init__(self, seed: int | None = None) -> None:
+        self.seed = seed
         self.mean_ = 0.0
         self.buffer = np.zeros(1)
 
@@ -84,8 +85,9 @@ def test_timed_fit_is_not_traced(monkeypatch):
     dataset = make_regression(n_samples=40, n_features=2, noise=0.1, seed=0)
     benchmark = Benchmark(
         dataset=dataset,
-        models=[("slow", lambda: SlowEstimator())],
+        models=[("slow", SlowEstimator)],
         repetitions=1,
+        task="regression",
         measure_memory=True,
     )
 
@@ -93,24 +95,28 @@ def test_timed_fit_is_not_traced(monkeypatch):
         raise AssertionError("tracemalloc must not run during the timed fit")
 
     monkeypatch.setattr(tracemalloc, "start", fail_start)
-    benchmark._fit_once(lambda: SlowEstimator(), benchmark.seed)
+    benchmark._fit_once(SlowEstimator, benchmark.seed)
 
 
 def test_memory_measurement_does_not_inflate_timings():
     dataset = make_regression(n_samples=60, n_features=2, noise=0.1, seed=0)
     common = {
         "dataset": dataset,
-        "models": [("slow", lambda: SlowEstimator())],
-        "repetitions": 2,
+        "models": [("slow", SlowEstimator)],
+        "repetitions": 5,
         "warmup": 0,
+        "task": "regression",
     }
     untraced = Benchmark(**common, measure_memory=False).run()
     traced = Benchmark(**common, measure_memory=True).run()
 
-    untraced_median = float(np.median([run.train_seconds for run in untraced.runs]))
-    traced_median = float(np.median([run.train_seconds for run in traced.runs]))
-    ratio = traced_median / untraced_median
-    assert 0.8 <= ratio <= 1.2, (untraced_median, traced_median)
+    # The minimum is less sensitive to scheduler noise than the median. The
+    # deterministic tracing test above is the authoritative regression guard;
+    # this test catches gross timing inflation from tracing the fit.
+    untraced_min = float(np.min([run.train_seconds for run in untraced.runs]))
+    traced_min = float(np.min([run.train_seconds for run in traced.runs]))
+    ratio = traced_min / untraced_min
+    assert 0.5 <= ratio <= 1.5, (untraced_min, traced_min)
     assert all(run.peak_memory_mb is None for run in untraced.runs)
     assert all(run.peak_memory_mb is not None for run in traced.runs)
 

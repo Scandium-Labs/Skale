@@ -1,14 +1,14 @@
 name: docs
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docs/**"
-      - "mkdocs.yml"
-      - "src/**"
-      - "pyproject.toml"
-      - ".github/workflows/docs.yml"
+  # Enable the push trigger once Pages is turned on for this repository:
+  # Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+  # Until then an automatic run fails at the Pages creation step and would
+  # put a red check on every push.
+  #
+  #   push:
+  #     branches: [main]
+  #     paths: ["docs/**", "mkdocs.yml", "src/**", "pyproject.toml"]
   workflow_dispatch:
 
 permissions:

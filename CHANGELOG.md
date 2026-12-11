@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+### Fixed
+
+- Benchmark timing no longer runs under `tracemalloc`; memory is measured in a
+  separate untimed pass. `measure_memory=True` no longer inflates fit times.
+- Paired comparisons use t intervals below 30 pairs, warn below 10 pairs, report
+  zero-variance comparisons as uninformative, reject duplicate seeds and list
+  skipped candidates in the notes.
+- Benchmark runs warn when a model factory ignores the seed, and fixed-split
+  results record whether a model produced identical predictions across
+  repetitions (`seed_sensitive`).
+- Resampled and k-fold benchmarks apply the Nadeau-Bengio corrected variance.
+  Holm correction now defaults to the full metric x candidate family.
+- Inner `.npz` arrays are validated against the manifest and a decompression
+  budget before NumPy loads them, closing the nested archive bomb in model and
+  checkpoint loading.
+- Metric failures raise by default; `on_metric_error="nan"` keeps the old
+  behaviour with a warning.
+- JSON reports map non-finite values to `null` and use `allow_nan=False`.
+- Assistant providers validate base URLs (HTTPS or loopback HTTP), parse
+  `RW_TEMPERATURE` safely, cap response size and retry only transport, 429 and
+  5xx failures. `RemoteAdapter` no longer retries programming errors.
+- The secret scan falls back to a filesystem walk outside git checkouts.
+
+### Added
+
+- `Benchmark(task=..., split_strategy="fixed" | "resample" | "kfold")`,
+  `on_metric_error`, and per-run train/test sizes.
+- `py.typed` markers and package data for `skale` and `research_workbench`.
+- Statistical regression tests for interval coverage and family-wise error.
+
+### Changed
+
+- Development status classifier is now Beta.
+- `.gitignore` covers mypy, Hypothesis and serialized model artifacts.
+- GitHub Actions are pinned by commit SHA, with Dependabot configured for the
+  action and pip ecosystems.
+
 ## 1.0.3 — 2026-12-12
 
 ### Added
@@ -101,6 +138,12 @@
   objects or injected transports.
 - Remote execution requires `allow_network=True`.
 - Checksums and adapter identities are not signatures or provider attestations.
+
+---
+
+The entries below (`1.13.0` through `0.1.0`) are the pre-rename
+`research_workbench` lineage. They predate the `skale.ai` distribution and are
+not PyPI releases of SKALE.
 
 ## 1.13.0 — Benchmark Protocols and Suite Registry
 

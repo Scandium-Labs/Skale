@@ -8,6 +8,8 @@ venv/
 .env
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.hypothesis/
 .coverage
 htmlcov/
 outputs/
@@ -18,3 +20,5 @@ artifacts/
 .DS_Store
 
 site/
+*.rwmodel
+*.rwcheckpoint

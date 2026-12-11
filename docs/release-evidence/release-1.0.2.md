@@ -57,7 +57,20 @@ unchanged.
 | `ruff check` / `format --check` | clean |
 | `mkdocs build --strict` | clean |
 | `twine check` | passed |
-| External install of the built wheel | metadata and runtime 1.0.2 |
+| External install from PyPI | `skale.ai==1.0.2`, `License-Expression: Apache-2.0` |
+| PyPI publish attestations | generated and uploaded; `/integrity` endpoint returns 200 |
+
+### Artifacts
+
+Checksums as published, read back from the PyPI JSON API.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `skale_ai-1.0.2-py3-none-any.whl` | `1b8eea688dfcd09f8cf3c8d346d09b618b7601eded0c3822b2d354b54755b475` |
+| `skale_ai-1.0.2.tar.gz` | `70be37fceff7ac854c7d7e22070f96291a9e62636606e04e4ec54893be18917d` |
+
+Unlike 1.0.1, this release carries Sigstore publish attestations. Rekor was
+returning HTTP 500 when 1.0.1 shipped; it responded normally for this upload.
 
 ## Changes not made
 

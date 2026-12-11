@@ -17,6 +17,7 @@ nav:
   - Module map: architecture/module-map.md
   - Benchmark lifecycle: architecture/benchmark-lifecycle.md
   - Architecture decisions:
+      - Overview: architecture/decisions/index.md
       - "ADR 001: Engine strategy": architecture/decisions/001-engine-strategy.md
       - "ADR 002: Public API stability": architecture/decisions/002-public-api.md
       - "ADR 003: Experiment schema": architecture/decisions/003-experiment-schema.md

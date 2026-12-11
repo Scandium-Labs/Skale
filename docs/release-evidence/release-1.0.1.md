@@ -65,14 +65,42 @@ the built metadata now differs in shape as well as value:
 
 ### Artifacts
 
-Checksums of the artifacts built by the release workflow (`verify-and-build`
-job, run `48734663645`). Python builds are not byte-reproducible, so these are
-the authoritative published values.
+Checksums of the artifacts as published to PyPI, read back from the PyPI JSON
+API. Python builds are not byte-reproducible, so the values differ from a local
+build; these are the authoritative published values.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `skale_ai-1.0.1-py3-none-any.whl` | `255d4b02909059ca5632a1c5fdf2e34884231c0e27af756dfcc8a936a0c14825` |
-| `skale_ai-1.0.1.tar.gz` | `de2aadb29999981ecadb5a976d8dceab5c4e3556291dabb2d33f3ff8b4d29a0f` |
+| `skale_ai-1.0.1-py3-none-any.whl` | `fae62e863f0214c877b9ec3eb93265a62bc39cca0786038c99f821df98f480ee` |
+| `skale_ai-1.0.1.tar.gz` | `e2b75216cab8e1e32a5245ba50214140618920b063d924e841c2ff487ba5cf60` |
+
+## Publication
+
+Published to PyPI from the `v1.0.1` tag by the `release` workflow (run
+`48757725641`) using OIDC trusted publishing. No long-lived API token was used
+or stored.
+
+### Publish attestations are missing
+
+`gh-action-pypi-publish` normally generates Sigstore attestations before
+uploading. `rekor.sigstore.dev` returned HTTP 500 on
+`POST /api/v1/log/entries` throughout the release window, which aborts the
+action before any distribution is uploaded. After three failed retries the
+workflow was changed to `attestations: false` so the release could ship.
+
+Consequence: these files have no PyPI publish attestation. Their contents and
+metadata are unaffected, and the SHA-256 checksums above are still authoritative
+for integrity. Restore `attestations: true` in `release.yml` once Rekor is
+healthy; the next release will carry attestations again.
+
+Confirmed after publication:
+
+| Check | Result |
+| --- | --- |
+| `pip install skale.ai==1.0.1` in a clean venv | installed |
+| `importlib.metadata` `License-Expression` | `Apache-2.0` |
+| PyPI JSON API `info.license_expression` | `Apache-2.0` |
+| `skale --version` / `rw --version` | `skale.ai 1.0.1` |
 
 ## Compatibility
 

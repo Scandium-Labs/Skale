@@ -36,23 +36,27 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 
 | Subsystem | Status | Highlights |
 | --- | --- | --- |
-| **Math engine** | yes | Numerical calculus, linear algebra, probability, statistics, test-function optimisation, numerical stability |
-| **Data engine** | yes | Synthetic datasets, stratified splits, k-fold, scalers, leakage checks |
-| **Classical ML** | yes | Linear/logistic regression, SVM, k-means, PCA, KNN, NB, trees, forests, boosting, calibration wrapper |
-| **Neural network engine** | yes | Dense/conv/pool/embedding, attention, transformer encoder/decoder, RNN/GRU/LSTM |
-| **Optimisation** | yes | SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adam, AdamW for both math functions and tensors |
-| **Training** | yes | Mini-batch trainer, history, callbacks, early stopping, JSON/NPZ checkpoints, event stream, bounded snapshot recording |
-| **Visualisation** | yes | 2-D functions and tangents, decision boundaries, loss curves, 3-D Plotly surfaces, optimiser animations, activation/weight/gradient plots, architecture diagrams |
-| **Evaluation** | yes | Typed metrics with input semantics; cross-validation, nested CV, thresholds, calibration |
-| **Interpretability & robustness** | yes | Permutation importance, partial dependence, Integrated Gradients, noise/missing-value robustness, distribution shift |
-| **RL foundations** | yes | Grid world, value/policy iteration, Q-learning, SARSA |
-| **Benchmarking** | yes | Fixed/resampled/k-fold protocols, paired seed comparisons, t and BCa intervals, effect sizes, family-wide Holm correction, timing percentiles |
-| **Diagnostics** | yes | 12 evidence-based rules, severity/confidence, limitations, ranked experiment proposals |
-| **Experiments** | yes | Manifest schema, split hashes, artifacts, registry, ablation/grid/random search |
-| **AI assistant** | yes | Read-only context, validated structured explanations, offline by default, never executes code |
-| **Reporting** | yes | Markdown, HTML, JSON and evidence-based model cards |
-| **CLI** | yes | `rw version / doctor / explain / diagnose / demo / benchmark` |
-| **Research interface** | MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
+| **Math engine** | stable | Numerical calculus, linear algebra, probability, statistics, test-function optimisation, numerical stability |
+| **Data engine** | stable | Synthetic datasets, stratified splits, k-fold, scalers, leakage checks |
+| **Classical ML** | stable | Linear/logistic regression, SVM, k-means, PCA, KNN, NB, trees, forests, boosting, calibration wrapper |
+| **Neural network engine** | stable | Dense/conv/pool/embedding, attention, transformer encoder/decoder, RNN/GRU/LSTM |
+| **Optimisation** | stable | SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adam, AdamW for both math functions and tensors |
+| **Training** | stable | Mini-batch trainer, history, callbacks, early stopping, JSON/NPZ checkpoints, event stream, bounded snapshot recording |
+| **Visualisation** | beta | 2-D functions and tangents, decision boundaries, loss curves, 3-D Plotly surfaces, optimiser animations, activation/weight/gradient plots, architecture diagrams |
+| **Evaluation** | stable | Typed metrics with input semantics; cross-validation, nested CV, thresholds, calibration |
+| **Interpretability & robustness** | beta | Permutation importance, partial dependence, Integrated Gradients, noise/missing-value robustness, distribution shift |
+| **RL foundations** | beta | Grid world, value/policy iteration, Q-learning, SARSA |
+| **Benchmarking** | beta | Fixed/resampled/k-fold protocols, paired seed comparisons, t and BCa intervals, effect sizes, family-wide Holm correction, timing percentiles |
+| **Diagnostics** | beta | 12 evidence-based rules, severity/confidence, limitations, ranked experiment proposals |
+| **Experiments** | beta | Manifest schema, split hashes, artifacts, registry, ablation/grid/random search |
+| **AI assistant** | experimental | Read-only context, validated structured explanations, offline by default, never executes code |
+| **Reporting** | stable | Markdown, HTML, JSON and evidence-based model cards |
+| **CLI** | stable | `rw version / doctor / explain / diagnose / demo / benchmark` |
+| **Research interface** | experimental | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
+
+`stable` means covered by tests and expected to keep its public shape within
+1.x. `beta` means usable but still changing. `experimental` means optional and
+subject to change without a deprecation cycle.
 
 The test suite checks every tensor operation and loss against central finite differences, verifies the optimiser updates by hand, and covers shape invariants, the benchmark lifecycle, adapter contracts and optional scikit-learn comparisons.
 

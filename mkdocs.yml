@@ -11,8 +11,8 @@ theme:
 nav:
   - Home: index.md
   - Installation: installation.md
-  - Getting started: getting_started.md
-  - Quickstart (Python): quickstart.md
+  - "Getting started: guided tour": getting_started.md
+  - "Quickstart: one workflow": quickstart.md
   - Architecture: architecture.md
   - Module map: architecture/module-map.md
   - Benchmark lifecycle: architecture/benchmark-lifecycle.md
@@ -42,7 +42,6 @@ nav:
   - Performance:
       - Benchmark methodology: performance/benchmark-methodology.md
       - Profiling: performance/profiling.md
-      - Results 1.10.0: performance/results-1.10.md
   - Serialization:
       - Archive format: serialization/archive-format.md
       - Security: serialization/security.md
@@ -78,7 +77,6 @@ nav:
   - Troubleshooting: troubleshooting.md
   - Development: development.md
   - Contributing: contributing.md
-  - Development setup: development-setup.md
   - Extending SKALE:
       - Add an estimator: extending/add-an-estimator.md
       - Add a layer: extending/add-a-layer.md
@@ -92,6 +90,9 @@ nav:
   - Changelog: https://github.com/Scandium-Labs/Skale/blob/main/CHANGELOG.md
 plugins:
   - search
+  - redirects:
+      redirect_maps:
+        "development-setup.md": "development.md"
   - mkdocstrings:
       handlers:
         python:

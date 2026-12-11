@@ -1,5 +1,9 @@
 # Results — 1.10.0
 
+!!! note "Historical artifact"
+    This page records measurements from 1.10.0. It is not current performance
+    data and is kept for provenance only.
+
 Measured on Linux 7.0.0-42-generic x86_64, Python 3.13.9, NumPy 2.5.3.
 
 ## Decision-tree split search

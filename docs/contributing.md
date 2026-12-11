@@ -6,7 +6,7 @@ adding hidden dependencies or unsupported claims.
 
 ## Before you start
 
-- Read [Development setup](development-setup.md).
+- Read [Development guide](development.md).
 - Read the [stability policy](stability.md) and [public API inventory](api/public_api.md).
 - Open an issue or describe the workflow you are improving.
 - Keep changes small and reviewable.

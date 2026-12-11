@@ -12,6 +12,7 @@
 [![PyPI](https://img.shields.io/pypi/v/skale.ai.svg)](https://pypi.org/project/skale.ai/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![Docs](https://img.shields.io/badge/docs-live-blue.svg)](https://scandium-labs.github.io/Skale/)
 
 SKALE implements machine learning from scratch and leaves the internals visible, so you can inspect how a model trains, why it fails, and what the evidence supports.
 

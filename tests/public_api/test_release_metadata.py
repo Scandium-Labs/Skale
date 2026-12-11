@@ -64,4 +64,8 @@ def test_project_urls_are_populated(project):
         assert urls.get(key), f"missing project URL: {key}"
 
     # PyPI derives docs_url from the Documentation key; a README anchor is not docs.
-    assert urls["Documentation"].rstrip("/").endswith(("skale-docs", "docs"))
+    docs_url = urls["Documentation"].rstrip("/")
+    assert docs_url.startswith("https://")
+    assert docs_url == "https://scandium-labs.github.io/Skale" or docs_url.endswith(
+        ("skale-docs", "docs")
+    )

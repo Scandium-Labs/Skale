@@ -66,3 +66,9 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist
+          # TODO(2026-12-11): re-enable once Rekor is healthy. The attestation
+          # step writes to rekor.sigstore.dev, which is currently returning
+          # HTTP 500 on POST /api/v1/log/entries. That aborts the action before
+          # any distribution is uploaded, so 1.0.1 was published without PyPI
+          # publish attestations. Remove this line to restore them.
+          attestations: false

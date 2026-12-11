@@ -6,8 +6,8 @@
 
 - Generated API reference built with mkdocstrings (`docs/reference.md`), covering
   benchmarking, adapters, evaluation, diagnostics and serialization.
-- Docs deployment workflow (`docs.yml`) for GitHub Pages, manual-triggered until
-  the repository is public.
+- Docs deployment workflow (`docs.yml`) publishing to GitHub Pages at
+  https://scandium-labs.github.io/Skale/ on every push to `main`.
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue forms and a pull request
   template.
 - `mkdocstrings[python]` in the `docs` extra.
@@ -20,6 +20,8 @@
 - README status tables use plain words instead of check marks, and the docs
   navigation lists user-facing pages instead of every internal release-evidence
   file.
+- Architecture decision records (ADR 001–010) and the module map are now in the
+  docs navigation.
 
 ## 1.0.2 — 2026-12-11
 

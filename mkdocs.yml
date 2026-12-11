@@ -14,7 +14,19 @@ nav:
   - Getting started: getting_started.md
   - Quickstart (Python): quickstart.md
   - Architecture: architecture.md
+  - Module map: architecture/module-map.md
   - Benchmark lifecycle: architecture/benchmark-lifecycle.md
+  - Architecture decisions:
+      - "ADR 001: Engine strategy": architecture/decisions/001-engine-strategy.md
+      - "ADR 002: Public API stability": architecture/decisions/002-public-api.md
+      - "ADR 003: Experiment schema": architecture/decisions/003-experiment-schema.md
+      - "ADR 004: Assistant authority": architecture/decisions/004-assistant-authority.md
+      - "ADR 005: Visualisation recording": architecture/decisions/005-visualisation-recording.md
+      - "ADR 006: Dashboard strategy": architecture/decisions/006-dashboard-strategy.md
+      - "ADR 007: Compatibility policy": architecture/decisions/007-compatibility.md
+      - "ADR 008: Optional dependencies": architecture/decisions/008-optional-dependencies.md
+      - "ADR 009: Typed evaluation and manifests": architecture/decisions/009-typed-evaluation-and-manifests.md
+      - "ADR 010: Statistical benchmarks": architecture/decisions/010-statistical-benchmarks.md
   - Mathematical foundations: mathematical_foundations.md
   - Algorithms:
       - Logistic regression: algorithms/logistic_regression.md

@@ -7,7 +7,7 @@ A transparent, from-scratch research environment for **understanding, implementi
 > Distribution: `skale.ai` · Import: `skale` · CLI: `skale` (and the historical `rw` alias).
 > The `research_workbench` namespace remains available as a 1.x compatibility shim.
 
-**Current release: 1.0.0** — SKALE benchmarking and evaluation library with versioned benchmark protocols, capability-aware model adapters, per-case evidence, research protocols, attribution, robustness and safe model archives. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 1.0.1** — SKALE benchmarking and evaluation library with versioned benchmark protocols, capability-aware model adapters, per-case evidence, research protocols, attribution, robustness and safe model archives. The dashboard is an optional demonstration client; the library does not require it.
 
 Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
 
@@ -287,4 +287,4 @@ Ideas and some implementation patterns are adapted from the author's earlier pro
 - **SK-AutoD** — rule-based training-curve detector thresholds.
 - **arams** — provider-agnostic LLM adapter shape.
 
-See [ATTRIBUTION.md](ATTRIBUTION.md) for attribution and [SECURITY.md](SECURITY.md) for the security policy. Code is MIT licensed.
+See [ATTRIBUTION.md](ATTRIBUTION.md) for attribution and [SECURITY.md](SECURITY.md) for the security policy. Code is Apache-2.0 licensed.

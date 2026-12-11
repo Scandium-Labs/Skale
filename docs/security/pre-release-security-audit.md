@@ -19,7 +19,7 @@ No release-blocking security defect was found.
 | Path traversal | Rejected by archive entry allow-list and path checks |
 | Remote adapters | Explicit network opt-in; secrets redacted |
 | Core dependency boundary | No optional SDK imported by `import skale` |
-| License/attribution | MIT; `LICENSE` and `ATTRIBUTION.md` included in sdist |
+| License/attribution | Apache-2.0; `LICENSE` and `ATTRIBUTION.md` included in sdist |
 | Dependency vulnerability scan | `pip-audit` clean in a core-only venv after upgrading `pip` |
 
 ## Model archives (`.rwmodel`, `.rwcheckpoint`)
@@ -96,7 +96,9 @@ Residual risks:
 
 ## License and attribution
 
-- `LICENSE` is MIT.
+- `LICENSE` is Apache-2.0.
+- The project was relicensed from MIT to Apache-2.0 on 2026-12-11; the audit
+  findings above are unaffected, since the relicensing changes no code.
 - `ATTRIBUTION.md` records adapted ideas and their licences.
 - No benchmark dataset is bundled with the 1.0.0 distribution.
 - Third-party reference implementations are optional and tested separately.

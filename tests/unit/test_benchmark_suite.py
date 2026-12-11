@@ -78,7 +78,7 @@ def make_suite() -> BenchmarkSuite:
         dataset_id="synthetic-threshold",
         dataset_version="1.0.0",
         dataset_hash="abc123",
-        license="MIT",
+        license="Apache-2.0",
         limitations=("Not a capability benchmark.",),
     )
 

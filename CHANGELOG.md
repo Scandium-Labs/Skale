@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.1 — Relicensed to Apache-2.0
+
+### Changed
+
+- The project is now released under the Apache License 2.0. `LICENSE` contains
+  the full Apache-2.0 text, and the `pyproject.toml` metadata now declares
+  `license = "Apache-2.0"` with the `Apache Software License` classifier.
+- `ATTRIBUTION.md` now states the repository's own licence explicitly and
+  distinguishes it from the licences of the source projects the patterns were
+  adapted from.
+- No public API, behaviour or dependency changed in this release. It exists so
+  the published distribution metadata matches the repository.
+
 ## 1.0.0 (skale.ai) — First SKALE Release: Namespace and Model Adapters
 
 ### Added

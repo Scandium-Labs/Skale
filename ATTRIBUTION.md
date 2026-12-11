@@ -4,7 +4,11 @@ The workbench is an independent project, but it adapts ideas and — where
 explicitly noted in module docstrings — portions of implementation patterns from
 earlier projects by the same author.
 
-| Source | What was adapted | Licence |
+SKALE itself is released under the Apache License 2.0 (see `LICENSE`). The
+licences listed below apply to the **source projects** the patterns were adapted
+from; they are not the licence of this repository.
+
+| Source | What was adapted | Source licence |
 | --- | --- | --- |
 | [AI Maths Labs / FROM ZERO](https://github.com/shamiquekhan/AI-Maths-Labs) | Optimiser update equations, strict tensor/autograd design, experiment metadata and seed-handling patterns, plotting conventions | MIT |
 | [SK-AutoD](https://github.com/shamiquekhan/SK-AutoD-ML-Library-for-Training-Curve-Auto-Diagnostician) | Rule-based training-curve detector thresholds and diagnostic phrasing | MIT |

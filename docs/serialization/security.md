@@ -12,10 +12,12 @@ collaborator. Loading must not become an arbitrary code-execution path.
 | Path traversal / ZIP slip | Entries must be in the fixed allowed set; `..` and absolute paths rejected |
 | Duplicate or unexpected entries | Entry names are checked for duplicates and exact set membership |
 | ZIP bombs / oversized archives | Compressed and total uncompressed size limits |
-| Excess entry count | Entry-count limit |
+| Nested NPZ bombs | Inner ZIP directory, `.npy` headers and a decompression budget are validated before NumPy allocates arrays |
+| Excess entry count | Entry-count limit in both the outer archive and the inner NPZ |
 | Corrupted parameters | SHA-256 checksum over `arrays.npz` |
-| Shape/dtype confusion | Parameter table validated before `load_state_dict` |
-| Object arrays | Rejected after loading |
+| Shape/dtype confusion | Manifest, inner `.npy` header and loaded array shape/dtype must agree |
+| Object arrays | Rejected during header validation and after loading |
+| Encrypted or directory entries | Rejected |
 | Unsupported future format | Explicit `ModelArchiveError` |
 
 ## Guarantees and non-guarantees
@@ -37,6 +39,12 @@ Not guaranteed:
 Checksums detect accidental corruption. They are not a signature and do not
 authenticate the archive author. Use an external signature or hash published
 through a trusted channel when provenance matters.
+
+`load_model` defaults to `max_archive_bytes=100_000_000`, `max_entries=100` and
+`max_decompressed_bytes=1_000_000_000`. `load_checkpoint` uses the same
+decompression budget with larger archive and entry limits. The decompression
+budget is checked against the inner ZIP directory and each `.npy` header before
+any array data is read.
 
 ## Loading checklist
 

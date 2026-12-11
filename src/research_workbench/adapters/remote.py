@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import urllib.error
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -138,10 +139,18 @@ class RemoteAdapter(BaseAdapter):
                 return output
             except AdapterError:
                 raise
-            except Exception as exc:  # retry transport failures only
+            except urllib.error.HTTPError as exc:
+                if exc.code not in {429, 500, 502, 503, 504}:
+                    raise AdapterError(f"remote request failed with HTTP {exc.code}") from exc
                 last_error = exc
                 if attempt >= self.max_retries:
                     break
+            except (TimeoutError, OSError) as exc:  # transport failures only
+                last_error = exc
+                if attempt >= self.max_retries:
+                    break
+            except Exception as exc:
+                raise AdapterError(f"remote transport raised {type(exc).__name__}: {exc}") from exc
         raise AdapterError(
             f"remote request failed after {self.max_retries + 1} attempt(s): "
             f"{type(last_error).__name__}: {last_error}"

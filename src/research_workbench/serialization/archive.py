@@ -41,6 +41,7 @@ from ..neural_networks import (
     Softmax,
     Tanh,
 )
+from ._npz import validate_npz_payload
 
 __all__ = ["save_model", "load_model", "ARCHIVE_SCHEMA_VERSION"]
 
@@ -183,10 +184,90 @@ def _read_archive(path: Path, max_archive_bytes: int, max_entries: int) -> dict[
     }
 
 
-def _load_arrays(arrays_bytes: bytes, expected: dict[str, Any]) -> dict[str, np.ndarray]:
+def _architecture_shapes(architecture: list[Any]) -> dict[str, list[int]]:
+    """Derive the parameter table implied by the architecture, without building it."""
+
+    shapes: dict[str, list[int]] = {}
+    for index, entry in enumerate(architecture):
+        if not isinstance(entry, dict):
+            raise ModelArchiveError("invalid layer entry")
+        layer_type = entry.get("type")
+        config = entry.get("config", {})
+        if not isinstance(layer_type, str) or not isinstance(config, dict):
+            raise ModelArchiveError("invalid layer entry")
+        prefix = f"layers[{index}]"
+        try:
+            if layer_type == "Dense":
+                in_features = int(config["in_features"])
+                out_features = int(config["out_features"])
+                if in_features < 1 or out_features < 1:
+                    raise ValueError
+                shapes[f"{prefix}.weight"] = [in_features, out_features]
+                if bool(config.get("bias", True)):
+                    shapes[f"{prefix}.bias"] = [out_features]
+            elif layer_type == "Embedding":
+                num_embeddings = int(config["num_embeddings"])
+                embedding_dim = int(config["embedding_dim"])
+                if num_embeddings < 1 or embedding_dim < 1:
+                    raise ValueError
+                shapes[f"{prefix}.weight"] = [num_embeddings, embedding_dim]
+            elif layer_type == "LayerNorm":
+                normalized_shape = int(config["normalized_shape"])
+                if normalized_shape < 1:
+                    raise ValueError
+                shapes[f"{prefix}.weight"] = [normalized_shape]
+                shapes[f"{prefix}.bias"] = [normalized_shape]
+            elif layer_type == "Dropout" or layer_type in _ACTIVATIONS:
+                pass
+            else:
+                raise ModelArchiveError(f"unsupported layer operation: {layer_type!r}")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ModelArchiveError(f"invalid {layer_type} configuration") from exc
+    return shapes
+
+
+def _validate_architecture(architecture: list[Any], expected: dict[str, Any]) -> None:
+    """Reject architectures that disagree with the declared parameter table.
+
+    This runs before layers are constructed so an untrusted architecture cannot
+    trigger a large allocation that the manifest never declared.
+    """
+
+    if not isinstance(expected, dict):
+        raise ModelArchiveError("parameter table must be a JSON object")
+    shapes = _architecture_shapes(architecture)
+    if set(shapes) != set(expected):
+        missing = sorted(set(shapes) - set(expected))
+        extra = sorted(set(expected) - set(shapes))
+        raise ModelArchiveError(
+            f"architecture parameter table mismatch (missing={missing}, unexpected={extra})"
+        )
+    for name, shape in shapes.items():
+        record = expected[name]
+        if not isinstance(record, dict):
+            raise ModelArchiveError(f"invalid parameter record for {name!r}")
+        try:
+            declared = [int(dimension) for dimension in record.get("shape", [])]
+        except (TypeError, ValueError) as exc:
+            raise ModelArchiveError(f"invalid shape for parameter {name!r}") from exc
+        if declared != shape:
+            raise ModelArchiveError(f"architecture shape mismatch for parameter {name!r}")
+
+
+def _load_arrays(
+    arrays_bytes: bytes,
+    expected: dict[str, Any],
+    max_decompressed_bytes: int,
+) -> dict[str, np.ndarray]:
+    validate_npz_payload(
+        arrays_bytes,
+        expected,
+        max_decompressed_bytes,
+        kind="model archive",
+    )
     try:
         with np.load(io.BytesIO(arrays_bytes), allow_pickle=False) as arrays:
-            state = {name: arrays[name].copy() for name in arrays.files}
+            state = {name: arrays[name] for name in arrays.files}
     except (ValueError, OSError) as exc:
         raise ModelArchiveError(f"array data is unreadable: {exc}") from exc
     for array in state.values():
@@ -217,13 +298,21 @@ def load_model(
     path: str | Path,
     max_archive_bytes: int = 100_000_000,
     max_entries: int = 100,
+    max_decompressed_bytes: int = 1_000_000_000,
 ) -> Sequential:
-    """Load a model archive with path, size, schema, shape and checksum checks."""
+    """Load a model archive with path, size, schema, shape and checksum checks.
+
+    ``max_decompressed_bytes`` bounds the total uncompressed size of the inner
+    ``arrays.npz`` payload. It is checked from the ZIP directory before NumPy
+    materialises any array.
+    """
 
     payload = _read_archive(Path(path), max_archive_bytes, max_entries)
     manifest = payload["manifest"]
+    expected = manifest.get("parameters", {})
+    _validate_architecture(payload["architecture"], expected)
+    state = _load_arrays(payload["arrays_bytes"], expected, max_decompressed_bytes)
     layers = [_build_layer(entry) for entry in payload["architecture"]]
-    state = _load_arrays(payload["arrays_bytes"], manifest.get("parameters", {}))
     model = Sequential(layers)
     try:
         model.load_state_dict(state)

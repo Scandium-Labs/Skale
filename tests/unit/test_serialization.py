@@ -15,7 +15,16 @@ import numpy as np
 import pytest
 
 from research_workbench.exceptions import ModelArchiveError
-from research_workbench.neural_networks import Adam, Dense, ReLU, Sequential, Tensor
+from research_workbench.neural_networks import (
+    Adam,
+    Dense,
+    Dropout,
+    Embedding,
+    LayerNorm,
+    ReLU,
+    Sequential,
+    Tensor,
+)
 from research_workbench.serialization import (
     load_checkpoint,
     load_model,
@@ -53,6 +62,35 @@ def test_roundtrip_predictions_and_metadata(tmp_path):
     assert np.allclose(before, loaded.predict(inputs))
     assert loaded.archive_metadata["experiment"] == "exp_1"
     assert loaded.archive_manifest["schema_version"] == 1
+
+
+def test_supported_layer_types_roundtrip(tmp_path):
+    model = Sequential(
+        [
+            Dense(4, 4, seed=0),
+            LayerNorm(4),
+            ReLU(),
+            Dropout(0.1),
+            Dense(4, 2, seed=1),
+        ]
+    )
+    loaded = load_model(save_model(model, tmp_path / "layers.rwmodel"))
+    assert [type(layer).__name__ for layer in loaded.layers] == [
+        "Dense",
+        "LayerNorm",
+        "ReLU",
+        "Dropout",
+        "Dense",
+    ]
+    for name, parameter in model.named_parameters():
+        assert np.array_equal(parameter.data, dict(loaded.named_parameters())[name].data)
+
+    embedding = Sequential([Embedding(10, 3), Dense(3, 1, seed=2)])
+    loaded_embedding = load_model(save_model(embedding, tmp_path / "embedding.rwmodel"))
+    assert np.array_equal(
+        embedding.layers[0].weight.data,
+        loaded_embedding.layers[0].weight.data,
+    )
 
 
 def test_fresh_process_roundtrip(tmp_path):
@@ -128,6 +166,134 @@ def test_path_traversal_and_size_limits(tmp_path):
         load_model(traversal)
     with pytest.raises(ModelArchiveError, match="maximum size"):
         load_model(source, max_archive_bytes=10)
+
+
+def _crafted_npz_archive(
+    source: Path,
+    destination: Path,
+    manifest_field: str,
+    prefix: str,
+    large_key: str,
+    large_length: int,
+) -> Path:
+    """Replace the inner arrays with a large entry that the manifest does not declare."""
+
+    with zipfile.ZipFile(source) as archive:
+        names = archive.namelist()
+        manifest = json.loads(archive.read("manifest.json"))
+        contents = {name: archive.read(name) for name in names if name != "arrays.npz"}
+    table = manifest[manifest_field]
+    arrays = {f"{prefix}{name}": np.zeros(1) for name in table}
+    arrays[large_key] = np.zeros(large_length)
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer, **arrays)
+    arrays_bytes = buffer.getvalue()
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, data in contents.items():
+            if name == "checksums.json":
+                data = json.dumps({"arrays.npz": hashlib.sha256(arrays_bytes).hexdigest()}).encode()
+            archive.writestr(name, data)
+        archive.writestr("arrays.npz", arrays_bytes)
+    return destination
+
+
+def test_inner_npz_bomb_rejected_without_large_allocation(tmp_path):
+    import tracemalloc
+
+    source = save_model(make_model(), tmp_path / "source.rwmodel")
+    with zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        parameter = sorted(manifest["parameters"])[0]
+    bomb = _crafted_npz_archive(
+        source,
+        tmp_path / "bomb.rwmodel",
+        "parameters",
+        "",
+        parameter,
+        5_000_000,
+    )
+    tracemalloc.start()
+    try:
+        with pytest.raises(ModelArchiveError, match="shape mismatch"):
+            load_model(bomb)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 8 * 1024 * 1024, f"loader allocated {peak / 1024 / 1024:.1f} MB"
+
+
+def test_decompressed_size_budget(tmp_path):
+    source = save_model(make_model(), tmp_path / "source.rwmodel")
+    with pytest.raises(ModelArchiveError, match="decompressed"):
+        load_model(source, max_decompressed_bytes=10)
+
+
+def _forged_npy_header(shape: tuple[int, ...], dtype: str = "<f8") -> bytes:
+    """Build a header that declares an array larger than its (absent) data."""
+
+    text = f"{{'descr': {dtype!r}, 'fortran_order': False, 'shape': {shape!r}, }}"
+    padding = (-(10 + len(text) + 1)) % 64
+    text = text + " " * padding + "\n"
+    return b"\x93NUMPY\x01\x00" + len(text).to_bytes(2, "little") + text.encode("latin1")
+
+
+def test_inner_npy_header_bomb_rejected_without_allocation(tmp_path):
+    import tracemalloc
+
+    source = save_model(make_model(), tmp_path / "source.rwmodel")
+    with zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        contents = {name: archive.read(name) for name in archive.namelist()}
+    parameter = sorted(manifest["parameters"])[0]
+    with zipfile.ZipFile(io.BytesIO(contents["arrays.npz"])) as inner:
+        entries = {info.filename: inner.read(info) for info in inner.infolist()}
+    entries[f"{parameter}.npy"] = _forged_npy_header((5_000_000,))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as inner:
+        for name, data in entries.items():
+            inner.writestr(name, data)
+    arrays_bytes = buffer.getvalue()
+    contents["arrays.npz"] = arrays_bytes
+    contents["checksums.json"] = json.dumps(
+        {"arrays.npz": hashlib.sha256(arrays_bytes).hexdigest()}
+    ).encode()
+    forged = tmp_path / "header-bomb.rwmodel"
+    with zipfile.ZipFile(forged, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, data in contents.items():
+            archive.writestr(name, data)
+    tracemalloc.start()
+    try:
+        with pytest.raises(ModelArchiveError, match="shape mismatch"):
+            load_model(forged)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 8 * 1024 * 1024, f"loader allocated {peak / 1024 / 1024:.1f} MB"
+
+
+def test_checkpoint_inner_npz_bomb_rejected_without_large_allocation(tmp_path):
+    import tracemalloc
+
+    source = save_checkpoint(tmp_path / "source.rwcheckpoint", make_model())
+    with zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        parameter = sorted(manifest["model_parameters"])[0]
+    bomb = _crafted_npz_archive(
+        source,
+        tmp_path / "bomb.rwcheckpoint",
+        "model_parameters",
+        "model::",
+        f"model::{parameter}",
+        5_000_000,
+    )
+    tracemalloc.start()
+    try:
+        with pytest.raises(ModelArchiveError, match="shape mismatch"):
+            load_checkpoint(bomb)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 8 * 1024 * 1024, f"loader allocated {peak / 1024 / 1024:.1f} MB"
 
 
 def test_unsupported_model_family(tmp_path):

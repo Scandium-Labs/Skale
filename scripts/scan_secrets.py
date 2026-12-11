@@ -5,6 +5,7 @@ This is a heuristic guard, not a substitute for a dedicated secret scanner.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -20,17 +21,79 @@ PATTERNS = {
 }
 
 
+_EXCLUDED_DIRECTORIES = {
+    ".git",
+    ".hg",
+    ".svn",
+    ".venv",
+    "venv",
+    "build",
+    "dist",
+    "site",
+    "node_modules",
+    "htmlcov",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".hypothesis",
+}
+_SKIPPED_SUFFIXES = {
+    ".png",
+    ".gif",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".ico",
+    ".pdf",
+    ".zip",
+    ".whl",
+    ".npy",
+    ".npz",
+    ".sqlite",
+    ".db",
+    ".ipynb",
+}
+
+
+def _walk_files() -> list[Path]:
+    files: list[Path] = []
+    for root, directories, filenames in os.walk(Path.cwd()):
+        directories[:] = sorted(
+            directory for directory in directories if directory not in _EXCLUDED_DIRECTORIES
+        )
+        files.extend(Path(root) / filename for filename in sorted(filenames))
+    return files
+
+
 def tracked_files() -> list[Path]:
-    result = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True)
-    return [Path(line) for line in result.stdout.splitlines() if line.strip()]
+    """Use ``git ls-files`` when available, otherwise walk the working tree.
+
+    The fallback keeps the check usable from an sdist, a source archive or any
+    other non-git checkout.
+    """
+
+    try:
+        result = subprocess.run(
+            ["git", "ls-files"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (FileNotFoundError, subprocess.CalledProcessError, OSError):
+        return _walk_files()
+    paths = [Path(line) for line in result.stdout.splitlines() if line.strip()]
+    return paths or _walk_files()
 
 
 def main() -> int:
     findings: list[str] = []
     for path in tracked_files():
-        if path.suffix in {".png", ".gif", ".jpg", ".npy", ".npz", ".sqlite", ".ipynb"}:
+        if path.suffix.lower() in _SKIPPED_SUFFIXES:
             continue
         try:
+            if path.stat().st_size > 5_000_000:
+                continue
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue

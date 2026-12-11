@@ -27,6 +27,7 @@ import numpy as np
 from .._version import __version__
 from ..exceptions import ModelArchiveError
 from ..training.checkpoint import Checkpoint
+from ._npz import validate_npz_payload
 
 __all__ = ["save_checkpoint", "load_checkpoint", "CHECKPOINT_SCHEMA_VERSION"]
 
@@ -179,10 +180,67 @@ def _read_archive(path: Path, max_archive_bytes: int, max_entries: int) -> dict[
     return {"manifest": manifest, "arrays_bytes": arrays_bytes}
 
 
-def _load_arrays(arrays_bytes: bytes) -> dict[str, np.ndarray]:
+def _expected_array_table(manifest: dict[str, Any]) -> dict[str, Any]:
+    """Derive the inner-NPZ entry table from the checkpoint manifest."""
+
+    expected: dict[str, Any] = {}
+    model_parameters = manifest.get("model_parameters", {})
+    if not isinstance(model_parameters, dict):
+        raise ModelArchiveError("checkpoint model-parameter table must be a JSON object")
+    for name, record in model_parameters.items():
+        if not isinstance(record, dict):
+            raise ModelArchiveError(f"invalid checkpoint parameter record for {name!r}")
+        expected[f"model::{name}"] = record
+    optimizer_state = manifest.get("optimizer_state", {})
+    if not isinstance(optimizer_state, dict):
+        raise ModelArchiveError("optimizer-state schema must be a JSON object")
+    for key, record in optimizer_state.items():
+        if not isinstance(record, dict):
+            raise ModelArchiveError(f"invalid optimizer-state record for {key!r}")
+        kind = record.get("kind")
+        if kind == "array":
+            expected[f"opt::{key}"] = record
+        elif kind == "list":
+            try:
+                length = int(record.get("length", -1))
+            except (TypeError, ValueError) as exc:
+                raise ModelArchiveError(f"invalid list length for optimizer state {key!r}") from exc
+            shapes = record.get("shapes", [])
+            dtypes = record.get("dtypes", [])
+            if (
+                length < 0
+                or not isinstance(shapes, list)
+                or not isinstance(dtypes, list)
+                or len(shapes) != length
+                or len(dtypes) != length
+            ):
+                raise ModelArchiveError(f"invalid list schema for optimizer state {key!r}")
+            for index in range(length):
+                expected[f"opt::{key}::{index}"] = {
+                    "shape": shapes[index],
+                    "dtype": dtypes[index],
+                }
+        elif kind == "scalar":
+            continue
+        else:
+            raise ModelArchiveError(f"unsupported optimizer-state kind {kind!r}")
+    return expected
+
+
+def _load_arrays(
+    arrays_bytes: bytes,
+    expected: dict[str, Any],
+    max_decompressed_bytes: int,
+) -> dict[str, np.ndarray]:
+    validate_npz_payload(
+        arrays_bytes,
+        expected,
+        max_decompressed_bytes,
+        kind="checkpoint",
+    )
     try:
         with np.load(io.BytesIO(arrays_bytes), allow_pickle=False) as arrays:
-            state = {name: arrays[name].copy() for name in arrays.files}
+            state = {name: arrays[name] for name in arrays.files}
     except (ValueError, OSError) as exc:
         raise ModelArchiveError(f"array data is unreadable: {exc}") from exc
     for name, array in state.items():
@@ -201,12 +259,18 @@ def load_checkpoint(
     optimizer=None,
     max_archive_bytes: int = 200_000_000,
     max_entries: int = 1000,
+    max_decompressed_bytes: int = 1_000_000_000,
 ) -> Checkpoint:
-    """Load a safe checkpoint and optionally restore model/optimizer state."""
+    """Load a safe checkpoint and optionally restore model/optimizer state.
+
+    ``max_decompressed_bytes`` bounds the total uncompressed size of the inner
+    ``arrays.npz`` payload and is checked before NumPy materialises any array.
+    """
 
     payload = _read_archive(Path(path), max_archive_bytes, max_entries)
     manifest = payload["manifest"]
-    arrays = _load_arrays(payload["arrays_bytes"])
+    expected = _expected_array_table(manifest)
+    arrays = _load_arrays(payload["arrays_bytes"], expected, max_decompressed_bytes)
     model_state = {
         name.removeprefix("model::"): array
         for name, array in arrays.items()

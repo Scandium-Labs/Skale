@@ -266,7 +266,7 @@ def test_remote_adapter_retries_and_normalises_errors():
     def flaky(payload, timeout=0.0):
         attempts["count"] += 1
         if attempts["count"] < 3:
-            raise RuntimeError("temporary")
+            raise TimeoutError("temporary")
         return "ok"
 
     adapter = RemoteAdapter("provider", "model", transport=flaky, allow_network=True, max_retries=2)
@@ -274,13 +274,28 @@ def test_remote_adapter_retries_and_normalises_errors():
     assert attempts["count"] == 3
 
     def broken(payload, timeout=0.0):
-        raise RuntimeError("down")
+        raise OSError("down")
 
     failing = RemoteAdapter(
         "provider", "model", transport=broken, allow_network=True, max_retries=1
     )
     with pytest.raises(AdapterError, match="2 attempt"):
         failing.run_case(None, BenchmarkCase(id="r", inputs="x"), 0, 0)
+
+
+def test_remote_adapter_does_not_retry_programming_errors():
+    calls = {"count": 0}
+
+    def broken(payload, timeout=0.0):
+        calls["count"] += 1
+        raise RuntimeError("bad transport implementation")
+
+    adapter = RemoteAdapter(
+        "provider", "model", transport=broken, allow_network=True, max_retries=3
+    )
+    with pytest.raises(AdapterError, match="RuntimeError"):
+        adapter.run_case(None, BenchmarkCase(id="r", inputs="x"), 0, 0)
+    assert calls["count"] == 1
 
 
 def test_remote_adapter_rejects_unsupported_response():

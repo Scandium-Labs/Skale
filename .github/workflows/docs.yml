@@ -1,12 +1,14 @@
 name: docs
 
 on:
-  # Run manually until the repository is public. GitHub Pages for a private
-  # repository needs a paid plan, and an automatic run would add a failing
-  # check on every push. Once the repo is public, add:
-  #   push:
-  #     branches: [main]
-  #     paths: ["docs/**", "mkdocs.yml", "src/**", "pyproject.toml"]
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "src/**"
+      - "pyproject.toml"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:

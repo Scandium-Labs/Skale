@@ -65,10 +65,14 @@ the built metadata now differs in shape as well as value:
 
 ### Artifacts
 
+Checksums of the artifacts built by the release workflow (`verify-and-build`
+job, run `48734663645`). Python builds are not byte-reproducible, so these are
+the authoritative published values.
+
 | Artifact | SHA-256 |
 | --- | --- |
-| `skale_ai-1.0.1-py3-none-any.whl` | `657b06ec689f45101e83a08e8cc3e53a169eb8da853d128230256362761cdfc0` |
-| `skale_ai-1.0.1.tar.gz` | `1bade4787d1b66e642a29b894ff6af53d11bf3a5e0444a74592d22f983a31051` |
+| `skale_ai-1.0.1-py3-none-any.whl` | `255d4b02909059ca5632a1c5fdf2e34884231c0e27af756dfcc8a936a0c14825` |
+| `skale_ai-1.0.1.tar.gz` | `de2aadb29999981ecadb5a976d8dceab5c4e3556291dabb2d33f3ff8b4d29a0f` |
 
 ## Compatibility
 

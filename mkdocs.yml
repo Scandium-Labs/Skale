@@ -1,5 +1,6 @@
 site_name: SKALE — AI Benchmarking & Evaluation
 site_description: SKALE by Scandium Labs — reproducible AI benchmarking, evaluation and research.
+site_url: https://scandium-labs.github.io/Skale/
 repo_url: https://github.com/Scandium-Labs/Skale
 theme:
   name: material

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.2 — Unreleased
+
+### Added
+
+- `tests/public_api/test_release_metadata.py` pins the licence, version and
+  project URLs so the package metadata, the `LICENSE` file and the README can
+  no longer drift apart silently.
+- README CI badge linked to the actual workflow runs, and a disclaimer that
+  SKALE is not affiliated with SKALE Network (`skale.network`).
+- `SECURITY.md` now has an explicit supported-versions table, a private
+  reporting link and a response expectation.
+
+### Changed
+
+- PyPI project URLs now point at the product site and the rendered docs instead
+  of the GitHub README anchor, and add Changelog, Bug Tracker and Security.
+  `docs_url` and `bugtrack_url` were previously empty on PyPI.
+- Added author and maintainer contact emails so the metadata is not anonymous.
+
 ## 1.0.1 — Relicensed to Apache-2.0
 
 ### Changed

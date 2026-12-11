@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skale.ai"
-version = "1.0.1"
+version = "1.0.2"
 description = "SKALE by Scandium Labs: a Python library for reproducible AI benchmarking, evaluation and research."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "Shamique Khan" }]
+authors = [{ name = "Shamique Khan", email = "team@scandium-labs.com" }]
+maintainers = [{ name = "Scandium Labs", email = "team@scandium-labs.com" }]
 keywords = [
     "machine-learning",
     "research",
@@ -62,8 +63,12 @@ rw = "research_workbench.cli.main:app"
 skale = "research_workbench.cli.main:app"
 
 [project.urls]
-Homepage = "https://github.com/Scandium-Labs/Skale"
-Documentation = "https://github.com/Scandium-Labs/Skale#readme"
+Homepage = "https://scandium-labs.com/skale"
+Documentation = "https://scandium-labs.com/skale-docs"
+Repository = "https://github.com/Scandium-Labs/Skale"
+Changelog = "https://github.com/Scandium-Labs/Skale/blob/main/CHANGELOG.md"
+"Bug Tracker" = "https://github.com/Scandium-Labs/Skale/issues"
+Security = "https://github.com/Scandium-Labs/Skale/blob/main/SECURITY.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

@@ -1,8 +1,16 @@
 # SKALE
 
+[![tests](https://github.com/Scandium-Labs/Skale/actions/workflows/tests.yml/badge.svg)](https://github.com/Scandium-Labs/Skale/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/skale.ai.svg)](https://pypi.org/project/skale.ai/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+
 **AI Benchmarking & Evaluation Library by Scandium Labs**
 
 A transparent, from-scratch research environment for **understanding, implementing, benchmarking, evaluating, and diagnosing** machine learning models.
+
+> **Not affiliated with SKALE Network** (`skale.network`), the blockchain project.
+> This SKALE is an ML benchmarking and evaluation library from Scandium Labs.
 
 > Distribution: `skale.ai` · Import: `skale` · CLI: `skale` (and the historical `rw` alias).
 > The `research_workbench` namespace remains available as a 1.x compatibility shim.

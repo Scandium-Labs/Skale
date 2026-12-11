@@ -5,19 +5,29 @@ certification or assurance system.
 
 ## Supported versions
 
-Security fixes are provided for the current 1.x release line. Pre-release
-snapshots and forks are not supported.
+| Version | Supported | Notes |
+| --- | --- | --- |
+| 1.0.x | ✅ | Current stable line; receives security fixes |
+| < 1.0 | ❌ | Pre-release snapshots, unsupported |
+
+Security fixes are provided for the current 1.x release line only. Pre-release
+snapshots, forks and modified distributions are not supported.
 
 ## Reporting a vulnerability
 
-Do not open a public issue for a suspected vulnerability. Contact the
-maintainers at Scandium Labs through the repository's private security advisory
-channel and include:
+Do not open a public issue for a suspected vulnerability. Report it privately at
+<https://github.com/Scandium-Labs/Skale/security/advisories/new> (GitHub private
+vulnerability reporting), or email `team@scandium-labs.com` if you cannot use
+GitHub. Include:
 
 - affected version and commit;
 - a minimal reproduction;
 - impact and affected interface;
 - whether untrusted archives, datasets or model providers are involved.
+
+We aim to acknowledge a report within five business days and to agree a
+disclosure timeline with you before publishing details. Credit is given in the
+advisory unless you prefer otherwise.
 
 ## In scope
 

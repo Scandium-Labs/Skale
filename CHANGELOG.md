@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.3 — 2026-12-12
+
 ### Added
 
 - Generated API reference built with mkdocstrings (`docs/reference.md`), covering

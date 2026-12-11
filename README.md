@@ -22,7 +22,7 @@ SKALE implements machine learning from scratch and leaves the internals visible,
 > Distribution: `skale.ai` · Import: `skale` · CLI: `skale` (and the historical `rw` alias).
 > The `research_workbench` namespace remains available as a 1.x compatibility shim.
 
-**Current release: 1.0.2.** SKALE gives you versioned benchmark protocols, model adapters that declare what they can do, and per-case evidence for every run. The Streamlit dashboard is optional.
+**Current release: 1.0.3.** SKALE gives you versioned benchmark protocols, model adapters that declare what they can do, and per-case evidence for every run. The Streamlit dashboard is optional.
 
 You can follow a computation from the arithmetic up. The calculus, the graph, the gradients, the loss curve, the errors and the evidence behind each diagnostic are readable code rather than a framework call.
 

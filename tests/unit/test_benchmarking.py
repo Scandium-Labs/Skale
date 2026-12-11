@@ -22,7 +22,9 @@ class SlowEstimator:
         self.buffer = np.zeros(1)
 
     def fit(self, X, y):
-        time.sleep(0.02)
+        deadline = time.perf_counter() + 0.01
+        while time.perf_counter() < deadline:
+            pass
         self.mean_ = float(np.mean(y))
         self.buffer = np.zeros(20_000)
         return self

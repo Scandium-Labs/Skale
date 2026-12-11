@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a change to SKALE
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+      description: Describe the situation where SKALE does not do what you need.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What the API or behaviour would look like. Include a small example if you can.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead
+      description: Existing workarounds, or why they were not enough.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require bundling a benchmark dataset or model weights.
+        - label: This keeps the core install free of optional frameworks.

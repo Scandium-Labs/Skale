@@ -1,4 +1,4 @@
-# GUIDE — Engineering blueprint
+# GUIDE: Engineering blueprint
 
 This document is the build guide for the **AI Research and Experimentation Workbench**. It records the product vision, the architecture, the implementation decisions already made, and the work that remains. The README explains *how to use* the library; this file explains *how it is built and extended*.
 
@@ -10,12 +10,12 @@ A Python library that lets a researcher move from a mathematical question to a r
 
 The workflow:
 
-1. **Learn** — mathematical definitions, derivations, assumptions.
-2. **Implement** — algorithms and components written from scratch.
-3. **Visualise** — functions, hyperplanes, activations, gradients, 3-D surfaces, animations.
-4. **Experiment** — architecture, hyperparameters, datasets, ablations.
-5. **Evaluate and diagnose** — metrics, benchmarks, error analysis, evidence-based findings.
-6. **Improve** — ranked experiment proposals, verified by re-running.
+1. **Learn**: mathematical definitions, derivations, assumptions.
+2. **Implement**: algorithms and components written from scratch.
+3. **Visualise**: functions, hyperplanes, activations, gradients, 3-D surfaces, animations.
+4. **Experiment**: architecture, hyperparameters, datasets, ablations.
+5. **Evaluate and diagnose**: metrics, benchmarks, error analysis, evidence-based findings.
+6. **Improve**: ranked experiment proposals, verified by re-running.
 
 The finished system should answer:
 
@@ -49,15 +49,15 @@ The finished system should answer:
 ## 3. Technology
 
 - Python 3.11+
-- NumPy — arrays and the entire from-scratch engine
-- SciPy — reference statistics and optional tests
-- Pandas — CSV loading
-- Matplotlib — static 2-D/3-D and animations
-- Plotly — interactive 3-D surfaces
-- Pydantic — configuration schema support (available; core config is a dataclass)
-- SQLite (stdlib) — experiment registry
-- Typer — CLI
-- pytest — testing, including finite-difference gradient checks
+- NumPy: arrays and the entire from-scratch engine
+- SciPy: reference statistics and optional tests
+- Pandas: CSV loading
+- Matplotlib: static 2-D/3-D and animations
+- Plotly: interactive 3-D surfaces
+- Pydantic: configuration schema support (available; core config is a dataclass)
+- SQLite (stdlib): experiment registry
+- Typer: CLI
+- pytest: testing, including finite-difference gradient checks
 
 Optional: scikit-learn (reference comparisons), PyTorch (reference comparisons), Streamlit (future dashboard), Pillow/ffmpeg (animation export).
 
@@ -141,7 +141,7 @@ src/research_workbench/
 
 ## 6. Implementation status
 
-### Phase 1 — Foundation ✅
+### Phase 1: Foundation
 
 - Installable package (`pyproject.toml`, editable install).
 - Numerical utilities with edge-case tests.
@@ -149,7 +149,7 @@ src/research_workbench/
 - 2-D plotting with derivative/tangent support.
 - Unit + numerical tests.
 
-### Phase 2 — Classical ML ✅
+### Phase 2: Classical ML
 
 - Linear regression: closed form, gradient descent, ridge.
 - Logistic regression: stable sigmoid, BCE, class weights, threshold.
@@ -158,14 +158,14 @@ src/research_workbench/
 - Classification/regression/clustering metrics.
 - Decision-boundary and regression-fit plots.
 
-### Phase 3 — Optimisation and 3-D ✅
+### Phase 3: Optimisation and 3-D
 
 - SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adam, AdamW.
 - Quadratic/Rosenbrock/saddle/Beale/Rastrigin objectives.
 - Interactive Plotly surfaces and contours.
 - Matplotlib optimisation animation from recorded paths.
 
-### Phase 4 — Neural network engine ✅
+### Phase 4: Neural network engine
 
 - `Tensor` with reverse-mode autograd, broadcasting-correct gradients.
 - `Parameter`, `Module`, `Sequential`.
@@ -176,7 +176,7 @@ src/research_workbench/
 - Architecture summaries and diagrams.
 - Finite-difference gradient verification.
 
-### Phase 5 — Training and evaluation ✅
+### Phase 5: Training and evaluation
 
 - Mini-batch trainer with gradient clipping and full history.
 - Callbacks, early stopping with best-weight restoration.
@@ -184,14 +184,14 @@ src/research_workbench/
 - Classification, regression, clustering, calibration metrics.
 - Diagnostics engine with 12 rules and ranked recommendations.
 
-### Phase 6 — Experiment management ✅
+### Phase 6: Experiment management
 
 - SQLite registry, comparison, best-run query.
 - Dataset hashing, environment snapshots, reproducibility caveats.
 - Ablation grid + runner.
 - Markdown/HTML/JSON reports.
 
-### Phase 7 — AI assistant ✅
+### Phase 7: AI assistant
 
 - `AIProvider` interface; OpenAI-compatible and Ollama adapters (stdlib HTTP).
 - Offline explanation library.
@@ -199,14 +199,14 @@ src/research_workbench/
 - Evidence-grounded prompts with explicit safety rules.
 - Proposal-only recommendations.
 
-### Phase 8 — Product interface ✅ MVP
+### Phase 8: Product interface MVP
 
 - Optional Streamlit Lab in `app/`, calling a typed facade.
 - Math Explorer, Optimisation Lab, Model Studio, Diagnosis Lab, Experiment Compare, Assistant.
 - AppTest coverage for all pages and a full Model Studio run.
 - Remaining: cancellation, job queue, authentication, architecture editor.
 
-### Later modules ⬜
+### Later modules
 
 - CNN/RNN/attention layers.
 - Reinforcement learning.

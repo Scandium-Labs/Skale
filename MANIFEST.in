@@ -1,4 +1,6 @@
 include CHANGELOG.md
+include CODE_OF_CONDUCT.md
+include CONTRIBUTING.md
 include ATTRIBUTION.md
 include LICENSE
 include README.md

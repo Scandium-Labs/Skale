@@ -57,6 +57,7 @@ nav:
   - AI assistant: assistant.md
   - Security and privacy: security-and-privacy.md
   - API reference: api.md
+  - Generated API reference: reference.md
   - Product positioning: product-positioning.md
   - Public API inventory: api/public_api.md
   - Troubleshooting: troubleshooting.md
@@ -73,56 +74,19 @@ nav:
       - Add a visualiser: extending/add-a-visualizer.md
       - Add an assistant provider: extending/add-an-assistant-provider.md
   - Release process: release-process.md
-  - Release evidence:
-      - Baseline: release-evidence/baseline.md
-      - Milestone 1 hardening: release-evidence/milestone-1.md
-      - Milestone 2 observability: release-evidence/milestone-2.md
-      - Milestone 3 interactive lab: release-evidence/milestone-3.md
-      - Release 0.2.0: release-evidence/release-0.2.md
-      - 0.3.0 baseline: release-evidence/0.3-baseline.md
-      - Release 0.3.0: release-evidence/release-0.3.md
-      - Release 0.4.0: release-evidence/release-0.4.md
-      - 0.4.0 baseline: release-evidence/0.4-baseline.md
-      - Release 0.5.0: release-evidence/release-0.5.md
-      - 0.5.0 baseline: release-evidence/0.5-baseline.md
-      - Release 0.7.0: release-evidence/release-0.7.md
-      - 0.7.0 baseline: release-evidence/0.7-baseline.md
-      - Release 0.8.0: release-evidence/release-0.8.md
-      - 0.8.0 baseline: release-evidence/0.8-baseline.md
-      - Release 1.0.0: release-evidence/release-1.0.md
-      - 1.0.0 baseline: release-evidence/1.0-baseline.md
-      - Release 1.1.0: release-evidence/release-1.1.md
-      - 1.1.0 baseline: release-evidence/1.1-baseline.md
-      - Release 1.2.0: release-evidence/release-1.2.md
-      - 1.2.0 baseline: release-evidence/1.2-baseline.md
-      - Release 1.3.0: release-evidence/release-1.3.md
-      - 1.3.0 baseline: release-evidence/1.3-baseline.md
-      - Release 1.4.0: release-evidence/release-1.4.md
-      - 1.4.0 baseline: release-evidence/1.4-baseline.md
-      - Release 1.5.0: release-evidence/release-1.5.md
-      - 1.5.0 baseline: release-evidence/1.5-baseline.md
-      - Release 1.6.0: release-evidence/release-1.6.md
-      - Release 1.7.0: release-evidence/release-1.7.md
-      - 1.7.0 baseline: release-evidence/1.7-baseline.md
-      - Release 1.8.0: release-evidence/release-1.8.md
-      - 1.8.0 baseline: release-evidence/1.8-baseline.md
-      - Release 1.9.0: release-evidence/release-1.9.md
-      - 1.9.0 baseline: release-evidence/1.9-baseline.md
-      - Release 1.10.0: release-evidence/release-1.10.md
-      - Release 1.11.0: release-evidence/release-1.11.md
-      - Release 1.12.0: release-evidence/release-1.12.md
-      - Release 1.13.0: release-evidence/release-1.13.md
-      - Release 1.0.0: release-evidence/release-1.0.0.md
-      - Post-release verification 1.0.0: release-evidence/post-release-1.0.0.md
-      - Pre-release baseline: release-evidence/pre-release-baseline.md
-      - Pre-release test matrix: release-evidence/pre-release-test-matrix.md
-      - Pre-release architecture/API audit: release-evidence/pre-release-architecture-api-audit.md
-      - Pre-release security audit: security/pre-release-security-audit.md
-      - Pre-release documentation audit: release-evidence/pre-release-documentation-audit.md
-      - Pre-release external-user dry run: release-evidence/pre-release-external-review.md
-      - Correctness matrix: release-evidence/correctness-matrix-1.7.md
-      - Completion audit: release-evidence/completion-audit.md
-      - 1.6.0 baseline: release-evidence/1.6-baseline.md
+  - Changelog: https://github.com/Scandium-Labs/Skale/blob/main/CHANGELOG.md
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            show_source: false
+            show_root_heading: true
+            members_order: source
+            docstring_style: numpy
+            allow_inspection: true
+
 markdown_extensions:
   - admonition
   - pymdownx.superfences

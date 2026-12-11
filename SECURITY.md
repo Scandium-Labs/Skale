@@ -7,8 +7,8 @@ certification or assurance system.
 
 | Version | Supported | Notes |
 | --- | --- | --- |
-| 1.0.x | ✅ | Current stable line; receives security fixes |
-| < 1.0 | ❌ | Pre-release snapshots, unsupported |
+| 1.0.x | Yes | Current stable line; receives security fixes |
+| < 1.0 | No | Pre-release snapshots, unsupported |
 
 Security fixes are provided for the current 1.x release line only. Pre-release
 snapshots, forks and modified distributions are not supported.

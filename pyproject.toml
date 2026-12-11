@@ -52,7 +52,7 @@ dev = [
     "mkdocs>=1.5",
     "mkdocs-material>=9",
 ]
-docs = ["mkdocs>=1.5", "mkdocs-material>=9"]
+docs = ["mkdocs>=1.5", "mkdocs-material>=9", "mkdocstrings[python]>=0.24"]
 visualization = ["matplotlib>=3.7", "plotly>=5.0"]
 dashboard = ["streamlit>=1.30"]
 reference = ["scikit-learn>=1.3", "torch>=2.0"]

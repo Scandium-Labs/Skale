@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a reproducible problem with SKALE
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security problems here. Follow SECURITY.md instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The observed result and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: A short script that fails. Include the exact command you ran.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Traceback
+      description: The full error output, if there is one.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: SKALE version
+      description: Output of `python -c "import skale; print(skale.__version__)"`.
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and operating system
+      placeholder: 3.12.4 on Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: How you installed it
+      placeholder: pip install skale.ai / editable install from main

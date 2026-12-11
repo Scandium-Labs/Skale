@@ -97,6 +97,8 @@ comparison = results.statistical_compare(
     metrics=["accuracy"],
     alpha=0.05,
     correction="holm",
+    family="all",
+    variance_correction="auto",
 )
 print(comparison["accuracy"].summary())
 
@@ -106,25 +108,60 @@ results.report("benchmark.html", baseline_model="logistic-fast")
 What is computed for each candidate:
 
 - mean paired difference (candidate − baseline);
-- bootstrap percentile confidence interval for that difference;
+- a paired t interval below 30 pairs, and a BCa bootstrap interval otherwise;
 - paired t-test p-value;
 - paired effect size `d_z = mean(difference) / std(difference)`;
-- Holm–Bonferroni adjusted p-value across candidates within the same metric.
+- Nadeau–Bengio corrected variance when the benchmark resamples or uses k-fold
+  splits (enabled automatically by `variance_correction="auto"`);
+- Holm–Bonferroni adjusted p-value across the full metric × candidate family by
+  default (`family="all"`), or within each metric (`family="metric"`).
 
 Requirements and limits:
 
 - models must share the same seed schedule; comparisons are matched by seed;
-- at least two paired runs are required;
+- seeds must be unique within a model; duplicate seeds are rejected;
+- at least two paired runs are required; intervals below 10 pairs are flagged;
 - small repetition counts give wide intervals and unstable p-values;
-- correction is applied within one metric, not across unrelated metrics;
+- with a fixed split, intervals describe seed variance only, not test-set
+  sampling variance; use `split_strategy="resample"` or `"kfold"` to include
+  split variation;
+- zero-variance comparisons are marked uninformative rather than reported as
+  definitive;
 - statistical significance is **not** practical importance;
 - test data must not be reused for model selection.
+
+## Splitting strategies
+
+`Benchmark` accepts `split_strategy="fixed"`, `"resample"` or `"kfold"` and an
+explicit `task="classification" | "regression"`. `fixed` is the default and
+reuses one split for every repetition. `resample` draws a new train/test split
+per repetition; `kfold` cycles through folds, reshuffling after each cycle.
+
+```python
+benchmark = Benchmark(
+    dataset=dataset,
+    models=models,
+    repetitions=10,
+    split_strategy="resample",
+    task="classification",
+    on_metric_error="raise",
+)
+```
+
+All models see the same split for a given repetition, so seed pairing remains
+valid. `on_metric_error="raise"` is the default; use `"nan"` only when a metric
+is allowed to fail for some models, and note that the failed value is excluded
+from comparisons.
 
 ## Timing distributions
 
 `results.timing_summary()` reports mean, median and p95 for fitting and inference,
 plus mean peak memory where measured. The text report shows median and p95 rather
 than a single wall-clock number. Timing remains sensitive to machine load.
+
+Memory is measured in a separate, untimed pass, so `measure_memory=True` (the
+default) does not inflate the reported fit time. Disable it when memory numbers
+are not needed and a second fit would be expensive.
 
 ## Protocol metadata
 
@@ -135,13 +172,16 @@ Every result stores:
 - seed, repetitions and warm-up policy;
 - metric callable names;
 - environment snapshot (Python, libraries, platform, GPU availability);
-- the fact that one split is reused by every model.
+- the task, split strategy, number of folds and whether the split was reused
+  across repetitions;
+- per-run train and test sizes.
 
 ## Versioned benchmark protocols (1.13.0)
 
-The `Benchmark` runner compares models on one fixed split. For research
-benchmarks that need versioned protocols, per-case evidence and checksummed
-artifacts, use the suite layer:
+The `Benchmark` runner compares models on a shared split for each repetition:
+fixed by default, optionally resampled or k-fold. For research benchmarks that
+need versioned protocols, per-case evidence and checksummed artifacts, use the
+suite layer:
 
 ```python
 from skale.benchmarking import (

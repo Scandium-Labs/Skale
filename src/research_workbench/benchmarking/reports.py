@@ -10,13 +10,19 @@ __all__ = ["render_markdown", "render_html"]
 def render_markdown(results, statistical=None) -> str:
     aggregate = results.aggregate()
     models = sorted(aggregate)
+    split_strategy = results.protocol.get("split_strategy", "fixed")
+    split_text = {
+        "fixed": "One split reused by every model and repetition (seed variance only)",
+        "resample": "A new split for every repetition, shared by all models",
+        "kfold": "Repeated k-fold splits, shared by all models",
+    }.get(split_strategy, f"Split strategy: {split_strategy}")
     lines = [
         f"# Benchmark report: {results.dataset_name}",
         "",
         f"- Repetitions: {results.repetitions}",
         f"- Train samples: {results.protocol.get('n_train')}",
         f"- Test samples: {results.protocol.get('n_test')}",
-        "- Split reused by every model and repetition",
+        f"- {split_text}",
         "",
         "| Model | " + " | ".join(results.metric_names) + " |",
         "|---|" + "---|" * len(results.metric_names),
@@ -58,9 +64,13 @@ def render_markdown(results, statistical=None) -> str:
                     f"{row.p_value:.4g} | {row.adjusted_p_value:.4g} | "
                     f"{row.effect_size:+.2f} | {'yes' if row.significant else 'no'} |"
                 )
+        family = next(iter(statistical.values())).family if statistical else "all"
+        family_text = (
+            "across all metrics and candidates" if family == "all" else "within each metric"
+        )
         lines += [
             "",
-            "Paired by seed; Holm–Bonferroni correction applied within each metric. "
+            f"Paired by seed; Holm–Bonferroni correction applied {family_text}. "
             "Significance is not a claim of practical importance.",
         ]
 

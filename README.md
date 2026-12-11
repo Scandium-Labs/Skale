@@ -46,7 +46,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **Evaluation** | yes | Typed metrics with input semantics; cross-validation, nested CV, thresholds, calibration |
 | **Interpretability & robustness** | yes | Permutation importance, partial dependence, Integrated Gradients, noise/missing-value robustness, distribution shift |
 | **RL foundations** | yes | Grid world, value/policy iteration, Q-learning, SARSA |
-| **Benchmarking** | yes | Shared-split protocol, paired seed comparisons, bootstrap CIs, effect sizes, Holm correction, timing percentiles |
+| **Benchmarking** | yes | Fixed/resampled/k-fold protocols, paired seed comparisons, t and BCa intervals, effect sizes, family-wide Holm correction, timing percentiles |
 | **Diagnostics** | yes | 12 evidence-based rules, severity/confidence, limitations, ranked experiment proposals |
 | **Experiments** | yes | Manifest schema, split hashes, artifacts, registry, ablation/grid/random search |
 | **AI assistant** | yes | Read-only context, validated structured explanations, offline by default, never executes code |
@@ -175,20 +175,31 @@ print(report.report.summary())
 ```python
 from skale.benchmarking import Benchmark
 from skale.data import make_blobs
-from skale.models import LogisticRegression
+from skale.models import RandomForestClassifier
 
 results = Benchmark(
     dataset=make_blobs(n_samples=300, centers=2, seed=3),
     models=[
-        ("lr-0.5", lambda: LogisticRegression(learning_rate=0.5, epochs=300)),
-        ("lr-0.05", lambda: LogisticRegression(learning_rate=0.05, epochs=300)),
+        ("rf-50", lambda seed: RandomForestClassifier(n_estimators=50, seed=seed)),
+        ("rf-200", lambda seed: RandomForestClassifier(n_estimators=200, seed=seed)),
     ],
-    repetitions=3,
+    repetitions=5,
+    task="classification",
+    split_strategy="resample",
 ).run()
 
 print(results.compare())
 results.report("benchmark_report.html")
 ```
+
+Benchmark limitations: with the default `split_strategy="fixed"`, every repetition
+reuses one train/test split, so intervals describe seed variance only.
+Deterministic models can produce identical runs; the results are then marked
+seed-insensitive and a zero-variance comparison is reported as uninformative.
+Use `split_strategy="resample"` or `"kfold"` to include split variation, update
+the model factories to accept `seed`, and declare `task=...` explicitly. A
+benchmark score never certifies safety, alignment, security or general
+capability.
 
 ### 6. Optional AI assistant (works offline)
 

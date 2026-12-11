@@ -2,12 +2,32 @@
 
 from __future__ import annotations
 
+import time
+import tracemalloc
+
 import numpy as np
 import pytest
 
 from research_workbench.benchmarking import Benchmark, default_metrics
 from research_workbench.data import make_blobs, make_regression
 from research_workbench.models import LinearRegression, LogisticRegression
+
+
+class SlowEstimator:
+    """Small estimator with a measurable fit time and a memory allocation."""
+
+    def __init__(self) -> None:
+        self.mean_ = 0.0
+        self.buffer = np.zeros(1)
+
+    def fit(self, X, y):
+        time.sleep(0.02)
+        self.mean_ = float(np.mean(y))
+        self.buffer = np.zeros(20_000)
+        return self
+
+    def predict(self, X):
+        return np.full(len(X), self.mean_)
 
 
 def test_default_metrics_detects_task_type():
@@ -58,6 +78,161 @@ def test_benchmark_reports_are_written(tmp_path):
     assert html_path.exists() and "<html" in html_path.read_text()
     assert md_path.exists() and "Benchmark report" in md_path.read_text()
     assert results.to_dict()["repetitions"] == 1
+
+
+def test_timed_fit_is_not_traced(monkeypatch):
+    dataset = make_regression(n_samples=40, n_features=2, noise=0.1, seed=0)
+    benchmark = Benchmark(
+        dataset=dataset,
+        models=[("slow", lambda: SlowEstimator())],
+        repetitions=1,
+        measure_memory=True,
+    )
+
+    def fail_start():
+        raise AssertionError("tracemalloc must not run during the timed fit")
+
+    monkeypatch.setattr(tracemalloc, "start", fail_start)
+    benchmark._fit_once(lambda: SlowEstimator(), benchmark.seed)
+
+
+def test_memory_measurement_does_not_inflate_timings():
+    dataset = make_regression(n_samples=60, n_features=2, noise=0.1, seed=0)
+    common = {
+        "dataset": dataset,
+        "models": [("slow", lambda: SlowEstimator())],
+        "repetitions": 2,
+        "warmup": 0,
+    }
+    untraced = Benchmark(**common, measure_memory=False).run()
+    traced = Benchmark(**common, measure_memory=True).run()
+
+    untraced_median = float(np.median([run.train_seconds for run in untraced.runs]))
+    traced_median = float(np.median([run.train_seconds for run in traced.runs]))
+    ratio = traced_median / untraced_median
+    assert 0.8 <= ratio <= 1.2, (untraced_median, traced_median)
+    assert all(run.peak_memory_mb is None for run in untraced.runs)
+    assert all(run.peak_memory_mb is not None for run in traced.runs)
+
+
+def test_resample_split_changes_across_repetitions():
+    from research_workbench.experiments.reproducibility import dataset_hash
+
+    dataset = make_regression(n_samples=80, n_features=2, noise=0.1, seed=0)
+    benchmark = Benchmark(
+        dataset=dataset,
+        models=[("linear", lambda: LinearRegression())],
+        repetitions=2,
+        split_strategy="resample",
+        task="regression",
+        measure_memory=False,
+    )
+    first = benchmark._split_for(0)
+    second = benchmark._split_for(1)
+    assert dataset_hash(first[1].X, first[1].y) != dataset_hash(second[1].X, second[1].y)
+    results = benchmark.run()
+    assert results.protocol["split_strategy"] == "resample"
+    assert results.protocol["split_reused_across_repetitions"] is False
+
+
+def test_kfold_split_uses_each_fold():
+    dataset = make_regression(n_samples=60, n_features=2, noise=0.1, seed=0)
+    benchmark = Benchmark(
+        dataset=dataset,
+        models=[("linear", lambda: LinearRegression())],
+        repetitions=3,
+        split_strategy="kfold",
+        n_splits=3,
+        task="regression",
+        measure_memory=False,
+    )
+    hashes = {
+        tuple(sorted(benchmark._split_for(index)[1].X[:, 0].round(8).tolist()))
+        for index in range(3)
+    }
+    assert len(hashes) == 3
+    assert benchmark.run().protocol["n_splits"] == 3
+
+
+def test_metric_failures_raise_by_default(tmp_path):
+    dataset = make_regression(n_samples=40, n_features=2, noise=0.1, seed=0)
+
+    def broken_metric(y_true, y_pred):
+        raise RuntimeError("metric exploded")
+
+    benchmark = Benchmark(
+        dataset=dataset,
+        models=[("linear", lambda: LinearRegression())],
+        metrics={"broken": broken_metric},
+        repetitions=1,
+        task="regression",
+        measure_memory=False,
+    )
+    with pytest.raises(RuntimeError, match="metric exploded"):
+        benchmark.run()
+
+    tolerant = Benchmark(
+        dataset=dataset,
+        models=[("linear", lambda: LinearRegression())],
+        metrics={"broken": broken_metric},
+        repetitions=1,
+        task="regression",
+        measure_memory=False,
+        on_metric_error="nan",
+    )
+    with pytest.warns(RuntimeWarning, match="metric broken failed"):
+        results = tolerant.run()
+    assert np.isnan(results.runs[0].metrics["broken"])
+
+
+def test_task_can_be_declared_explicitly():
+    dataset = make_regression(n_samples=50, n_features=2, noise=0.1, seed=0)
+    benchmark = Benchmark(
+        dataset=dataset,
+        models=[("linear", lambda: LinearRegression())],
+        repetitions=1,
+        task="regression",
+        measure_memory=False,
+    )
+    assert benchmark.task == "regression"
+    assert benchmark.run().protocol["task"] == "regression"
+
+
+class SeedAwareEstimator:
+    def __init__(self, seed: int = 0) -> None:
+        self.seed = seed
+
+    def fit(self, X, y):
+        self.mean_ = float(np.mean(y))
+        self.offset_ = float(np.random.default_rng(self.seed).normal(scale=1e-6))
+        return self
+
+    def predict(self, X):
+        return np.full(len(X), self.mean_ + self.offset_)
+
+
+def test_seed_ignoring_factory_warns_and_is_recorded():
+    dataset = make_regression(n_samples=40, n_features=2, noise=0.1, seed=0)
+    benchmark = Benchmark(
+        dataset=dataset,
+        models=[("fixed", lambda: SeedAwareEstimator(seed=7))],
+        repetitions=2,
+        task="regression",
+        measure_memory=False,
+    )
+    with pytest.warns(RuntimeWarning, match="does not accept a seed"):
+        results = benchmark.run()
+    assert results.protocol["seed_sensitive"]["fixed"] is False
+    assert "Seed-insensitive models" in results.compare()
+
+    aware = Benchmark(
+        dataset=dataset,
+        models=[("aware", SeedAwareEstimator)],
+        repetitions=2,
+        task="regression",
+        measure_memory=False,
+    ).run()
+    assert aware.protocol["seed_sensitive"]["aware"] is True
 
 
 def test_benchmark_requires_target():

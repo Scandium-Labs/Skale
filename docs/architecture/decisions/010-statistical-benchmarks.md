@@ -33,3 +33,17 @@ control for multiple model comparisons.
   comparison.
 - Future work may add permutation tests or nested cross-validation, but only with
   explicit assumptions.
+
+## Amendment (1.1.0)
+
+The interval method and correction family have been revised:
+
+- paired t intervals replace percentile bootstrap intervals below 30 pairs,
+  where the bootstrap is poorly calibrated; larger samples use BCa bootstrap;
+- resampled and k-fold protocols apply the Nadeau–Bengio corrected variance;
+- Holm correction defaults to the full metric × candidate family, with
+  `family="metric"` available for the original per-metric behaviour;
+- fixed, resampled and k-fold splits are explicit; fixed-split results state
+  that intervals describe seed variance only;
+- duplicate seeds are rejected and zero-variance comparisons are flagged as
+  uninformative.

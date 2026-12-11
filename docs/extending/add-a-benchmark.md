@@ -1,6 +1,6 @@
 # Add a benchmark
 
-A benchmark is a declared protocol, not just a loop over models. Record the
+A benchmark declares a protocol that every run must follow, so models are compared on the same terms. Record the
 dataset, split, seeds, repetitions, metric definitions, timing boundaries and
 limitations.
 

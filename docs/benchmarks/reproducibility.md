@@ -1,6 +1,6 @@
 # Benchmark reproducibility
 
-Reproducibility is a property of the whole run, not just the model.
+Reproducibility depends on the whole run: the data, the split, the seed and the environment as well as the model.
 
 ## Recorded by `run_suite`
 

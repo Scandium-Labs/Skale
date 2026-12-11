@@ -22,7 +22,7 @@ control for multiple model comparisons.
    - Holm–Bonferroni adjusted p-value within each metric.
 3. At least two paired runs are required.
 4. Test data is never used for model selection.
-5. Timing reports median and p95, not only the mean.
+5. Timing reports the median and p95 as well as the mean.
 6. Reports state that statistical significance is not practical importance.
 
 ## Consequences

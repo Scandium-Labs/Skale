@@ -7,7 +7,7 @@
 
 **AI Benchmarking & Evaluation Library by Scandium Labs**
 
-A transparent, from-scratch research environment for **understanding, implementing, benchmarking, evaluating, and diagnosing** machine learning models.
+SKALE implements machine learning from scratch and leaves the internals visible, so you can inspect how a model trains, why it fails, and what the evidence supports.
 
 > **Not affiliated with SKALE Network** (`skale.network`), the blockchain project.
 > This SKALE is an ML benchmarking and evaluation library from Scandium Labs.
@@ -15,9 +15,9 @@ A transparent, from-scratch research environment for **understanding, implementi
 > Distribution: `skale.ai` · Import: `skale` · CLI: `skale` (and the historical `rw` alias).
 > The `research_workbench` namespace remains available as a 1.x compatibility shim.
 
-**Current release: 1.0.1** — SKALE benchmarking and evaluation library with versioned benchmark protocols, capability-aware model adapters, per-case evidence, research protocols, attribution, robustness and safe model archives. The dashboard is an optional demonstration client; the library does not require it.
+**Current release: 1.0.1.** SKALE gives you versioned benchmark protocols, model adapters that declare what they can do, and per-case evidence for every run. The Streamlit dashboard is optional.
 
-Most libraries make it easy to call `fit()` and hide everything that happened inside. This project does the opposite: the mathematics, the computation graph, the gradients, the loss landscape, the errors, and the evidence for every recommendation are all inspectable.
+You can follow a computation from the arithmetic up. The calculus, the graph, the gradients, the loss curve, the errors and the evidence behind each diagnostic are readable code rather than a framework call.
 
 ```
 Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Improve
@@ -47,7 +47,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **CLI** | ✅ | `rw version / doctor / explain / diagnose / demo / benchmark` |
 | **Research interface** | ✅ MVP | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
-The test suite includes finite-difference gradient checks for every tensor operation and loss, hand-derived optimiser updates, property-based shape invariants, benchmark lifecycle and adapter contract tests, optional scikit-learn reference comparisons, and explicit target-shape regression tests.
+The test suite checks every tensor operation and loss against central finite differences, verifies the optimiser updates by hand, and covers shape invariants, the benchmark lifecycle, adapter contracts and optional scikit-learn comparisons.
 
 ### Scope boundaries
 
@@ -82,7 +82,7 @@ pytest
 skale version
 ```
 
-Python 3.11+ is required. Core dependencies are NumPy, SciPy, Pandas and Typer. Matplotlib/Plotly live in the `visualization` extra, Streamlit in the `dashboard` extra, and scikit-learn/PyTorch are optional reference implementations used only in comparison tests — never as substitutes for the from-scratch code.
+Python 3.11+ is required. Core dependencies are NumPy, SciPy, Pandas and Typer. Matplotlib and Plotly live in the `visualization` extra, Streamlit in `dashboard`, and scikit-learn and PyTorch are optional references used in comparison tests. The core algorithms do not call them.
 
 ---
 
@@ -208,7 +208,7 @@ rw demo --output outputs/demo --epochs 80
 rw benchmark --repetitions 3
 ```
 
-`rw demo` runs the complete workflow — synthetic data, train/validation/test splits, MLP training, evaluation, diagnostics, experiment registry, and an HTML report — in a few seconds.
+`rw demo` runs a full workflow in a few seconds: synthetic data, train/validation/test splits, MLP training, evaluation, diagnostics, experiment registry and an HTML report.
 
 ## Interactive Research Lab (optional)
 
@@ -226,12 +226,9 @@ explicit click, and AI is disabled by default. See `docs/dashboard.md`.
 
 ## Design principles
 
-1. **Transparency over abstraction.** Every important computation is a named function or method, not a side effect.
-2. **From scratch.** Core algorithms use NumPy only. scikit-learn and PyTorch are references, not backends.
-3. **Visual explanations.** Mathematics and training dynamics are plotted, not just printed.
-4. **Reproducibility is recorded, not assumed.** Seeds, dataset hashes, environments and code versions are stored with each experiment.
-5. **Evidence before advice.** Diagnostics cite measured values. Recommendations are experiment proposals, never automatic changes.
-6. **AI is optional.** The library is fully functional offline and never requires a provider.
+Every important computation is a named function or method, not a side effect, and the core algorithms use NumPy alone. scikit-learn and PyTorch appear in the tests as references only. Plots show what the numbers mean instead of printing them.
+
+Seeds, dataset hashes, environment details and code versions are stored with each experiment, so a result can be reproduced rather than assumed. Diagnostics cite the values they measured, and their suggestions are experiments to try, not changes the library applies on its own. The assistant needs a provider; everything else works offline.
 
 ---
 
@@ -283,7 +280,7 @@ The numerical tests compare every analytic gradient against central finite diffe
 
 This is a research and teaching workbench, not a production training framework. The models are deliberately small, the datasets are synthetic or tiny, and benchmark numbers depend on machine load. The diagnostics are heuristics with configurable thresholds, not causal proofs.
 
-The goal is not to replace PyTorch or scikit-learn. It is to make a meaningful subset of machine learning completely observable.
+Use it to learn how these models work or to test an idea, not to train production models.
 
 ---
 

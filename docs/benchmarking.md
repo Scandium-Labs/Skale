@@ -81,7 +81,7 @@ Mean and standard deviation are descriptive. With few repetitions they do not es
 1. Hold the protocol fixed.
 2. Use enough repetitions to estimate variance.
 3. Use a paired test when models see identical splits and samples.
-4. Report effect size, not only p-values.
+4. Report effect size alongside p-values.
 5. Never tune on the test set.
 
 The workbench provides `paired_t_test`, `welch_t_test`, `bootstrap_ci` and `cohens_d` in `research_workbench.evaluation`.
@@ -89,7 +89,7 @@ The workbench provides `paired_t_test`, `welch_t_test`, `bootstrap_ci` and `cohe
 ## Statistical comparison (0.5.0)
 
 Aggregates are descriptive. For paired comparisons, use seeds as pairs and report
-an interval and effect size, not only a p-value.
+an interval and effect size alongside the p-value.
 
 ```python
 comparison = results.statistical_compare(

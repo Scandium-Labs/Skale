@@ -1,6 +1,6 @@
 # Experiments, manifests and artifacts
 
-An experiment is a durable record, not just a model in memory.
+An experiment records a model, its configuration and its results in a form you can compare later.
 
 ## Lifecycle
 

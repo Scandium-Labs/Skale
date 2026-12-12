@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.3 — 2026-12-12
+
+### Added
+
+- A reproducible reference benchmark collection covering classification,
+  regression, clustering, optimizer convergence and statistical validation.
+- A numerical-validation page and reference tests for normalisation layers,
+  hand-calculated optimizer updates and metric definitions.
+- Benchmark smoke tests that execute every committed reference script.
+
+### Fixed
+
+- Silhouette score now excludes the sample itself from its own-cluster mean
+  distance, matching the standard definition and scikit-learn.
+
 ## 1.1.2 — 2026-12-12
 
 ### Added
@@ -12,10 +27,8 @@
   Python 3.15 preview job.
 - An optional-dependency audit job for the visualization and dashboard extras.
 - `CITATION.cff` and a scientific-validation issue template.
-- A reproducible reference benchmark collection covering classification,
-  regression, clustering, optimizer convergence and statistical validation.
-- A numerical-validation page and reference tests for normalisation layers,
-  hand-calculated optimizer updates and metric definitions.
+- A reproducible reference benchmark comparing SKALE and scikit-learn logistic
+  regression, with protocol metadata and statistical comparisons.
 - `make docs` and `make check-all` targets.
 
 ### Changed
@@ -29,8 +42,6 @@
 
 ### Fixed
 
-- Silhouette score now excludes the sample itself from its own-cluster mean
-  distance, matching the standard definition and scikit-learn.
 - The neural-network example and README quickstart now use separate training,
   validation and test partitions; preprocessing is fitted on training data only
   and the test set is used once for final evaluation.

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from research_workbench.assistant import ResearchAssistant, format_proposals, propose_experiments
-from research_workbench.diagnostics import ModelDiagnostics
-from research_workbench.experiments import Experiment
-from research_workbench.neural_networks import Dense, ReLU, Sequential
+from skale.assistant import ResearchAssistant, format_proposals, propose_experiments
+from skale.diagnostics import ModelDiagnostics
+from skale.experiments import Experiment
+from skale.neural_networks import Dense, ReLU, Sequential
 
 assistant = ResearchAssistant(use_provider=False)
 

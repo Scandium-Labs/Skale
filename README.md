@@ -51,7 +51,7 @@ Learn → Implement → Visualise → Experiment → Evaluate & Diagnose → Imp
 | **Experiments** | beta | Manifest schema, split hashes, artifacts, registry, ablation/grid/random search |
 | **AI assistant** | experimental | Read-only context, validated structured explanations, offline by default, never executes code |
 | **Reporting** | stable | Markdown, HTML, JSON and evidence-based model cards |
-| **CLI** | stable | `rw version / doctor / explain / diagnose / demo / benchmark` |
+| **CLI** | stable | `skale version / doctor / explain / diagnose / demo / benchmark` (`rw` alias) |
 | **Research interface** | experimental | Streamlit Lab: Math, Optimisation, Model Studio, Diagnostics, Compare, Assistant |
 
 `stable` means covered by tests and expected to keep its public shape within
@@ -231,15 +231,15 @@ Set `OPENAI_API_KEY` (OpenAI-compatible) or run Ollama locally to enable an LLM.
 ## CLI
 
 ```bash
-rw version
-rw doctor
-rw explain backpropagation
-rw diagnose --train "1.0 0.8 0.6 0.45 0.3" --val "1.1 0.9 0.8 0.85 1.0"
-rw demo --output outputs/demo --epochs 80
-rw benchmark --repetitions 3
+skale version
+skale doctor
+skale explain backpropagation
+skale diagnose --train "1.0 0.8 0.6 0.45 0.3" --val "1.1 0.9 0.8 0.85 1.0"
+skale demo --output outputs/demo --epochs 80
+skale benchmark --repetitions 3
 ```
 
-`rw demo` runs a full workflow in a few seconds: synthetic data, train/validation/test splits, MLP training, evaluation, diagnostics, experiment registry and an HTML report.
+`skale demo` runs a full workflow in a few seconds: synthetic data, train/validation/test splits, MLP training, evaluation, diagnostics, experiment registry and an HTML report. `rw` remains available as a compatibility alias.
 
 ## Interactive Research Lab (optional)
 

@@ -26,11 +26,24 @@ def main() -> int:
         except Exception:
             print(f"  {name:<12} not installed (optional)")
 
-    from research_workbench.data import make_xor
-    from research_workbench.evaluation import accuracy_score
-    from research_workbench.math_engine import stable_sigmoid
-    from research_workbench.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
-    from research_workbench.training import Trainer
+    import research_workbench
+    import skale
+    from research_workbench.neural_networks import Tensor as LegacyTensor
+    from skale.data import make_xor
+    from skale.evaluation import accuracy_score
+    from skale.math_engine import stable_sigmoid
+    from skale.neural_networks import (
+        Adam,
+        BCEWithLogitsLoss,
+        Dense,
+        ReLU,
+        Sequential,
+        Tensor,
+    )
+    from skale.training import Trainer
+
+    assert skale.__version__ == research_workbench.__version__
+    assert Tensor is LegacyTensor, "skale and research_workbench must share classes"
 
     dataset = make_xor(n_samples=160, noise=0.05, seed=0)
     model = Sequential([Dense(2, 16, seed=0), ReLU(), Dense(16, 1, seed=1)])
@@ -50,7 +63,7 @@ def main() -> int:
         dataset.y, (stable_sigmoid(model.predict(dataset.X).ravel()) >= 0.5).astype(int)
     )
     loss = history.train_loss[-1]
-    print(f"\nsmoke test: final loss={loss:.4f}, accuracy={accuracy:.3f}")
+    print(f"\nsmoke test ({skale.__version__}): final loss={loss:.4f}, accuracy={accuracy:.3f}")
     if not np.isfinite(loss) or accuracy < 0.8:
         print("smoke test FAILED")
         return 1

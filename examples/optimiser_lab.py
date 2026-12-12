@@ -11,8 +11,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from research_workbench.math_engine import get_objective, gradient_descent
-from research_workbench.visualization import animate_optimizer, save_animation
+from skale.math_engine import get_objective, gradient_descent
+from skale.visualization import animate_optimizer, save_animation
 
 output = Path("outputs/examples")
 output.mkdir(parents=True, exist_ok=True)

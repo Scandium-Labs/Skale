@@ -208,10 +208,10 @@ from skale.assistant import (
 ## CLI
 
 ```bash
-rw version
-rw doctor
-rw explain <topic> [--level intro|definition]
-rw diagnose --train <values-or-file> [--val ...] [--json]
-rw demo [--output DIR] [--epochs N] [--seed N]
-rw benchmark [--repetitions N] [--seed N]
+skale version
+skale doctor
+skale explain <topic> [--level intro|definition]
+skale diagnose --train <values-or-file> [--val ...] [--json]
+skale demo [--output DIR] [--epochs N] [--seed N]
+skale benchmark [--repetitions N] [--seed N]
 ```

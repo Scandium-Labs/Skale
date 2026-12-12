@@ -1,4 +1,4 @@
-# Stability policy — 1.0.0
+# Stability policy — 1.x
 
 1.0.0 marks the public Python contracts as stable. It does **not** claim that the
 library is a production-scale training framework.
@@ -69,17 +69,10 @@ The authoritative list is [api/public_api.md](api/public_api.md).
 - **Minor:** additive features; experimental APIs may change.
 - **Patch:** bug fixes and compatible corrections.
 
-During 0.x we already documented migrations. From 1.0 onward, deprecations remain
-functional for at least one minor release and are listed in `CHANGELOG.md` and
+From 1.0 onward, deprecations remain functional for at least one minor release
+and are listed in `CHANGELOG.md` and `docs/compatibility.md`. Pre-rename
+`research_workbench` 1.10–1.13 history is documented separately in
 `docs/compatibility.md`.
-
-## Support matrix
-
-- Python 3.11, 3.12, 3.13.
-- Core dependencies: NumPy, SciPy, Pandas, Typer.
-- Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
-- Windows/macOS are not part of the tested CI matrix; the code avoids platform
-  specific paths but this is not a guarantee.
 
 ## Reproducibility
 
@@ -114,12 +107,26 @@ remain available as compatibility shims.
   behaviour or optimiser defaults are treated as behaviour changes and documented
   even when signatures are unchanged.
 
-## Support matrix
+## Supported environments
 
-- Python 3.11, 3.12 and 3.13.
-- Core dependencies: NumPy, SciPy, Pandas, Typer.
-- Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
-- Platform CI currently covers Linux. Windows and macOS are not yet tested.
+### Python
+
+- Linux full suite: Python 3.11, 3.12, 3.13 and 3.14.
+- Minimum dependency versions are tested separately on Python 3.11.
+
+### Operating systems
+
+- **Linux:** full test suite, numerical tests, integration tests, optional-extras
+  matrix and minimum dependency versions.
+- **Windows:** unit, API and integration smoke tests, CLI verification and the
+  quickstart.
+- **macOS:** unit, API and integration smoke tests, CLI verification and the
+  quickstart.
+
+Core dependencies: NumPy, SciPy, Pandas, Typer. Optional extras:
+`visualization`, `dashboard`, `reference`, `dev`, `all`.
+
+Platform support beyond these tested configurations is not guaranteed.
 
 ## 1.0 migration
 

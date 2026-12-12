@@ -12,7 +12,7 @@ pytest
 Verify:
 
 ```bash
-rw doctor
+skale doctor
 python scripts/verify_installation.py
 ```
 
@@ -89,7 +89,7 @@ print(analysis.report.summary())
 ## Run the complete demo
 
 ```bash
-rw demo --output outputs/demo
+skale demo --output outputs/demo
 ```
 
 This writes an experiment registry, an HTML report and prints the diagnostics. No network access is required.

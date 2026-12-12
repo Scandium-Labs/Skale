@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from research_workbench.data import StandardScaler, make_moons
-from research_workbench.evaluation import accuracy_score, cross_validate, noise_robustness
-from research_workbench.interpretability import partial_dependence, permutation_importance
-from research_workbench.models import LogisticRegression
+from skale.data import StandardScaler, make_moons
+from skale.evaluation import accuracy_score, cross_validate, noise_robustness
+from skale.interpretability import partial_dependence, permutation_importance
+from skale.models import LogisticRegression
 
 
 def main() -> None:

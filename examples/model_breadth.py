@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from research_workbench.data import make_blobs, make_moons, make_xor
-from research_workbench.evaluation import accuracy_score
-from research_workbench.models import (
+from skale.data import make_blobs, make_moons, make_xor
+from skale.evaluation import accuracy_score
+from skale.models import (
     DecisionTreeClassifier,
     GaussianNB,
     KNeighborsClassifier,
     RandomForestClassifier,
 )
-from research_workbench.neural_networks import (
+from skale.neural_networks import (
     Conv2D,
     Embedding,
     MaxPool2D,

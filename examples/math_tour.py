@@ -8,8 +8,8 @@ matplotlib.use("Agg")
 
 from pathlib import Path
 
-from research_workbench.math_engine import Calculus, gradient_descent
-from research_workbench.visualization import plot_function, plot_surface_matplotlib
+from skale.math_engine import Calculus, gradient_descent
+from skale.visualization import plot_function, plot_surface_matplotlib
 
 output = Path("outputs/examples")
 output.mkdir(parents=True, exist_ok=True)

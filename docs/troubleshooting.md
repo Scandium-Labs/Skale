@@ -22,7 +22,7 @@ virtual environment with the intended interpreter.
 ```bash
 python -c "import skale; print(skale.__version__)"
 skale --version
-rw --version
+skale --version
 ```
 
 If this fails, confirm the active environment is the one where the wheel was
@@ -51,7 +51,7 @@ requires them.
 
 ## CLI
 
-- `skale --version` and `rw --version` print the installed version.
+- `skale --version` and `skale --version` print the installed version.
 - `skale doctor` shows dependency and hardware availability.
 - Unknown commands exit non-zero; run `skale --help`.
 

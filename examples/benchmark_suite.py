@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from research_workbench.benchmarking import (
+from skale.benchmarking import (
     BenchmarkCase,
     BenchmarkProtocol,
     BenchmarkSuite,
@@ -19,9 +19,9 @@ from research_workbench.benchmarking import (
     load_run,
     run_suite,
 )
-from research_workbench.data import make_moons, stratified_split
-from research_workbench.experiments import dataset_hash
-from research_workbench.models import LogisticRegression
+from skale.data import make_moons, stratified_split
+from skale.experiments import dataset_hash
+from skale.models import LogisticRegression
 
 OUTPUT = Path("outputs/benchmark_suite")
 

@@ -13,20 +13,20 @@ from pathlib import Path
 
 import numpy as np
 
-from research_workbench.config import set_seed
-from research_workbench.data import StandardScaler, make_moons, stratified_split
-from research_workbench.diagnostics import ModelDiagnostics
-from research_workbench.evaluation import ClassificationEvaluator, accuracy_score
-from research_workbench.experiments import (
+from skale.config import set_seed
+from skale.data import StandardScaler, make_moons, stratified_split
+from skale.diagnostics import ModelDiagnostics
+from skale.evaluation import ClassificationEvaluator, accuracy_score
+from skale.experiments import (
     Experiment,
     ExperimentRegistry,
     dataset_hash,
     split_manifest,
 )
-from research_workbench.math_engine import stable_sigmoid
-from research_workbench.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
-from research_workbench.reporting import build_report
-from research_workbench.training import EventStream, RecordingPolicy, Trainer
+from skale.math_engine import stable_sigmoid
+from skale.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
+from skale.reporting import build_report
+from skale.training import EventStream, RecordingPolicy, Trainer
 
 OUTPUT = Path("outputs/quickstart")
 

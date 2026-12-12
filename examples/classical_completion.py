@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from research_workbench.benchmarking import Benchmark
-from research_workbench.data import make_blobs
-from research_workbench.evaluation import root_mean_squared_error
-from research_workbench.models import (
+from skale.benchmarking import Benchmark
+from skale.data import make_blobs
+from skale.evaluation import root_mean_squared_error
+from skale.models import (
     GradientBoostingRegressor,
     LinearRegression,
     LinearSVC,

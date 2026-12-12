@@ -5,13 +5,17 @@ certification or assurance system.
 
 ## Supported versions
 
+Security fixes are published for the latest supported 1.x minor release. Users
+should upgrade to the latest patch release; older minor releases do not receive
+independent security backports.
+
 | Version | Supported | Notes |
 | --- | --- | --- |
-| 1.0.x | Yes | Current stable line; receives security fixes |
+| 1.1.x | Yes | Current stable line; receives security fixes |
+| 1.0.x | Upgrade to 1.1.x | Earlier stable line; no further backports |
 | < 1.0 | No | Pre-release snapshots, unsupported |
 
-Security fixes are provided for the current 1.x release line only. Pre-release
-snapshots, forks and modified distributions are not supported.
+Pre-release snapshots, forks and modified distributions are not supported.
 
 ## Reporting a vulnerability
 

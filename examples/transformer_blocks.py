@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from research_workbench.neural_networks import (
+from skale.neural_networks import (
     PositionalEncoding,
     PositionwiseFeedForward,
     Tensor,

@@ -74,5 +74,7 @@ Context builder — only measured values
 ## Failure isolation
 
 - A broken diagnostic rule is recorded in `report.notes`; other rules still run.
-- A failing metric is recorded as `NaN` and a warning is added to `history.warnings`, rather than aborting training.
+- A metric failure inside `Trainer` is recorded as `NaN` with a warning, rather
+  than aborting training. `Benchmark` metric failures propagate by default;
+  `on_metric_error="nan"` opts into the recorded-`NaN` behaviour.
 - A provider failure falls back to the offline explanation and appends a note.

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from research_workbench.assistant import ResearchAssistant
-from research_workbench.experiments import Experiment
+from skale.assistant import ResearchAssistant
+from skale.experiments import Experiment
 
 experiment = Experiment.create(
     name="assistant-context-demo",

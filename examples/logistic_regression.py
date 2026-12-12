@@ -8,11 +8,11 @@ matplotlib.use("Agg")
 
 from pathlib import Path
 
-from research_workbench.data import make_moons, stratified_split
-from research_workbench.diagnostics import ModelDiagnostics
-from research_workbench.evaluation import classification_report, confusion_matrix, roc_auc_score
-from research_workbench.models import LogisticRegression
-from research_workbench.visualization import plot_decision_boundary, plot_loss_curves
+from skale.data import make_moons, stratified_split
+from skale.diagnostics import ModelDiagnostics
+from skale.evaluation import classification_report, confusion_matrix, roc_auc_score
+from skale.models import LogisticRegression
+from skale.visualization import plot_decision_boundary, plot_loss_curves
 
 output = Path("outputs/examples")
 output.mkdir(parents=True, exist_ok=True)

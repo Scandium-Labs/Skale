@@ -32,14 +32,18 @@ python scripts/verify_installation.py
 
 ```bash
 ruff check .
-ruff format --check src tests examples scripts app
+ruff format --check src tests examples scripts benchmarks app
 python -m mypy src
 python -m bandit -q -r src app scripts -ll
+python scripts/check_version.py
 python scripts/check_links.py
 python -m compileall -q src tests examples
 python scripts/scan_secrets.py
 python -m pytest
 ```
+
+The complete local gate is `make check-all`; it also builds the docs and
+requires the `docs` extra (`pip install -e ".[dev,docs]"`).
 
 Focused runs:
 

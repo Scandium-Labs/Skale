@@ -112,8 +112,42 @@ else:
     assert result.returncode == 0, result.stderr
 
 
+def test_canonical_namespace_is_the_primary_contract():
+    code = """
+import skale
+import research_workbench
+from skale.data import make_moons
+from skale.models import LogisticRegression
+from skale.neural_networks import Tensor as SkaleTensor
+from research_workbench.neural_networks import Tensor as LegacyTensor
+
+assert skale.__version__ == research_workbench.__version__
+assert SkaleTensor is LegacyTensor
+
+dataset = make_moons(n_samples=100, seed=42)
+model = LogisticRegression().fit(dataset.X, dataset.y)
+assert model.predict(dataset.X).shape == dataset.y.shape
+print("canonical namespace OK")
+"""
+    result = run_isolated(code)
+    assert result.returncode == 0, result.stderr
+    assert "canonical namespace OK" in result.stdout
+
+
 def test_documented_modules_import():
     modules = [
+        "skale",
+        "skale.math_engine",
+        "skale.data",
+        "skale.models",
+        "skale.neural_networks",
+        "skale.training",
+        "skale.evaluation",
+        "skale.diagnostics",
+        "skale.experiments",
+        "skale.benchmarking",
+        "skale.assistant",
+        "skale.reporting",
         "research_workbench",
         "research_workbench.math_engine",
         "research_workbench.data",
@@ -164,7 +198,9 @@ def test_runtime_version_matches_distribution_metadata():
 
 
 def test_optimization_spelling_alias():
-    from research_workbench.math_engine.optimisation import gradient_descent as canonical
-    from research_workbench.math_engine.optimization import gradient_descent as alias
+    from research_workbench.math_engine.optimisation import gradient_descent as legacy
+    from skale.math_engine.optimisation import gradient_descent as canonical
+    from skale.math_engine.optimization import gradient_descent as alias
 
     assert alias is canonical
+    assert legacy is canonical

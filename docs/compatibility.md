@@ -1,11 +1,17 @@
 # Compatibility and migration
 
-The workbench follows semantic versioning. During 0.x, breaking changes are
-allowed but must be documented here and in `CHANGELOG.md`.
+The workbench follows semantic versioning. Current `skale.ai` 1.x releases keep
+stable APIs backward compatible within the 1.x line; behaviour changes are
+documented here and in `CHANGELOG.md`.
+
+> **Pre-rename history.** Versions 1.10–1.13 in this page belong to the earlier
+> `research_workbench` / `ai-research-workbench` lineage. They predate the
+> `skale.ai` distribution and are not PyPI releases of `skale.ai`. Current
+> `skale.ai` releases are 1.0.x and 1.1.x.
 
 ## Supported surface
 
-- Python 3.11, 3.12, 3.13.
+- Python 3.11, 3.12, 3.13, 3.14.
 - Core dependencies: NumPy, SciPy, Pandas, Typer.
 - Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
 - Public API inventory: [api/public_api.md](api/public_api.md).
@@ -93,7 +99,7 @@ from skale.training.early_stopping import EarlyStopping
 No experiment, event, snapshot, `.rwmodel` or `.rwcheckpoint` schema changed in
 1.0.
 
-## 1.x policy summary (historical)
+## Pre-rename 1.x lineage (historical)
 
 - The 1.x line used `ai-research-workbench`, `research_workbench` and `rw`.
 - These names remain available as compatibility shims in 2.x.

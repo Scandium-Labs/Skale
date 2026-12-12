@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from research_workbench.rl import GridWorld, q_learning, run_policy, value_iteration
+from skale.rl import GridWorld, q_learning, run_policy, value_iteration
 
 
 def main() -> None:

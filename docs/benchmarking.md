@@ -4,7 +4,7 @@ A benchmark is only useful if the protocol is controlled. The engine enforces th
 
 ## Protocol guarantees
 
-1. **One split.** A single train/test split is created once and reused for every model and repetition.
+1. **Controlled splitting.** Every model sees the same split within a repetition. The split is fixed by default and can be resampled or k-fold.
 2. **Recorded seeds.** Each repetition uses `base_seed + repetition`; the seed is stored.
 3. **Separate timing.** Training and inference are timed independently.
 4. **Warm-up excluded.** Warm-up runs are performed but not reported.
@@ -84,9 +84,9 @@ Mean and standard deviation are descriptive. With few repetitions they do not es
 4. Report effect size alongside p-values.
 5. Never tune on the test set.
 
-The workbench provides `paired_t_test`, `welch_t_test`, `bootstrap_ci` and `cohens_d` in `research_workbench.evaluation`.
+The workbench provides `paired_t_test`, `welch_t_test`, `bootstrap_ci` and `cohens_d` in `skale.evaluation`.
 
-## Statistical comparison (0.5.0)
+## Statistical comparison
 
 Aggregates are descriptive. For paired comparisons, use seeds as pairs and report
 an interval and effect size alongside the p-value.
@@ -133,9 +133,17 @@ Requirements and limits:
 ## Splitting strategies
 
 `Benchmark` accepts `split_strategy="fixed"`, `"resample"` or `"kfold"` and an
-explicit `task="classification" | "regression"`. `fixed` is the default and
-reuses one split for every repetition. `resample` draws a new train/test split
-per repetition; `kfold` cycles through folds, reshuffling after each cycle.
+explicit `task="classification" | "regression"`.
+
+| Strategy | Behaviour | What the interval describes |
+| --- | --- | --- |
+| `fixed` (default) | One split reused for every repetition | Model-seed variance only |
+| `resample` | A new train/test split for each repetition | Seed and split-sampling variance |
+| `kfold` | Repeated k-fold evaluation, reshuffled after each cycle | Fold-to-fold and seed variance |
+
+Every model sees the same split for a given repetition or fold, so paired seed
+comparisons remain valid. `resample` and `kfold` enable the Nadeau–Bengio
+variance correction automatically.
 
 ```python
 benchmark = Benchmark(
@@ -176,7 +184,7 @@ Every result stores:
   across repetitions;
 - per-run train and test sizes.
 
-## Versioned benchmark protocols (1.13.0)
+## Versioned benchmark protocols
 
 The `Benchmark` runner compares models on a shared split for each repetition:
 fixed by default, optionally resampled or k-fold. For research benchmarks that

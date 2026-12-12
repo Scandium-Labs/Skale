@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from research_workbench.data import make_blobs
-from research_workbench.experiments import grid_search
-from research_workbench.models import KNeighborsClassifier
+from skale.data import make_blobs
+from skale.experiments import grid_search
+from skale.models import KNeighborsClassifier
 
 
 def main() -> None:

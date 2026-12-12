@@ -8,9 +8,9 @@ matplotlib.use("Agg")
 
 from pathlib import Path
 
-from research_workbench.benchmarking import Benchmark
-from research_workbench.data import make_moons
-from research_workbench.models import LogisticRegression
+from skale.benchmarking import Benchmark
+from skale.data import make_moons
+from skale.models import LogisticRegression
 
 output = Path("outputs/examples")
 output.mkdir(parents=True, exist_ok=True)

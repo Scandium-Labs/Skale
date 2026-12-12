@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from research_workbench.diagnostics import ModelDiagnostics, diagnose
-from research_workbench.training import History
+from skale.diagnostics import ModelDiagnostics, diagnose
+from skale.training import History
 
 scenarios = {
     "overfitting": (

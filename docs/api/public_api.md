@@ -2,8 +2,8 @@
 
 Status definitions:
 
-- **stable** — documented contract; 0.x breaking changes require a changelog
-  entry and, where practical, a deprecation period.
+- **stable** — documented contract; 1.x breaking changes require a major
+  release and, where practical, a deprecation period.
 - **experimental** — usable, but the schema or signature may change in a minor
   release. Do not build long-lived integrations on it without pinning.
 - **internal** — implementation detail. Importing it is unsupported.
@@ -215,7 +215,7 @@ carry split identity, task, metric direction, sample count and schema version.
 
 | Command | Status |
 | --- | --- |
-| `rw version`, `rw doctor`, `rw explain`, `rw diagnose`, `rw demo`, `rw benchmark` | stable |
+| `skale version`, `skale doctor`, `skale explain`, `skale diagnose`, `skale demo`, `skale benchmark` (`rw` remains an alias) | stable |
 | CLI output formatting | not a stable machine-readable contract except `--json` |
 
 ## Internal-only modules
@@ -377,9 +377,13 @@ carry split identity, task, metric direction, sample count and schema version.
 | `save_model`, `load_model` | stable |
 | `save_checkpoint`, `load_checkpoint` | stable |
 | `ARCHIVE_SCHEMA_VERSION`, `CHECKPOINT_SCHEMA_VERSION` | stable |
-| `research_workbench.exceptions.ModelArchiveError` | stable |
+| `skale.exceptions.ModelArchiveError` / `research_workbench.exceptions.ModelArchiveError` | stable |
 | Internal archive/checkpoint helper functions | internal |
 
+
+> The compatibility notes for 1.10.0–1.13.0 describe the pre-rename
+> `research_workbench` lineage. They are not `skale.ai` releases; see
+> [compatibility.md](../compatibility.md) for the current 1.x policy.
 
 ## Compatibility notes for 1.10.0
 

@@ -11,7 +11,7 @@ documented here and in `CHANGELOG.md`.
 
 ## Supported surface
 
-- Python 3.11, 3.12, 3.13, 3.14.
+- Python 3.11, 3.12, 3.13, 3.14. Python 3.15 is a preview.
 - Core dependencies: NumPy, SciPy, Pandas, Typer.
 - Optional extras: `visualization`, `dashboard`, `reference`, `dev`, `all`.
 - Public API inventory: [api/public_api.md](api/public_api.md).

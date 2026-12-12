@@ -113,6 +113,8 @@ remain available as compatibility shims.
 
 - Linux full suite: Python 3.11, 3.12, 3.13 and 3.14.
 - Minimum dependency versions are tested separately on Python 3.11.
+- Python 3.15 is a non-blocking preview: core unit tests run, but it is not yet
+  a supported interpreter until the full suite passes.
 
 ### Operating systems
 

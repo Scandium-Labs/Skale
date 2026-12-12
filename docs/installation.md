@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Python 3.11, 3.12, 3.13 or 3.14.
+- Python 3.11, 3.12, 3.13 or 3.14. Python 3.15 is a preview.
 - A C/BLAS-compatible NumPy/SciPy wheel for your platform.
 
 ## Base install

@@ -35,6 +35,7 @@ ruff check .
 ruff format --check src tests examples scripts app
 python -m mypy src
 python -m bandit -q -r src app scripts -ll
+python scripts/check_links.py
 python -m compileall -q src tests examples
 python scripts/scan_secrets.py
 python -m pytest

@@ -65,7 +65,9 @@ The test suite checks every tensor operation and loss against central finite dif
 SKALE is a research library, not a certification system or hosted service. It does
 not claim that a benchmark score establishes general capability, safety or
 alignment. GPU/distributed training, a model hub and domain benchmark packs remain
-out of the 1.0 core. See [GUIDE.md](GUIDE.md) for the roadmap.
+out of the 1.0 core. See the [documentation index](docs/index.md),
+[research workflow](docs/research_workflow.md) and
+[stability policy](docs/stability.md) for implementation details and project scope.
 
 ---
 
@@ -131,12 +133,15 @@ plot_decision_boundary(model, train.X, train.y).savefig("boundary.png")
 ### 3. A neural network with full instrumentation
 
 ```python
-from skale.data import StandardScaler, make_xor, train_test_split
+from skale.data import StandardScaler, make_xor, stratified_split
+from skale.evaluation import accuracy_score, roc_auc_score
+from skale.math_engine import stable_sigmoid
 from skale.neural_networks import Adam, BCEWithLogitsLoss, Dense, ReLU, Sequential
 from skale.training import Trainer, EarlyStopping
 
 data = make_xor(n_samples=500, noise=0.05, seed=1)
-train, test = train_test_split(data, 0.2, seed=1)
+train_validation, test = stratified_split(data, test_size=0.2, seed=1)
+train, validation = stratified_split(train_validation, test_size=0.25, seed=2)
 scaler = StandardScaler().fit(train.X)
 
 model = Sequential([
@@ -155,10 +160,14 @@ trainer = Trainer(
 )
 history = trainer.fit(
     scaler.transform(train.X), train.y.astype(float),
-    validation_data=(scaler.transform(test.X), test.y.astype(float)),
+    validation_data=(scaler.transform(validation.X), validation.y.astype(float)),
     epochs=200, batch_size=32,
 )
 history.plot()
+
+probabilities = stable_sigmoid(model.predict(scaler.transform(test.X)).ravel())
+print("test accuracy:", accuracy_score(test.y, (probabilities >= 0.5).astype(int)))
+print("test ROC AUC:", roc_auc_score(test.y, probabilities))
 ```
 
 ### 4. Diagnose the training run
@@ -278,7 +287,8 @@ app/                    Optional Streamlit interface (Phase 8 MVP)
 └── services/           typed facade and view models
 ```
 
-See [docs/architecture.md](docs/architecture.md) and [GUIDE.md](GUIDE.md).
+See [architecture](docs/architecture.md) and the
+[module map](docs/architecture/module-map.md).
 
 ---
 

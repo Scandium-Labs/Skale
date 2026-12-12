@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Example execution tests that run the quickstart and neural-network scripts,
+  plus guards against validation/test-set leakage.
+- A relative-link checker for README and documentation, wired into `make check`
+  and CI.
+
+### Fixed
+
+- The neural-network example and README quickstart now use separate training,
+  validation and test partitions; preprocessing is fitted on training data only
+  and the test set is used once for final evaluation.
+- Removed the broken `GUIDE.md` references from the README.
+
 ## 1.1.1 — 2026-12-12
 
 ### Added

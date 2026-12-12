@@ -14,6 +14,7 @@ from skale import __version__
 from skale.benchmarking import Benchmark
 from skale.data import make_blobs
 from skale.models import LogisticRegression
+from skale.reporting import to_serialisable
 
 
 def main() -> int:
@@ -83,7 +84,7 @@ def main() -> int:
         "comparison": {metric: value.to_dict() for metric, value in comparison.items()},
     }
     (args.output / "results.json").write_text(
-        json.dumps(payload, indent=2, sort_keys=True, allow_nan=False),
+        json.dumps(to_serialisable(payload), indent=2, sort_keys=True, allow_nan=False),
         encoding="utf-8",
     )
     results.report(

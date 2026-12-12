@@ -66,8 +66,8 @@ SKALE is a research library, not a certification system or hosted service. It do
 not claim that a benchmark score establishes general capability, safety or
 alignment. GPU/distributed training, a model hub and domain benchmark packs remain
 out of the 1.0 core. See the [documentation index](docs/index.md),
-[research workflow](docs/research_workflow.md) and
-[stability policy](docs/stability.md) for implementation details and project scope.
+[research workflow](docs/research_workflow.md), [numerical validation](docs/numerical-validation.md)
+and [stability policy](docs/stability.md) for implementation details and project scope.
 
 ---
 

@@ -57,7 +57,9 @@ def silhouette_score(
         own = labels_arr == labels_arr[index]
         if np.sum(own) <= 1:
             continue
-        a = float(np.mean(distances[index, own]))
+        own_without_self = own.copy()
+        own_without_self[index] = False
+        a = float(np.mean(distances[index, own_without_self]))
         b = float(
             min(
                 np.mean(distances[index, labels_arr == other])

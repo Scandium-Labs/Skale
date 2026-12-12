@@ -34,6 +34,7 @@ nav:
       - Classical breadth: algorithms/classical_breadth.md
       - Classical completion: algorithms/classical_completion.md
   - Evaluation guidance: evaluation.md
+  - Numerical validation: numerical-validation.md
   - Experiments and artifacts: experiments.md
   - Model cards: model_cards.md
   - Stability policy: stability.md

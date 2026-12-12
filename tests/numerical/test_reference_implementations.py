@@ -13,8 +13,8 @@ import pytest
 sklearn_metrics = pytest.importorskip("sklearn.metrics")
 sklearn_linear = pytest.importorskip("sklearn.linear_model")
 
-from research_workbench.data import make_blobs
-from research_workbench.evaluation.classification import (
+from skale.data import make_blobs
+from skale.evaluation.classification import (
     accuracy_score,
     f1_score,
     log_loss,
@@ -22,9 +22,9 @@ from research_workbench.evaluation.classification import (
     recall_score,
     roc_auc_score,
 )
-from research_workbench.models import LinearRegression, LogisticRegression
-from research_workbench.neural_networks import BCEWithLogitsLoss, Tensor
-from research_workbench.math_engine import stable_sigmoid
+from skale.models import LinearRegression, LogisticRegression
+from skale.neural_networks import BCEWithLogitsLoss, Tensor
+from skale.math_engine import stable_sigmoid
 
 
 def test_classification_metrics_match_sklearn():

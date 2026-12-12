@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use SKALE in research, please cite this software."
+title: "SKALE: reproducible machine-learning benchmarking, evaluation and diagnostics"
+abstract: >-
+  SKALE is an Apache-2.0 Python library for inspectable, from-scratch machine
+  learning implementations, reproducible benchmark protocols, statistically
+  honest model comparison, evaluation, diagnostics and research reporting.
+type: software
+authors:
+  - name: "Scandium Labs"
+    email: "team@scandium-labs.com"
+repository-code: "https://github.com/Scandium-Labs/Skale"
+url: "https://scandium-labs.github.io/Skale/"
+license: Apache-2.0
+version: "1.1.1"
+date-released: "2026-12-12"
+keywords:
+  - machine learning
+  - benchmarking
+  - reproducibility
+  - evaluation
+  - statistics
+  - Python

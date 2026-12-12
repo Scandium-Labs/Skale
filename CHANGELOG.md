@@ -6,8 +6,24 @@
 
 - Example execution tests that run the quickstart and neural-network scripts,
   plus guards against validation/test-set leakage.
-- A relative-link checker for README and documentation, wired into `make check`
-  and CI.
+- A relative-link checker and release-version consistency checker, wired into
+  `make check` and CI.
+- Python 3.14 in the full test matrix and classifiers, plus a non-blocking
+  Python 3.15 preview job.
+- An optional-dependency audit job for the visualization and dashboard extras.
+- `CITATION.cff` and a scientific-validation issue template.
+- A reproducible reference benchmark comparing SKALE and scikit-learn logistic
+  regression, with protocol metadata and statistical comparisons.
+- `make docs` and `make check-all` targets.
+
+### Changed
+
+- Examples and installation verification now use the canonical `skale`
+  namespace; the `research_workbench` compatibility path is still tested.
+- Documentation now matches runtime behavior for metric failures, security
+  support, platform coverage and benchmark split strategies.
+- README CLI examples use `skale` first, with `rw` documented as an alias.
+- Pre-rename 1.10–1.13 history is explicitly separated from `skale.ai` releases.
 
 ### Fixed
 

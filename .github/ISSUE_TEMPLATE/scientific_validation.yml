@@ -1,0 +1,68 @@
+name: Scientific validation
+description: Report a numerical, statistical or methodological discrepancy with a reference implementation or published result.
+title: "[validation] "
+labels: ["scientific-validation", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for numerical correctness, statistical validity or reproducibility issues.
+        Do not use it for model-quality claims or general feature requests.
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: Algorithm, metric, layer, optimizer, diagnostic rule or benchmark statistic.
+      placeholder: "e.g. BinaryCrossEntropy gradient, Adam bias correction, Holm correction"
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Mathematical or implementation reference
+      description: Paper, textbook equation, scikit-learn/PyTorch reference, or hand-derived result.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Code and data needed to reproduce the discrepancy.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: Include the expected value and numerical tolerance.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the observed value, tolerance and any relevant output.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SKALE version
+      placeholder: "1.1.1"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Python, OS, NumPy/SciPy versions and hardware where relevant.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope confirmation
+      options:
+        - label: I understand that a benchmark score is not evidence of safety, alignment or general capability.
+          required: true

@@ -29,6 +29,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
@@ -100,8 +101,12 @@ target-version = "py311"
 select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E501", "B008"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["skale", "research_workbench"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/numerical/test_reference_implementations.py" = ["E402", "I001"]
 "tests/numerical/test_svm_boosting_reference.py" = ["E402", "I001"]
+"tests/numerical/test_benchmark_reference.py" = ["E402"]
 "app/*.py" = ["E402"]
 "app/pages/*.py" = ["E402"]

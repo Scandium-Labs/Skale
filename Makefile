@@ -1,4 +1,4 @@
-.PHONY: install test test-numerical test-ui ui lint typecheck security format check quickstart examples verify scan-secrets links clean
+.PHONY: install test test-numerical test-ui ui lint typecheck security format check check-all docs quickstart examples verify scan-secrets links clean
 
 install:
 	python -m pip install -e ".[dev]"
@@ -25,18 +25,24 @@ security:
 	python -m bandit -q -r src app scripts -ll
 
 format:
-	python -m ruff format src tests examples scripts app
+	python -m ruff format src tests examples scripts benchmarks app
 
 check:
 	python -m compileall -q src tests examples scripts
 	python -m ruff check .
-	python -m ruff format --check src tests examples scripts app
+	python -m ruff format --check src tests examples scripts benchmarks app
 	python -m mypy src
 	python -m bandit -q -r src app scripts -ll
+	python scripts/check_version.py
 	python scripts/check_links.py
 	python -m pytest
 	python scripts/scan_secrets.py
 	python scripts/verify_installation.py
+
+check-all: check docs
+
+docs:
+	python -m mkdocs build --strict
 
 quickstart:
 	python examples/quickstart.py

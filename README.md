@@ -212,7 +212,9 @@ seed-insensitive and a zero-variance comparison is reported as uninformative.
 Use `split_strategy="resample"` or `"kfold"` to include split variation, update
 the model factories to accept `seed`, and declare `task=...` explicitly. A
 benchmark score never certifies safety, alignment, security or general
-capability.
+capability. See [numerical validation](docs/numerical-validation.md) and
+[result interpretation](docs/benchmarks/result-interpretation.md) for the
+statistical caveats and evidence record.
 
 ### 6. Optional AI assistant (works offline)
 

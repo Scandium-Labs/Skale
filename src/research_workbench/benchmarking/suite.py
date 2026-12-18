@@ -694,8 +694,12 @@ def _adapter_info(adapter: Any, available: set[str]) -> dict[str, Any]:
     if adapter is not None and hasattr(adapter, "identity"):
         try:
             info = dict(adapter.identity())
-        except Exception:
-            info = {}
+        except Exception as exc:
+            info = {
+                "name": _adapter_name(adapter),
+                "type": _adapter_name(adapter),
+                "identity_error": type(exc).__name__,
+            }
     else:
         info = {"name": _adapter_name(adapter), "type": _adapter_name(adapter)}
     info["capabilities"] = sorted(available)
@@ -798,8 +802,8 @@ def run_suite(
     if hasattr(adapter, "describe"):
         try:
             descriptor["adapter_descriptor"] = adapter.describe(model).to_dict()
-        except Exception:
-            pass
+        except Exception as exc:
+            descriptor["adapter_descriptor_error"] = type(exc).__name__
     if model_id is not None:
         descriptor["id"] = model_id
     started = time.perf_counter()

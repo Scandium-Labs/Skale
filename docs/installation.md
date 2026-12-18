@@ -31,6 +31,9 @@ pip install "skale.ai[reference]"       # scikit-learn + PyTorch references
 pip install "skale.ai[dev]"             # tests, lint, build
 ```
 
+The `reference` extra is for numerical reference tests and the benchmark
+collection; it is not required for normal SKALE use.
+
 ## Development install
 
 ```bash

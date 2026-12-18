@@ -18,6 +18,11 @@ PATTERNS = {
         r"(?i)cloudflare[_-]?api[_-]?token\s*=\s*['\"]?[A-Za-z0-9_-]{20,}"
     ),
     "Generic bearer": re.compile(r"(?i)authorization\s*:\s*bearer\s+[A-Za-z0-9._-]{20,}"),
+    "GitHub token": re.compile(r"gh[pousr]_[A-Za-z0-9]{36,}"),
+    "Slack token": re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"),
+    "Google API key": re.compile(r"AIza[0-9A-Za-z_-]{35}"),
+    "Stripe secret key": re.compile(r"sk_live_[0-9a-zA-Z]{24,}"),
+    "JSON Web Token": re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
 }
 
 

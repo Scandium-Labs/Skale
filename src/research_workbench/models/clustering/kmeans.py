@@ -87,7 +87,8 @@ class KMeans(ClusterMixin, BaseModel):
             labels, centers, inertia, iterations, trace = self._lloyd(X_arr, centers)
             if best is None or inertia < best[0]:
                 best = (inertia, centers, labels, iterations, trace)
-        assert best is not None
+        if best is None:
+            raise DataError("k-means failed to initialise")
         self.inertia_, self.cluster_centers_, self.labels_, self.n_iter_, trace = best
         self.history_ = KMeansHistory(trace)
         return self
@@ -132,7 +133,8 @@ class KMeans(ClusterMixin, BaseModel):
 
     def fit_predict(self, X: np.ndarray) -> np.ndarray:
         self.fit(X)
-        assert self.labels_ is not None
+        if self.labels_ is None:
+            raise DataError("call fit before fit_predict")
         return self.labels_
 
     @staticmethod

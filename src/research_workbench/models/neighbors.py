@@ -80,7 +80,8 @@ class KNeighborsClassifier(ClassifierMixin, _NeighborsBase):
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> KNeighborsClassifier:
         super().fit(X, y)
-        assert self.y_ is not None
+        if self.y_ is None:
+            raise DataError("fit did not store training targets")
         self.classes_ = np.unique(self.y_)
         if self.classes_.size < 2:
             raise DataError("classification requires at least two classes")

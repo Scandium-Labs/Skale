@@ -63,7 +63,8 @@ class PCA(BaseModel):
         scores = (X_arr - mean) @ components.T
         if self.whiten:
             variance = self.explained_variance_
-            assert variance is not None
+            if variance is None:
+                raise DataError("call fit before transform")
             scale = np.sqrt(np.maximum(variance, 1e-12))
             scores = scores / scale
         return scores
@@ -81,7 +82,8 @@ class PCA(BaseModel):
             raise DataError(f"expected shape (n, {components.shape[0]})")
         if self.whiten:
             variance = self.explained_variance_
-            assert variance is not None
+            if variance is None:
+                raise DataError("call fit before transform")
             scale = np.sqrt(np.maximum(variance, 1e-12))
             Z_arr = Z_arr * scale
         return Z_arr @ components + mean

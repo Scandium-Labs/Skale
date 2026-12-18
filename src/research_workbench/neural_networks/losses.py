@@ -125,7 +125,8 @@ class CrossEntropyLoss(_Loss):
             if loss.requires_grad:
 
                 def _backward() -> None:
-                    assert loss.grad is not None
+                    if loss.grad is None:
+                        raise RuntimeError("backward called before gradient assignment")
                     gradient = np.zeros_like(log_probabilities.data)
                     np.put_along_axis(gradient, indices[:, None], loss.grad[:, None], axis=1)
                     log_probabilities.grad = (

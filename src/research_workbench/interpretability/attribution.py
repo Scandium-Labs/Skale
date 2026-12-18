@@ -87,7 +87,8 @@ def _input_gradient(model, sample: np.ndarray, target: int) -> np.ndarray:
             f"target index {target} is out of range for output size {flattened.data.size}"
         )
     flattened[target].backward()
-    assert tensor.grad is not None
+    if tensor.grad is None:
+        raise RuntimeError("backward pass did not produce an input gradient")
     return tensor.grad.reshape(-1).copy()
 
 

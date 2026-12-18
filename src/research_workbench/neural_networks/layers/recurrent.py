@@ -137,15 +137,15 @@ class RNN(Module):
             token = x[:, step, :]
             if self.cell_type == "lstm":
                 lstm = self.cell
-                assert isinstance(lstm, LSTMCell)
-                assert isinstance(state, tuple)
+                if not isinstance(lstm, LSTMCell) or not isinstance(state, tuple):
+                    raise RuntimeError("invalid LSTM state or cell")
                 hidden, cell = lstm.forward(token, state)
                 state = (hidden, cell)
                 outputs.append(hidden)
             else:
                 recurrent = self.cell
-                assert isinstance(recurrent, (RNNCell, GRUCell))
-                assert isinstance(state, Tensor)
+                if not isinstance(recurrent, (RNNCell, GRUCell)) or not isinstance(state, Tensor):
+                    raise RuntimeError("invalid recurrent state or cell")
                 state = recurrent.forward(token, state)
                 outputs.append(state)
         output = Tensor.stack(outputs, axis=1) if self.return_sequences else outputs[-1]

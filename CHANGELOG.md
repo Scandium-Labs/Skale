@@ -1,5 +1,49 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `average_precision_score` now uses one operating point per distinct score
+  threshold, so tied scores are order-independent and match scikit-learn.
+- Classification, regression and calibration metrics reject NaN/infinity and
+  probabilities outside `[0, 1]`; undefined ratios emit
+  `UndefinedMetricWarning` and accept `zero_division=0|1`.
+- `roc_auc_score` now uses average ranks and linear memory instead of a
+  quadratic positive-by-negative matrix.
+- Paired benchmark statistics raise on non-finite metric values by default,
+  accept `nan_policy="omit"` with `n_dropped` reporting, and mark zero-variance
+  comparisons degenerate with undefined p-values and effect sizes.
+- Model and checkpoint archives enforce a `max_elements` parameter budget,
+  reject malformed JSON/configurations as `ModelArchiveError`, reject
+  non-finite JSON constants, and checksum manifest, architecture and arrays.
+  `load_model` and `load_checkpoint` accept `expected_sha256` for out-of-band
+  digest pinning.
+- Checkpoint optimizer restore accepts only declared optimizer `STATE_KEYS`,
+  validates scalar/array types and finiteness, and requires floating optimizer
+  arrays.
+- Archive and checkpoint writes are atomic; failed serialisation no longer
+  truncates an existing file.
+- Assistant providers refuse redirects so API keys are never forwarded to
+  another origin; Ollama availability probing is lazy rather than performed in
+  the constructor.
+- `RemoteAdapter` enforces transport timeout support, redacts endpoint
+  credentials and query strings from provenance, does not retry auth failures,
+  and uses exponential backoff with jitter for transient failures.
+- Replaced runtime `assert` checks in source modules with explicit errors.
+- Adapter descriptor and model-summary failures are recorded in evidence rather
+  than silently dropped; environment git metadata uses the package checkout
+  rather than the caller's working directory.
+- Expanded the heuristic secret scanner patterns and added explicit read-only
+  workflow permissions and PyPI attestation settings.
+
+### Changed
+
+- Serialization and security documentation describe nested budgets,
+  `max_elements`, checksum scope, `expected_sha256` and optimizer allow-lists.
+- Result interpretation documentation covers non-finite pairs, degenerate
+  comparisons, small-pair warnings and paired-sample assumptions.
+
 ## 1.1.3 — 2026-12-12
 
 ### Added

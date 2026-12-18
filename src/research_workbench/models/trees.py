@@ -98,13 +98,15 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
         return self
 
     def _impurity(self, labels: np.ndarray) -> float:
-        assert self.classes_ is not None
+        if self.classes_ is None:
+            raise DataError("call fit before using this classifier")
         if self.criterion == "gini":
             return _gini(labels, self.classes_)
         return _entropy(labels, self.classes_)
 
     def _leaf(self, labels: np.ndarray) -> _Node:
-        assert self.classes_ is not None
+        if self.classes_ is None:
+            raise DataError("call fit before using this classifier")
         counts = np.array([np.sum(labels == label) for label in self.classes_], dtype=float)
         probabilities = counts / max(counts.sum(), 1.0)
         return _Node(
@@ -137,7 +139,8 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
         self, X: np.ndarray, y: np.ndarray
     ) -> tuple[int, float, np.ndarray, np.ndarray, float] | None:
         n_samples = X.shape[0]
-        assert self.classes_ is not None
+        if self.classes_ is None:
+            raise DataError("call fit before using this classifier")
         parent_impurity = self._impurity(y)
         best: tuple[int, float, np.ndarray, np.ndarray, float] | None = None
         best_gain = 0.0
@@ -185,7 +188,8 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
         return best
 
     def _build(self, X: np.ndarray, y: np.ndarray, depth: int) -> _Node:
-        assert self.classes_ is not None
+        if self.classes_ is None:
+            raise DataError("call fit before using this classifier")
         if (
             np.unique(y).size == 1
             or (self.max_depth is not None and depth >= self.max_depth)
@@ -216,7 +220,8 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
             raise DataError("call fit before predict")
         node = self.root_
         while not node.is_leaf:
-            assert node.feature is not None and node.threshold is not None
+            if node.feature is None or node.threshold is None:
+                raise DataError("invalid decision tree node")
             node = node.left if row[node.feature] <= node.threshold else node.right  # type: ignore[assignment]
         return node
 
@@ -232,8 +237,10 @@ class DecisionTreeClassifier(ClassifierMixin, BaseModel):
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         probabilities = self.predict_proba(X)
-        assert self.classes_ is not None
-        return self.classes_[np.argmax(probabilities, axis=1)]
+        classes = self.classes_
+        if classes is None:
+            raise DataError("call fit before predict")
+        return classes[np.argmax(probabilities, axis=1)]
 
 
 class RandomForestClassifier(ClassifierMixin, BaseModel):
@@ -310,7 +317,8 @@ class RandomForestClassifier(ClassifierMixin, BaseModel):
         probabilities = np.zeros((X_arr.shape[0], self.classes_.size))
         for tree in self.estimators_:
             tree_probabilities = tree.predict_proba(X_arr)
-            assert tree.classes_ is not None
+            if tree.classes_ is None:
+                raise DataError("invalid decision tree in forest")
             for class_index, label in enumerate(tree.classes_):
                 forest_index = int(np.flatnonzero(self.classes_ == label)[0])
                 probabilities[:, forest_index] += tree_probabilities[:, class_index]
@@ -318,8 +326,10 @@ class RandomForestClassifier(ClassifierMixin, BaseModel):
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         probabilities = self.predict_proba(X)
-        assert self.classes_ is not None
-        return self.classes_[np.argmax(probabilities, axis=1)]
+        classes = self.classes_
+        if classes is None:
+            raise DataError("call fit before predict")
+        return classes[np.argmax(probabilities, axis=1)]
 
     @property
     def n_parameters(self) -> int:
@@ -464,7 +474,8 @@ class DecisionTreeRegressor(RegressorMixin, BaseModel):
             raise DataError("call fit before predict")
         node = self.root_
         while not node.is_leaf:
-            assert node.feature is not None and node.threshold is not None
+            if node.feature is None or node.threshold is None:
+                raise DataError("invalid decision tree node")
             node = node.left if row[node.feature] <= node.threshold else node.right  # type: ignore[assignment]
         return node
 

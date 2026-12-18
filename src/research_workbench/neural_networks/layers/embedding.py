@@ -46,7 +46,8 @@ class Embedding(Module):
             flat_indices = indices.reshape(-1)
 
             def _backward() -> None:
-                assert out.grad is not None
+                if out.grad is None:
+                    raise RuntimeError("backward called before gradient assignment")
                 gradient = out.grad.reshape(-1, self.embedding_dim)
                 if self.weight.grad is None:
                     self.weight.grad = np.zeros_like(self.weight.data)

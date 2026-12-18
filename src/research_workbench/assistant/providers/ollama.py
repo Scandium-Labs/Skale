@@ -9,7 +9,7 @@ from typing import Any
 
 from ...exceptions import ProviderError
 from ..interface import AIProvider, Message
-from ._transport import read_limited, request_json, validate_base_url
+from ._transport import open_url, read_limited, request_json, validate_base_url
 
 __all__ = ["OllamaProvider"]
 
@@ -41,16 +41,12 @@ class OllamaProvider(AIProvider):
         self.max_retries = int(max_retries)
         self.max_response_bytes = int(max_response_bytes)
         self.retry_backoff = float(retry_backoff)
-        self._available = None if check_availability else True
-        if check_availability:
-            self._available = self._ping()
+        self._available: bool | None = None if check_availability else True
 
     def _ping(self) -> bool:
         try:
             # The constructor validates the URL scheme and host.
-            with urllib.request.urlopen(  # nosec B310
-                f"{self.base_url}/api/tags", timeout=1.5
-            ) as response:
+            with open_url(f"{self.base_url}/api/tags", timeout=1.5) as response:
                 read_limited(response, self.max_response_bytes)
                 return response.status == 200
         except (urllib.error.URLError, TimeoutError, OSError, ProviderError):
@@ -58,6 +54,8 @@ class OllamaProvider(AIProvider):
 
     @property
     def available(self) -> bool:
+        if self._available is None:
+            self._available = self._ping()
         return bool(self._available)
 
     def generate(self, messages: list[Message], context: dict[str, Any] | None = None) -> str:

@@ -269,15 +269,27 @@ def test_remote_adapter_retries_and_normalises_errors():
             raise TimeoutError("temporary")
         return "ok"
 
-    adapter = RemoteAdapter("provider", "model", transport=flaky, allow_network=True, max_retries=2)
+    adapter = RemoteAdapter(
+        "provider",
+        "model",
+        transport=flaky,
+        allow_network=True,
+        max_retries=2,
+        retry_backoff=0.0,
+    )
     assert adapter.run_case(None, BenchmarkCase(id="r", inputs="x"), 0, 0) == "ok"
     assert attempts["count"] == 3
 
     def broken(payload, timeout=0.0):
-        raise OSError("down")
+        raise ConnectionError("down")
 
     failing = RemoteAdapter(
-        "provider", "model", transport=broken, allow_network=True, max_retries=1
+        "provider",
+        "model",
+        transport=broken,
+        allow_network=True,
+        max_retries=1,
+        retry_backoff=0.0,
     )
     with pytest.raises(AdapterError, match="2 attempt"):
         failing.run_case(None, BenchmarkCase(id="r", inputs="x"), 0, 0)
@@ -299,7 +311,12 @@ def test_remote_adapter_does_not_retry_programming_errors():
 
 
 def test_remote_adapter_rejects_unsupported_response():
-    adapter = RemoteAdapter("provider", "model", transport=lambda payload: 42, allow_network=True)
+    adapter = RemoteAdapter(
+        "provider",
+        "model",
+        transport=lambda payload, timeout=0.0: 42,
+        allow_network=True,
+    )
     with pytest.raises(AdapterError, match="remote response"):
         adapter.run_case(None, BenchmarkCase(id="r", inputs="x"), 0, 0)
 
@@ -311,6 +328,15 @@ def test_run_suite_records_adapter_provenance():
     assert "predict" in run.model["capabilities"]
     restored = run.to_dict()["adapter_info"]
     assert restored["name"] == "native_prediction"
+
+
+def test_run_suite_records_adapter_descriptor_failure():
+    class BrokenDescribeAdapter(PredictionAdapter):
+        def describe(self, model):
+            raise RuntimeError("descriptor unavailable")
+
+    run = run_suite(make_suite(), Estimator(), adapter=BrokenDescribeAdapter())
+    assert run.model["adapter_descriptor_error"] == "RuntimeError"
 
 
 def test_adapters_import_does_not_load_optional_packages():
@@ -336,7 +362,7 @@ def test_remote_adapter_response_size_and_type_limits():
     large = RemoteAdapter(
         "provider",
         "model",
-        transport=lambda payload: "abcdef",
+        transport=lambda payload, timeout=0.0: "abcdef",
         allow_network=True,
         max_response_chars=3,
     )
@@ -346,7 +372,7 @@ def test_remote_adapter_response_size_and_type_limits():
     wrong_type = RemoteAdapter(
         "provider",
         "model",
-        transport=lambda payload: "ok",
+        transport=lambda payload, timeout=0.0: "ok",
         allow_network=True,
         output_parser=lambda response: 123,
     )

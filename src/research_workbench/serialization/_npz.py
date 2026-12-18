@@ -18,7 +18,7 @@ import numpy as np
 
 from ..exceptions import ModelArchiveError
 
-__all__ = ["validate_npz_payload"]
+__all__ = ["validate_npz_payload", "validate_element_budget"]
 
 _MAX_INNER_ENTRIES = 10_000
 # Real ``.npy`` headers are under a few hundred bytes. A large cap allows
@@ -173,3 +173,25 @@ def validate_npz_payload(
             total_bytes += info.file_size
             if total_bytes > max_decompressed_bytes:
                 raise ModelArchiveError("decompressed arrays exceed the configured limit")
+
+
+def validate_element_budget(
+    expected: dict[str, Any],
+    max_elements: int,
+    *,
+    kind: str = "archive",
+) -> None:
+    """Reject a manifest that declares more parameter elements than allowed."""
+
+    if max_elements < 1:
+        raise ValueError("max_elements must be positive")
+    if not isinstance(expected, dict):
+        raise ModelArchiveError(f"{kind} parameter table must be a JSON object")
+    total = 0
+    for name, record in expected.items():
+        shape, _ = _declared_array(record, name)
+        total += int(np.prod(shape, dtype=object))
+        if total > max_elements:
+            raise ModelArchiveError(
+                f"{kind} exceeds the maximum parameter count ({max_elements} elements)"
+            )

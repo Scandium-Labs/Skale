@@ -112,3 +112,25 @@ requires:
 1. explicit release-owner approval;
 2. confirmation that the tag-only workflow and PyPI project identity are correct;
 3. optional dependency-vulnerability scanning if required by policy.
+
+## Addendum — 2026-12-18 audit remediation
+
+A later audit found additional issues around metric input validation, tie
+handling, archive resource bounds, checkpoint optimizer state, provider
+redirects, remote-adapter timeouts/redaction, non-atomic saves and checksum
+scope. The remediation in the current unreleased changes:
+
+- validates metric inputs and probability bounds, fixes tied-score
+  `average_precision_score`, and computes ROC AUC in linear memory;
+- raises on non-finite paired benchmark values by default and marks degenerate
+  comparisons as undefined;
+- adds `max_elements` and inner-header budgets to archive and checkpoint
+  loading, rejects unexpected optimizer state keys, wraps parse/config failures
+  in `ModelArchiveError`, and saves atomically;
+- checksums all archive entries and supports `expected_sha256` pinning;
+- refuses provider redirects and makes Ollama availability checks lazy;
+- enforces RemoteAdapter timeouts, redacts endpoints, avoids retrying auth
+  failures and adds retry backoff;
+- adds regression tests for each issue and updates the serialization and
+  security documentation. Embedded checksums remain integrity checks, not
+  signatures.

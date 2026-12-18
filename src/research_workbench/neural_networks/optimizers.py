@@ -29,6 +29,7 @@ __all__ = [
 
 class Optimizer:
     name = "optimizer"
+    STATE_KEYS: frozenset[str] = frozenset()
 
     def __init__(self, parameters: Iterable[Parameter], learning_rate: float = 0.01) -> None:
         if learning_rate <= 0:
@@ -165,6 +166,7 @@ class Adam(Optimizer):
     """Adam with bias correction (Kingma & Ba, 2014)."""
 
     name = "adam"
+    STATE_KEYS = frozenset({"t", "first", "second"})
 
     def __init__(
         self,

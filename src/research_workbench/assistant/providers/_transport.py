@@ -17,11 +17,28 @@ __all__ = [
     "parse_temperature",
     "request_json",
     "read_limited",
+    "open_url",
 ]
 
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 _RETRY_STATUSES = {429, 500, 502, 503, 504}
 _DEFAULT_MAX_RESPONSE_BYTES = 2_000_000
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects so credentials are never forwarded to another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def open_url(request: Any, timeout: float):
+    """Open a URL without following redirects."""
+
+    return _OPENER.open(request, timeout=timeout)
 
 
 def validate_base_url(url: str, *, allow_http_localhost: bool = True) -> str:
@@ -111,8 +128,9 @@ def request_json(
     last_error: Exception | None = None
     for attempt in range(max_retries + 1):
         try:
-            # The URL scheme and host are restricted by validate_base_url.
-            with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310
+            # The URL scheme and host are restricted by validate_base_url; the
+            # opener refuses redirects so credentials never cross origins.
+            with open_url(request, timeout=timeout) as response:
                 data = read_limited(response, max_response_bytes)
             try:
                 return json.loads(data.decode("utf-8"))
@@ -124,9 +142,9 @@ def request_json(
             last_error = exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             if attempt >= max_retries:
-                raise ProviderError(f"{provider} request failed: {exc}") from exc
+                raise ProviderError(f"{provider} request failed: {type(exc).__name__}") from exc
             last_error = exc
         time.sleep(min(retry_backoff * (2**attempt), 4.0))
     raise ProviderError(
-        f"{provider} request failed after {max_retries + 1} attempt(s): {last_error}"
+        f"{provider} request failed after {max_retries + 1} attempt(s): {type(last_error).__name__}"
     )

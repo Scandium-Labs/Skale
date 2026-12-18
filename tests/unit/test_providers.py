@@ -63,14 +63,14 @@ def test_temperature_parsing(monkeypatch):
         captured["body"] = json.loads(request.data)
         return openai_response("ok")
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("research_workbench.assistant.providers._transport.open_url", fake_urlopen)
     assert provider.generate([Message("user", "hi")]) == "ok"
     assert captured["body"]["temperature"] == pytest.approx(0.1)
 
 
 def test_response_size_cap(monkeypatch):
     monkeypatch.setattr(
-        "urllib.request.urlopen",
+        "research_workbench.assistant.providers._transport.open_url",
         lambda request, timeout=0.0: FakeResponse(b"x" * 100),
     )
     provider = OpenAICompatibleProvider(
@@ -91,7 +91,7 @@ def test_retries_only_transient_http_errors(monkeypatch):
             raise urllib.error.HTTPError(request.full_url, 503, "busy", {}, None)
         return openai_response("recovered")
 
-    monkeypatch.setattr("urllib.request.urlopen", flaky)
+    monkeypatch.setattr("research_workbench.assistant.providers._transport.open_url", flaky)
     provider = OpenAICompatibleProvider(
         api_key="key",
         base_url="https://example.com/v1",
@@ -107,7 +107,7 @@ def test_retries_only_transient_http_errors(monkeypatch):
         attempts["count"] += 1
         raise urllib.error.HTTPError(request.full_url, 401, "no", {}, None)
 
-    monkeypatch.setattr("urllib.request.urlopen", unauthorised)
+    monkeypatch.setattr("research_workbench.assistant.providers._transport.open_url", unauthorised)
     with pytest.raises(ProviderError, match="HTTP 401"):
         provider.generate([Message("user", "hi")])
     assert attempts["count"] == 1
@@ -121,7 +121,7 @@ def test_ollama_uses_validated_transport(monkeypatch, tmp_path):
         captured["body"] = json.loads(request.data)
         return FakeResponse(json.dumps({"message": {"content": " local "}}).encode())
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("research_workbench.assistant.providers._transport.open_url", fake_urlopen)
     provider = OllamaProvider(
         base_url="http://localhost:11434",
         model="tiny",
@@ -134,7 +134,7 @@ def test_ollama_uses_validated_transport(monkeypatch, tmp_path):
 
 def test_ollama_rejects_invalid_content(monkeypatch):
     monkeypatch.setattr(
-        "urllib.request.urlopen",
+        "research_workbench.assistant.providers._transport.open_url",
         lambda request, timeout=0.0: FakeResponse(b'{"message": {}}'),
     )
     provider = OllamaProvider(check_availability=False)

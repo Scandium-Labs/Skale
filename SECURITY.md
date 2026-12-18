@@ -51,11 +51,19 @@ advisory unless you prefer otherwise.
 
 ## Security boundaries
 
-- Model archives are treated as untrusted input and loaded data-only
-  (`allow_pickle=False`).
+- Model archives and checkpoints are treated as untrusted input and loaded
+  data-only (`allow_pickle=False`), with outer/inner size limits, a declared
+  parameter-element budget, checksums and optional `expected_sha256` pinning.
+- Embedded checksums are integrity checks, not signatures. An attacker who
+  rewrites the whole archive can recompute them; use `expected_sha256` or an
+  external signature when provenance matters.
 - Remote adapters require explicit `allow_network=True`.
 - Core imports do not require network access or provider SDKs.
-- Checksums detect corruption; they are not signatures.
+- Assistant providers refuse redirects, restrict URLs to HTTPS or loopback HTTP,
+  bound response sizes and never forward API keys to another origin.
+- `RemoteAdapter` requires explicit network opt-in, enforces the transport
+  timeout, redacts endpoint credentials/queries from recorded provenance and
+  retries only transient failures with backoff.
 - Reports and model cards record evidence; they do not certify models.
 
 See `docs/serialization/security.md` and `docs/security/pre-release-security-audit.md`.

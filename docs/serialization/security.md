@@ -14,8 +14,13 @@ collaborator. Loading must not become an arbitrary code-execution path.
 | ZIP bombs / oversized archives | Compressed and total uncompressed size limits |
 | Nested NPZ bombs | Inner ZIP directory, `.npy` headers and a decompression budget are validated before NumPy allocates arrays |
 | Excess entry count | Entry-count limit in both the outer archive and the inner NPZ |
-| Corrupted parameters | SHA-256 checksum over `arrays.npz` |
+| Corrupted entries | SHA-256 checksums cover `manifest.json`, `architecture.json` and `arrays.npz` (legacy archives may cover only `arrays.npz`) |
+| Tampered manifests | Optional `expected_sha256` pins the complete file digest from a trusted channel |
 | Shape/dtype confusion | Manifest, inner `.npy` header and loaded array shape/dtype must agree |
+| Huge declared architectures | `max_elements` rejects excessive parameter counts before any layer is built |
+| Hostile optimizer state | Checkpoint restore accepts only each optimizer's declared state keys and validates scalar/array values |
+| Malformed JSON or configs | All parse and construction failures raise `ModelArchiveError`; non-finite JSON constants are rejected |
+| Non-atomic saves | Archives and checkpoints are serialised first and replaced atomically, so failed saves preserve existing files |
 | Object arrays | Rejected during header validation and after loading |
 | Encrypted or directory entries | Rejected |
 | Unsupported future format | Explicit `ModelArchiveError` |
@@ -36,15 +41,18 @@ Not guaranteed:
 - protection against a caller who deliberately lowers the size limits;
 - integrity against an attacker who can rewrite both the data and the checksum.
 
-Checksums detect accidental corruption. They are not a signature and do not
-authenticate the archive author. Use an external signature or hash published
-through a trusted channel when provenance matters.
+Embedded checksums detect accidental corruption and unauthorised edits to the
+manifest, architecture and arrays when the attacker does not recompute them.
+They are not a signature and do not authenticate the archive author, because an
+attacker who can rewrite the whole file can rewrite the checksums too. Pass
+`expected_sha256=` to `load_model` or `load_checkpoint` with a digest obtained
+out-of-band when you need integrity against file replacement.
 
-`load_model` defaults to `max_archive_bytes=100_000_000`, `max_entries=100` and
-`max_decompressed_bytes=1_000_000_000`. `load_checkpoint` uses the same
-decompression budget with larger archive and entry limits. The decompression
-budget is checked against the inner ZIP directory and each `.npy` header before
-any array data is read.
+`load_model` defaults to `max_archive_bytes=100_000_000`, `max_entries=100`,
+`max_decompressed_bytes=1_000_000_000` and `max_elements=100_000_000`.
+`load_checkpoint` uses the same decompression and element budgets with larger
+archive and entry limits. Both budgets are checked before NumPy materialises
+array data or any layer is constructed.
 
 ## Loading checklist
 
@@ -55,7 +63,9 @@ any array data is read.
 
 ## Trainer checkpoints
 
-`.rwcheckpoint` files use the same container and validation approach. Restoring
-optimizer state validates attribute existence, list lengths and array shapes
-before assigning values. A checkpoint does not restore model architecture; the
-caller must construct a compatible model first.
+`.rwcheckpoint` files use the same container, checksum and opt-in digest
+validation. Restoring optimizer state accepts only the keys declared in the
+optimizer's `STATE_KEYS` allow-list, requires floating finite arrays, validates
+scalar types and applies changes only after every value passes. A checkpoint
+does not restore model architecture; the caller must construct a compatible
+model first.

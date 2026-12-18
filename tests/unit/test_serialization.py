@@ -43,13 +43,28 @@ def rewrite_archive(
     replacements: dict[str, bytes],
     extra: dict[str, bytes] | None = None,
 ):
-    with zipfile.ZipFile(source) as reader, zipfile.ZipFile(destination, "w") as writer:
-        for name in reader.namelist():
-            if name in replacements:
-                writer.writestr(name, replacements[name])
-            else:
-                writer.writestr(name, reader.read(name))
-        for name, data in (extra or {}).items():
+    with zipfile.ZipFile(source) as reader:
+        entries = {name: reader.read(name) for name in reader.namelist()}
+    entries.update(replacements)
+    entries.update(extra or {})
+    if "checksums.json" in entries and "checksums.json" not in replacements:
+        entries["checksums.json"] = json.dumps(
+            {
+                name: hashlib.sha256(data).hexdigest()
+                for name, data in entries.items()
+                if name != "checksums.json"
+                and name
+                in {
+                    "manifest.json",
+                    "architecture.json",
+                    "arrays.npz",
+                }
+            },
+            indent=2,
+            sort_keys=True,
+        ).encode()
+    with zipfile.ZipFile(destination, "w") as writer:
+        for name, data in entries.items():
             writer.writestr(name, data)
 
 
@@ -296,6 +311,63 @@ def test_checkpoint_inner_npz_bomb_rejected_without_large_allocation(tmp_path):
     assert peak < 8 * 1024 * 1024, f"loader allocated {peak / 1024 / 1024:.1f} MB"
 
 
+def test_checkpoint_rejects_unexpected_optimizer_state_keys(tmp_path):
+    model = make_model()
+    optimizer = Adam(model.parameters(), learning_rate=0.01)
+    source = save_checkpoint(tmp_path / "optimizer.rwcheckpoint", model, optimizer)
+    with zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+    manifest["optimizer_state"]["learning_rate"] = {"kind": "scalar", "value": 0.5}
+    manifest["optimizer_state"]["step"] = {"kind": "scalar", "value": None}
+    tampered = tmp_path / "tampered.rwcheckpoint"
+    rewrite_archive(
+        source,
+        tampered,
+        {"manifest.json": json.dumps(manifest).encode()},
+    )
+    target_optimizer = Adam(make_model().parameters(), learning_rate=0.01)
+    with pytest.raises(ModelArchiveError, match="unexpected optimizer state"):
+        load_checkpoint(tampered, optimizer=target_optimizer)
+    assert target_optimizer.learning_rate == pytest.approx(0.01)
+    assert callable(target_optimizer.step)
+
+
+def test_checkpoint_optimizer_roundtrip_still_works(tmp_path):
+    model = make_model()
+    optimizer = Adam(model.parameters(), learning_rate=0.01)
+    for parameter in model.parameters():
+        parameter.grad = np.ones_like(parameter.data)
+    optimizer.step()
+    path = save_checkpoint(tmp_path / "resume.rwcheckpoint", model, optimizer)
+    restored_model = make_model()
+    restored_optimizer = Adam(restored_model.parameters(), learning_rate=0.01)
+    load_checkpoint(path, model=restored_model, optimizer=restored_optimizer)
+    assert restored_optimizer.t == optimizer.t
+    assert np.allclose(restored_optimizer.first[0], optimizer.first[0])
+    assert np.allclose(restored_optimizer.first[1], optimizer.first[1])
+
+
+def test_initializer_error_is_wrapped_and_checkpoint_json_errors(tmp_path):
+    source = save_model(Sequential([Dense(2, 4)]), tmp_path / "initializer-src.rwmodel")
+    with zipfile.ZipFile(source) as archive:
+        architecture = json.loads(archive.read("architecture.json"))
+    architecture[0]["config"]["initializer"] = "nope"
+    changed = tmp_path / "initializer.rwmodel"
+    rewrite_archive(
+        source,
+        changed,
+        {"architecture.json": json.dumps(architecture).encode()},
+    )
+    with pytest.raises(ModelArchiveError, match="invalid layer configuration"):
+        load_model(changed)
+
+    checkpoint = save_checkpoint(tmp_path / "checkpoint.rwcheckpoint", make_model())
+    broken = tmp_path / "broken.rwcheckpoint"
+    rewrite_archive(checkpoint, broken, {"manifest.json": b"{not json"})
+    with pytest.raises(ModelArchiveError, match="not valid JSON"):
+        load_checkpoint(broken)
+
+
 def test_unsupported_model_family(tmp_path):
     with pytest.raises(ModelArchiveError):
         save_model(object(), tmp_path / "bad.rwmodel")
@@ -430,3 +502,144 @@ def test_non_floating_parameter_dtype_rejected(tmp_path):
         writer.writestr("arrays.npz", arrays_bytes)
     with pytest.raises(ModelArchiveError, match="unsupported dtype"):
         load_model(tampered)
+
+
+def _custom_archive(
+    tmp_path: Path, manifest: dict, architecture: list, arrays_bytes: bytes
+) -> Path:
+    path = tmp_path / "custom.rwmodel"
+    entries = {
+        "manifest.json": json.dumps(manifest, sort_keys=True).encode(),
+        "architecture.json": json.dumps(architecture, sort_keys=True).encode(),
+        "arrays.npz": arrays_bytes,
+    }
+    checksums = {name: hashlib.sha256(data).hexdigest() for name, data in entries.items()}
+    entries["checksums.json"] = json.dumps(checksums, sort_keys=True).encode()
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return path
+
+
+def test_malformed_archives_raise_model_archive_error(tmp_path):
+    source = save_model(make_model(), tmp_path / "source.rwmodel")
+    bad_json = tmp_path / "badjson.rwmodel"
+    rewrite_archive(source, bad_json, {"manifest.json": b"{not json"})
+    with pytest.raises(ModelArchiveError, match="not valid JSON"):
+        load_model(bad_json)
+
+    non_finite = tmp_path / "nonfinite.rwmodel"
+    with zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+    raw = json.dumps(manifest).replace('"schema_version": 1', '"schema_version": NaN')
+    rewrite_archive(source, non_finite, {"manifest.json": raw.encode()})
+    with pytest.raises(ModelArchiveError, match="not valid JSON"):
+        load_model(non_finite)
+
+    for index, config in enumerate(
+        [
+            {"out_features": 3},
+            {"in_features": "abc", "out_features": 3},
+            {"in_features": [1], "out_features": 3},
+            {"in_features": 2, "out_features": 4, "bias": True, "initializer": "nope"},
+        ]
+    ):
+        architecture = [{"type": "Dense", "config": config}]
+        changed = tmp_path / f"bad-{index}.rwmodel"
+        rewrite_archive(
+            source,
+            changed,
+            {"architecture.json": json.dumps(architecture).encode()},
+        )
+        with pytest.raises(ModelArchiveError):
+            load_model(changed)
+
+    dropout = tmp_path / "dropout.rwmodel"
+    architecture = [{"type": "Dropout", "config": {"p": 7.0}}]
+    architecture_source = save_model(Sequential([Dropout(0.1)]), tmp_path / "dropout-src.rwmodel")
+    rewrite_archive(
+        architecture_source,
+        dropout,
+        {"architecture.json": json.dumps(architecture).encode()},
+    )
+    with pytest.raises(ModelArchiveError):
+        load_model(dropout)
+
+
+def test_huge_architecture_is_rejected_before_allocation(tmp_path):
+    manifest = {
+        "schema_version": 1,
+        "model_type": "Sequential",
+        "package_version": "1.1.3",
+        "created_at": "2026-12-12T00:00:00+00:00",
+        "metadata": {},
+        "preprocessing": {},
+        "class_labels": None,
+        "parameters": {
+            "layers[0].weight": {"shape": [50_000, 50_000], "dtype": "float64"},
+            "layers[0].bias": {"shape": [50_000], "dtype": "float64"},
+        },
+    }
+    architecture = [
+        {
+            "type": "Dense",
+            "config": {"in_features": 50_000, "out_features": 50_000, "bias": True},
+        }
+    ]
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer)
+    path = _custom_archive(tmp_path, manifest, architecture, buffer.getvalue())
+    with pytest.raises(ModelArchiveError, match="maximum parameter count"):
+        load_model(path)
+    with pytest.raises(ModelArchiveError, match="maximum parameter count"):
+        load_model(path, max_elements=10)
+
+
+def test_failed_save_preserves_existing_archives(tmp_path):
+    model_path = save_model(make_model(), tmp_path / "model.rwmodel")
+    before = model_path.read_bytes()
+    with pytest.raises(ModelArchiveError, match="serialis"):
+        save_model(make_model(), model_path, metadata={"bad": object()})
+    assert model_path.read_bytes() == before
+    assert not list(tmp_path.glob("*.tmp"))
+
+    checkpoint_path = save_checkpoint(tmp_path / "state.rwcheckpoint", make_model())
+    before_checkpoint = checkpoint_path.read_bytes()
+    with pytest.raises(ModelArchiveError, match="serialis"):
+        save_checkpoint(
+            checkpoint_path,
+            make_model(),
+            metadata={"bad": object()},
+        )
+    assert checkpoint_path.read_bytes() == before_checkpoint
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_manifest_tampering_and_expected_sha256(tmp_path):
+    source = save_model(make_model(), tmp_path / "source.rwmodel")
+    with zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        original_checksums = archive.read("checksums.json")
+    manifest["metadata"] = {"tampered": True}
+    tampered = tmp_path / "tampered.rwmodel"
+    rewrite_archive(
+        source,
+        tampered,
+        {
+            "manifest.json": json.dumps(manifest).encode(),
+            "checksums.json": original_checksums,
+        },
+    )
+    with pytest.raises(ModelArchiveError, match="checksum mismatch for manifest.json"):
+        load_model(tampered)
+
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    assert load_model(source, expected_sha256=digest) is not None
+    with pytest.raises(ModelArchiveError, match="file SHA-256 mismatch"):
+        load_model(source, expected_sha256="0" * 64)
+
+    checkpoint = save_checkpoint(tmp_path / "state.rwcheckpoint", make_model())
+    digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    assert load_checkpoint(checkpoint, expected_sha256=digest) is not None
+    with pytest.raises(ModelArchiveError, match="file SHA-256 mismatch"):
+        load_checkpoint(checkpoint, expected_sha256="0" * 64)

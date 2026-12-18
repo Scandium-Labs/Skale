@@ -3,14 +3,30 @@
 from __future__ import annotations
 
 import inspect
+import random
+import time
 import urllib.error
 from collections.abc import Callable, Mapping
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 from ..exceptions import AdapterError
 from .base import BaseAdapter, Capability, ModelDescriptor, capability_names, jsonable
 
 __all__ = ["RemoteAdapter"]
+
+
+def _redact_url(url: str | None) -> str | None:
+    if url is None:
+        return None
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return "<redacted>"
+    host = parsed.hostname or ""
+    if parsed.port is not None:
+        host = f"{host}:{parsed.port}"
+    return urlunsplit((parsed.scheme, host, parsed.path, "", ""))
 
 
 def _default_payload(case: Any) -> dict[str, Any]:
@@ -44,8 +60,9 @@ class RemoteAdapter(BaseAdapter):
 
     Network access is disabled unless ``allow_network=True``. The adapter sends
     only the payload built from the benchmark case; it never transmits datasets
-    implicitly. Credentials are accepted as ``secret`` and are excluded from all
-    descriptors and identity records.
+    implicitly. Credentials are accepted as ``secret`` as a redaction control
+    and are excluded from all descriptors and identity records; the transport
+    itself is responsible for applying authentication.
     """
 
     name = "remote"
@@ -62,6 +79,7 @@ class RemoteAdapter(BaseAdapter):
         allow_network: bool = False,
         timeout: float = 30.0,
         max_retries: int = 1,
+        retry_backoff: float = 0.5,
         secret: str | None = None,
         payload_builder: Callable[[Any], Mapping[str, Any]] | None = None,
         output_parser: Callable[[Any], str] | None = None,
@@ -75,6 +93,8 @@ class RemoteAdapter(BaseAdapter):
             raise ValueError("timeout must be positive")
         if max_retries < 0:
             raise ValueError("max_retries must be >= 0")
+        if retry_backoff < 0:
+            raise ValueError("retry_backoff must be >= 0")
         if max_response_chars < 1:
             raise ValueError("max_response_chars must be positive")
         self.provider = provider
@@ -84,6 +104,7 @@ class RemoteAdapter(BaseAdapter):
         self.allow_network = bool(allow_network)
         self.timeout = float(timeout)
         self.max_retries = int(max_retries)
+        self.retry_backoff = float(retry_backoff)
         self.secret = secret
         self.transport = transport
         self.payload_builder = payload_builder or _default_payload
@@ -111,7 +132,7 @@ class RemoteAdapter(BaseAdapter):
             capabilities=tuple(sorted(self.capabilities_for(model))),
             network_required=self.allow_network,
             data_retention=self.data_retention,
-            metadata={"endpoint": self.endpoint, "provider": self.provider},
+            metadata={"endpoint": _redact_url(self.endpoint), "provider": self.provider},
         )
 
     def run_case(self, model: Any, case: Any, repetition: int, seed: int) -> str:
@@ -121,6 +142,8 @@ class RemoteAdapter(BaseAdapter):
             )
         if self.transport is None:
             raise AdapterError("remote adapter requires a transport callable")
+        if not self._transport_supports_timeout():
+            raise AdapterError("remote transport must accept a timeout argument")
         payload = dict(self.payload_builder(case))
         payload.setdefault("repetition", repetition)
         payload.setdefault("seed", seed)
@@ -145,32 +168,37 @@ class RemoteAdapter(BaseAdapter):
                 last_error = exc
                 if attempt >= self.max_retries:
                     break
-            except (TimeoutError, OSError) as exc:  # transport failures only
+            except (TimeoutError, ConnectionError, urllib.error.URLError) as exc:
                 last_error = exc
                 if attempt >= self.max_retries:
                     break
             except Exception as exc:
-                raise AdapterError(f"remote transport raised {type(exc).__name__}: {exc}") from exc
+                raise AdapterError(f"remote transport raised {type(exc).__name__}") from exc
+            if attempt < self.max_retries:
+                delay = min(30.0, (2**attempt) * self.retry_backoff)
+                time.sleep(delay * (0.5 + random.random()))
         raise AdapterError(
             f"remote request failed after {self.max_retries + 1} attempt(s): "
-            f"{type(last_error).__name__}: {last_error}"
+            f"{type(last_error).__name__}"
         ) from last_error
+
+    def _transport_supports_timeout(self) -> bool:
+        transport = self.transport
+        if transport is None:
+            return False
+        try:
+            parameters = inspect.signature(transport).parameters
+        except (TypeError, ValueError):
+            return False
+        return "timeout" in parameters or any(
+            parameter.kind is inspect.Parameter.VAR_KEYWORD for parameter in parameters.values()
+        )
 
     def _call_transport(self, payload: Mapping[str, Any]) -> Any:
         transport = self.transport
         if transport is None:
             raise AdapterError("remote adapter requires a transport callable")
-        parameters: Mapping[str, inspect.Parameter]
-        try:
-            parameters = inspect.signature(transport).parameters
-        except (TypeError, ValueError):
-            parameters = {}
-        accepts_kwargs = any(
-            parameter.kind is inspect.Parameter.VAR_KEYWORD for parameter in parameters.values()
-        )
-        if "timeout" in parameters or accepts_kwargs:
-            return transport(payload, timeout=self.timeout)
-        return transport(payload)
+        return transport(payload, timeout=self.timeout)
 
     def identity(self) -> dict[str, Any]:
         info = super().identity()
@@ -179,7 +207,7 @@ class RemoteAdapter(BaseAdapter):
                 "provider": self.provider,
                 "model": self.model,
                 "revision": self.revision,
-                "endpoint": self.endpoint,
+                "endpoint": _redact_url(self.endpoint),
                 "allow_network": self.allow_network,
                 "timeout": self.timeout,
                 "max_retries": self.max_retries,

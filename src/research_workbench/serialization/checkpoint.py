@@ -9,14 +9,12 @@ Layout of a ``.rwcheckpoint`` file (a ZIP container)::
 
     manifest.json          schema version, provenance, optimizer-state schema
     arrays.npz             model parameters and optimizer arrays
-    checksums.json         SHA-256 of ``arrays.npz``
+    checksums.json         SHA-256 of the manifest and arrays
 """
 
 from __future__ import annotations
 
-import hashlib
 import io
-import json
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -27,17 +25,14 @@ import numpy as np
 from .._version import __version__
 from ..exceptions import ModelArchiveError
 from ..training.checkpoint import Checkpoint
-from ._npz import validate_npz_payload
+from ._io import atomic_zip_write, json_bytes, loads_json, sha256_hex
+from ._npz import validate_element_budget, validate_npz_payload
 
 __all__ = ["save_checkpoint", "load_checkpoint", "CHECKPOINT_SCHEMA_VERSION"]
 
 CHECKPOINT_SCHEMA_VERSION = 1
 _ALLOWED_ENTRIES = {"manifest.json", "arrays.npz", "checksums.json"}
 _SCALAR_TYPES = (int, float, bool, str, type(None))
-
-
-def _sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 def _encode_optimizer_state(state: dict[str, Any]) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
@@ -131,21 +126,32 @@ def save_checkpoint(
         "model_parameters": parameters,
         "optimizer_state": optimizer_schema,
     }
-    checksums = {"arrays.npz": _sha256(arrays_bytes)}
+    entries = {
+        "manifest.json": json_bytes("manifest.json", manifest),
+        "arrays.npz": arrays_bytes,
+    }
+    checksums = {name: sha256_hex(data) for name, data in entries.items()}
+    entries["checksums.json"] = json_bytes("checksums.json", checksums)
     path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
-        archive.writestr("checksums.json", json.dumps(checksums, indent=2, sort_keys=True))
-        archive.writestr("arrays.npz", arrays_bytes)
+    atomic_zip_write(path, entries)
     return path
 
 
-def _read_archive(path: Path, max_archive_bytes: int, max_entries: int) -> dict[str, Any]:
+def _read_archive(
+    path: Path,
+    max_archive_bytes: int,
+    max_entries: int,
+    *,
+    expected_sha256: str | None = None,
+) -> dict[str, Any]:
     if not path.exists():
         raise ModelArchiveError(f"checkpoint not found: {path}")
     if path.stat().st_size > max_archive_bytes:
         raise ModelArchiveError("checkpoint exceeds the maximum size")
+    if expected_sha256 is not None:
+        actual = sha256_hex(path.read_bytes())
+        if actual != expected_sha256.lower():
+            raise ModelArchiveError("file SHA-256 mismatch")
     try:
         archive = zipfile.ZipFile(path)
     except zipfile.BadZipFile as exc:
@@ -166,17 +172,24 @@ def _read_archive(path: Path, max_archive_bytes: int, max_entries: int) -> dict[
         total_size = sum(info.file_size for info in archive.infolist())
         if total_size > max_archive_bytes:
             raise ModelArchiveError("checkpoint uncompressed size exceeds the limit")
-        manifest = json.loads(archive.read("manifest.json"))
-        arrays_bytes = archive.read("arrays.npz")
-        checksums = json.loads(archive.read("checksums.json"))
+        raw = {name: archive.read(name) for name in _ALLOWED_ENTRIES}
+    checksums = loads_json("checksums.json", raw["checksums.json"])
+    if not isinstance(checksums, dict):
+        raise ModelArchiveError("checksums must be a JSON object")
+    if not isinstance(checksums.get("arrays.npz"), str):
+        raise ModelArchiveError("checksums must include arrays.npz")
+    for name in ("manifest.json", "arrays.npz"):
+        expected = checksums.get(name)
+        if expected is None:
+            continue
+        if not isinstance(expected, str) or sha256_hex(raw[name]) != expected:
+            raise ModelArchiveError(f"checksum mismatch for {name}")
+    manifest = loads_json("manifest.json", raw["manifest.json"])
+    arrays_bytes = raw["arrays.npz"]
     if not isinstance(manifest, dict):
         raise ModelArchiveError("manifest must be a JSON object")
     if manifest.get("schema_version") != CHECKPOINT_SCHEMA_VERSION:
         raise ModelArchiveError(f"unsupported checkpoint version: {manifest.get('schema_version')}")
-    if not isinstance(checksums, dict):
-        raise ModelArchiveError("checksums must be a JSON object")
-    if _sha256(arrays_bytes) != checksums.get("arrays.npz"):
-        raise ModelArchiveError("array checksum mismatch")
     return {"manifest": manifest, "arrays_bytes": arrays_bytes}
 
 
@@ -246,7 +259,7 @@ def _load_arrays(
     for name, array in state.items():
         if array.dtype.hasobject:
             raise ModelArchiveError("object arrays are not allowed")
-        if name.startswith("model::") and not np.issubdtype(array.dtype, np.floating):
+        if name.startswith(("model::", "opt::")) and not np.issubdtype(array.dtype, np.floating):
             raise ModelArchiveError(
                 f"unsupported dtype {array.dtype} for parameter {name!r}; only floating dtypes are allowed"
             )
@@ -260,16 +273,26 @@ def load_checkpoint(
     max_archive_bytes: int = 200_000_000,
     max_entries: int = 1000,
     max_decompressed_bytes: int = 1_000_000_000,
+    max_elements: int = 100_000_000,
+    expected_sha256: str | None = None,
 ) -> Checkpoint:
     """Load a safe checkpoint and optionally restore model/optimizer state.
 
     ``max_decompressed_bytes`` bounds the total uncompressed size of the inner
-    ``arrays.npz`` payload and is checked before NumPy materialises any array.
+    ``arrays.npz`` payload and ``max_elements`` bounds declared parameter
+    elements; both are checked before NumPy materialises any array.
+    ``expected_sha256`` optionally pins the complete file digest.
     """
 
-    payload = _read_archive(Path(path), max_archive_bytes, max_entries)
+    payload = _read_archive(
+        Path(path),
+        max_archive_bytes,
+        max_entries,
+        expected_sha256=expected_sha256,
+    )
     manifest = payload["manifest"]
     expected = _expected_array_table(manifest)
+    validate_element_budget(expected, max_elements, kind="checkpoint")
     arrays = _load_arrays(payload["arrays_bytes"], expected, max_decompressed_bytes)
     model_state = {
         name.removeprefix("model::"): array
@@ -293,21 +316,57 @@ def load_checkpoint(
             raise ModelArchiveError(f"parameter validation failed: {exc}") from exc
     if optimizer is not None and optimizer_state:
         _apply_optimizer_state(optimizer, optimizer_state)
-    return Checkpoint(model_state, dict(manifest.get("metadata", {})), optimizer_state or None)
+    metadata = manifest.get("metadata", {})
+    if not isinstance(metadata, dict):
+        raise ModelArchiveError("checkpoint metadata must be a JSON object")
+    return Checkpoint(model_state, dict(metadata), optimizer_state or None)
 
 
 def _apply_optimizer_state(optimizer, state: dict[str, Any]) -> None:
+    if not isinstance(state, dict):
+        raise ModelArchiveError("optimizer state must be a mapping")
+    allowed: frozenset[str] = getattr(optimizer, "STATE_KEYS", frozenset())
+    unknown = sorted(set(state) - set(allowed))
+    if unknown:
+        raise ModelArchiveError(
+            f"unexpected optimizer state keys: {unknown}; allowed keys are {sorted(allowed)}"
+        )
     for key, value in state.items():
-        if not hasattr(optimizer, key):
-            raise ModelArchiveError(f"optimizer has no state attribute {key!r}")
         current = getattr(optimizer, key)
         if isinstance(current, np.ndarray):
-            if not isinstance(value, np.ndarray) or value.shape != current.shape:
-                raise ModelArchiveError(f"optimizer state shape mismatch for {key!r}")
+            if (
+                not isinstance(value, np.ndarray)
+                or value.shape != current.shape
+                or not np.issubdtype(value.dtype, np.floating)
+                or not np.all(np.isfinite(value))
+            ):
+                raise ModelArchiveError(f"invalid optimizer state for {key!r}")
         elif isinstance(current, list):
-            if not isinstance(value, list) or len(value) != len(current):
-                raise ModelArchiveError(f"optimizer state length mismatch for {key!r}")
-            for stored, actual in zip(value, current, strict=True):
-                if stored.shape != actual.shape:
-                    raise ModelArchiveError(f"optimizer state shape mismatch for {key!r}")
+            if (
+                not isinstance(value, list)
+                or len(value) != len(current)
+                or any(
+                    not isinstance(stored, np.ndarray)
+                    or stored.shape != actual.shape
+                    or not np.issubdtype(stored.dtype, np.floating)
+                    or not np.all(np.isfinite(stored))
+                    for stored, actual in zip(value, current, strict=True)
+                )
+            ):
+                raise ModelArchiveError(f"invalid optimizer state for {key!r}")
+        elif isinstance(current, bool):
+            raise ModelArchiveError(f"unsupported optimizer state attribute {key!r}")
+        elif isinstance(current, int):
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                raise ModelArchiveError(f"invalid scalar optimizer state for {key!r}")
+        elif isinstance(current, float):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not np.isfinite(value)
+            ):
+                raise ModelArchiveError(f"invalid scalar optimizer state for {key!r}")
+        else:
+            raise ModelArchiveError(f"unsupported optimizer state attribute {key!r}")
+    for key, value in state.items():
         setattr(optimizer, key, value)

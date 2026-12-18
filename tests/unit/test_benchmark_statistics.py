@@ -61,13 +61,16 @@ def test_paired_difference_statistics_positive_shift():
 def test_paired_difference_identical_and_constant():
     identical = paired_difference_statistics([1.0, 2.0, 3.0], [1.0, 2.0, 3.0])
     assert identical["mean_difference"] == 0.0
-    assert identical["p_value"] == 1.0
-    assert identical["effect_size"] == 0.0
+    assert np.isnan(identical["p_value"])
+    assert np.isnan(identical["effect_size"])
+    assert identical["degenerate"] is True
 
     constant = paired_difference_statistics([1.0, 2.0], [2.0, 3.0])
     assert constant["mean_difference"] == pytest.approx(1.0)
-    assert constant["p_value"] == 0.0
-    assert np.isinf(constant["effect_size"])
+    assert np.isnan(constant["p_value"])
+    assert np.isnan(constant["effect_size"])
+    assert constant["degenerate"] is True
+    assert constant["ci_lower"] == constant["ci_upper"] == 1.0
 
 
 def test_small_samples_use_a_t_interval_and_warn():
@@ -92,6 +95,9 @@ def test_degenerate_zero_variance_is_flagged():
     stats = paired_difference_statistics([1.0, 2.0, 3.0], [1.0, 2.0, 3.0])
     assert any("Zero variance" in note for note in stats["notes"])
     assert stats["ci_lower"] == stats["ci_upper"] == 0.0
+    assert stats["degenerate"] is True
+    assert np.isnan(stats["p_value"])
+    assert np.isnan(stats["effect_size"])
 
 
 def test_nadeau_bengio_correction_widens_the_interval():
@@ -109,6 +115,45 @@ def test_nadeau_bengio_correction_widens_the_interval():
     assert corrected["ci_upper"] - corrected["ci_lower"] > (plain["ci_upper"] - plain["ci_lower"])
     with pytest.raises(ValueError, match="requires n_train"):
         paired_difference_statistics(baseline, candidate, variance_correction="nadeau-bengio")
+
+
+def test_non_finite_pairs_raise_by_default_and_omit_explicitly():
+    with pytest.raises(ValueError, match="non-finite"):
+        paired_difference_statistics([1.0, 2.0, np.nan], [2.0, 3.0, 4.0])
+    with pytest.warns(RuntimeWarning, match="dropped 1 non-finite"):
+        stats = paired_difference_statistics(
+            [1.0, 2.0, np.nan],
+            [2.0, 3.0, 4.0],
+            nan_policy="omit",
+        )
+    assert stats["n_dropped"] == 1
+    assert stats["n_pairs"] == 2
+    assert any("non-finite pair" in note for note in stats["notes"])
+
+
+def test_constant_nonzero_difference_is_degenerate():
+    with pytest.warns(RuntimeWarning, match="fewer than 10 pairs"):
+        stats = paired_difference_statistics([1.0, 2.0, 3.0], [2.0, 3.0, 4.0])
+    assert stats["degenerate"] is True
+    assert np.isnan(stats["p_value"])
+    assert np.isnan(stats["effect_size"])
+    assert stats["ci_lower"] == stats["ci_upper"] == 1.0
+
+
+def test_statistical_compare_nan_policy():
+    results = make_results()
+    results.runs[1].metrics["accuracy"] = float("nan")
+    with pytest.raises(ValueError, match="non-finite"):
+        results.statistical_compare("baseline", metrics=["accuracy"])
+    with pytest.warns(RuntimeWarning, match="dropped 1 non-finite"):
+        comparison = results.statistical_compare(
+            "baseline",
+            metrics=["accuracy"],
+            nan_policy="omit",
+        )
+    row = comparison["accuracy"].comparisons[0]
+    assert row.n_dropped == 1
+    assert row.n_pairs == 2
 
 
 def test_paired_difference_validation():

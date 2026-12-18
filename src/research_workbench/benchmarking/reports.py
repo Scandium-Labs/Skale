@@ -52,8 +52,8 @@ def render_markdown(results, statistical=None) -> str:
             "",
             "## Statistical comparison",
             "",
-            "| Metric | Baseline | Candidate | Δ | 95% CI | p | adjusted p | d_z | significant |",
-            "|---|---|---|---:|---|---:|---:|---:|:---:|",
+            "| Metric | Baseline | Candidate | Δ | 95% CI | p | adjusted p | d_z | dropped | significant |",
+            "|---|---|---|---:|---|---:|---:|---:|---:|:---:|",
         ]
         for metric, comparison in statistical.items():
             for row in comparison.comparisons:
@@ -62,7 +62,8 @@ def render_markdown(results, statistical=None) -> str:
                     f"{row.mean_difference:+.4f} | "
                     f"[{row.ci_lower:+.4f}, {row.ci_upper:+.4f}] | "
                     f"{row.p_value:.4g} | {row.adjusted_p_value:.4g} | "
-                    f"{row.effect_size:+.2f} | {'yes' if row.significant else 'no'} |"
+                    f"{row.effect_size:+.2f} | {row.n_dropped} | "
+                    f"{'yes' if row.significant else 'no'} |"
                 )
         family = next(iter(statistical.values())).family if statistical else "all"
         family_text = (
@@ -118,7 +119,7 @@ def render_html(results, statistical=None) -> str:
                     f"<td>{row.mean_difference:+.4f}</td>"
                     f"<td>[{row.ci_lower:+.4f}, {row.ci_upper:+.4f}]</td>"
                     f"<td>{row.p_value:.4g}</td><td>{row.adjusted_p_value:.4g}</td>"
-                    f"<td>{row.effect_size:+.2f}</td>"
+                    f"<td>{row.effect_size:+.2f}</td><td>{row.n_dropped}</td>"
                     f"<td>{'yes' if row.significant else 'no'}</td>"
                     "</tr>"
                 )
@@ -126,7 +127,7 @@ def render_html(results, statistical=None) -> str:
             "<h2>Statistical comparison</h2>"
             "<table><thead><tr><th>Metric</th><th>Baseline</th><th>Candidate</th>"
             "<th>Δ</th><th>95% CI</th><th>p</th><th>adjusted p</th><th>d_z</th>"
-            "<th>significant</th></tr></thead><tbody>"
+            "<th>dropped</th><th>significant</th></tr></thead><tbody>"
             + "".join(rows_html)
             + "</tbody></table><p class='note'>Paired by seed; Holm–Bonferroni "
             "correction within each metric. Significance is not practical importance.</p>"

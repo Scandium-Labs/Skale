@@ -45,6 +45,8 @@ class ModelComparison:
     method: str = "paired t interval + paired t-test"
     ci_method: str = "paired t interval"
     notes: list[str] = field(default_factory=list)
+    n_dropped: int = 0
+    degenerate: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -65,6 +67,8 @@ class ModelComparison:
             "method": self.method,
             "ci_method": self.ci_method,
             "notes": list(self.notes),
+            "n_dropped": self.n_dropped,
+            "degenerate": self.degenerate,
         }
 
 
@@ -99,11 +103,16 @@ class StatisticalComparison:
         ]
         for comparison in self.comparisons:
             verdict = "significant" if comparison.significant else "not significant"
+            extra = ""
+            if comparison.n_dropped:
+                extra += f" dropped={comparison.n_dropped}"
+            if comparison.degenerate:
+                extra += " degenerate"
             lines.append(
                 f"  {comparison.candidate}: Δ={comparison.mean_difference:+.4f} "
                 f"CI=[{comparison.ci_lower:+.4f}, {comparison.ci_upper:+.4f}] "
                 f"p={comparison.p_value:.4g} adj={comparison.adjusted_p_value:.4g} "
-                f"d_z={comparison.effect_size:+.2f} ({verdict})"
+                f"d_z={comparison.effect_size:+.2f} ({verdict}){extra}"
             )
         return "\n".join(lines)
 
@@ -166,6 +175,8 @@ def paired_difference_statistics(
     n_train: int | None = None,
     n_test: int | None = None,
     variance_correction: str = "auto",
+    nan_policy: str = "raise",
+    min_pairs: int = 5,
 ) -> dict[str, Any]:
     """Paired difference statistics: candidate minus baseline.
 
@@ -194,9 +205,20 @@ def paired_difference_statistics(
         raise ValueError("n_test must be positive")
     if variance_correction == "nadeau-bengio" and (n_train is None or n_test is None):
         raise ValueError("Nadeau-Bengio correction requires n_train and n_test")
+    if nan_policy not in {"raise", "omit"}:
+        raise ValueError("nan_policy must be 'raise' or 'omit'")
+    if min_pairs < 2:
+        raise ValueError("min_pairs must be at least 2")
 
     differences = b - a
-    finite_mask = np.isfinite(differences)
+    non_finite = ~np.isfinite(differences)
+    n_dropped = int(non_finite.sum())
+    if n_dropped:
+        message = f"{n_dropped} of {differences.size} pairs are non-finite (failed or NaN runs)"
+        if nan_policy == "raise":
+            raise ValueError(f"{message}; pass nan_policy='omit' to drop them explicitly")
+        warnings.warn(f"dropped {n_dropped} non-finite pairs", RuntimeWarning, stacklevel=2)
+    finite_mask = ~non_finite
     finite = differences[finite_mask]
     if finite.size < 2:
         raise ValueError("not enough finite paired differences")
@@ -204,10 +226,8 @@ def paired_difference_statistics(
 
     mean_difference = float(np.mean(finite))
     standard_deviation = float(np.std(finite, ddof=1))
-    if standard_deviation > 0:
-        effect_size = float(mean_difference / standard_deviation)
-    else:
-        effect_size = 0.0 if mean_difference == 0 else float("inf")
+    degenerate = standard_deviation == 0
+    effect_size = float("nan") if degenerate else float(mean_difference / standard_deviation)
 
     resolved_correction = variance_correction
     if resolved_correction == "auto":
@@ -217,6 +237,8 @@ def paired_difference_statistics(
 
     notes: list[str] = []
     alpha = 1.0 - confidence
+    if n_dropped:
+        notes.append(f"Dropped {n_dropped} non-finite pair(s) explicitly via nan_policy='omit'.")
     if n_pairs < 10:
         warnings.warn(
             "CI based on fewer than 10 pairs is unreliable; increase repetitions "
@@ -225,15 +247,26 @@ def paired_difference_statistics(
             stacklevel=2,
         )
         notes.append(f"Only {n_pairs} pairs; the interval is unstable.")
+    elif n_pairs < min_pairs:
+        warnings.warn(
+            f"Only {n_pairs} pairs; below min_pairs={min_pairs}.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        notes.append(f"Only {n_pairs} pairs; the interval is unstable.")
 
-    if standard_deviation == 0:
+    if degenerate:
         lower = upper = mean_difference
-        p_value = 1.0 if mean_difference == 0 else 0.0
+        p_value = float("nan")
         ci_method = "degenerate interval"
-        notes.append("Zero variance across pairs; the comparison is uninformative for this model.")
+        notes.append(
+            "Zero variance across pairs; the comparison is uninformative for this model "
+            "(p-value and effect size are undefined)."
+        )
     else:
         if resolved_correction == "nadeau-bengio":
-            assert n_train is not None and n_test is not None
+            if n_train is None or n_test is None:
+                raise ValueError("Nadeau-Bengio correction requires n_train and n_test")
             correction_factor = 1.0 / n_pairs + float(n_test) / float(n_train)
             lower, upper, p_value = _t_interval(
                 mean_difference,
@@ -280,6 +313,8 @@ def paired_difference_statistics(
         "ci_method": ci_method,
         "variance_correction": resolved_correction,
         "notes": notes,
+        "n_dropped": n_dropped,
+        "degenerate": degenerate,
     }
 
 
@@ -289,10 +324,13 @@ def holm_bonferroni(p_values: list[float]) -> list[float]:
     if not p_values:
         return []
     values = np.asarray(p_values, dtype=float)
-    order = np.argsort(values)
-    adjusted = np.empty_like(values)
+    adjusted = np.full(values.shape, np.nan, dtype=float)
+    finite_indices = np.flatnonzero(np.isfinite(values))
+    if finite_indices.size == 0:
+        return adjusted.tolist()
+    order = finite_indices[np.argsort(values[finite_indices])]
     running = 0.0
-    total = len(values)
+    total = int(finite_indices.size)
     for rank, index in enumerate(order):
         candidate = (total - rank) * values[index]
         running = max(running, min(1.0, candidate))
@@ -314,8 +352,7 @@ def _model_values(results, model: str, metric: str) -> tuple[np.ndarray, np.ndar
             "repetitions must use distinct seeds"
         )
     values = np.array([run.metrics.get(metric, np.nan) for run in runs], dtype=float)
-    finite = np.isfinite(values)
-    return seeds[finite], values[finite]
+    return seeds, values
 
 
 def _protocol_sizes(results) -> tuple[int | None, int | None]:
@@ -343,6 +380,8 @@ def compare_models(
     *,
     family: str = "all",
     variance_correction: str = "auto",
+    nan_policy: str = "raise",
+    min_pairs: int = 5,
 ) -> dict[str, StatisticalComparison]:
     """Compare every other model to a baseline on paired seeds.
 
@@ -360,6 +399,10 @@ def compare_models(
         raise ValueError("family must be 'all' or 'metric'")
     if variance_correction not in {"auto", "none", "nadeau-bengio"}:
         raise ValueError("variance_correction must be 'auto', 'none' or 'nadeau-bengio'")
+    if nan_policy not in {"raise", "omit"}:
+        raise ValueError("nan_policy must be 'raise' or 'omit'")
+    if min_pairs < 2:
+        raise ValueError("min_pairs must be at least 2")
     models = sorted({run.model for run in results.runs})
     if baseline_model not in models:
         raise ValueError(f"baseline model {baseline_model!r} is not in the results")
@@ -419,6 +462,8 @@ def compare_models(
                 n_train=n_train,
                 n_test=n_test,
                 variance_correction=resolved_correction,
+                nan_policy=nan_policy,
+                min_pairs=min_pairs,
             )
             comparison = ModelComparison(
                 metric=metric,
@@ -438,6 +483,8 @@ def compare_models(
                 method=f"{stats['ci_method']} + paired t-test",
                 ci_method=stats["ci_method"],
                 notes=list(stats["notes"]),
+                n_dropped=stats["n_dropped"],
+                degenerate=stats["degenerate"],
             )
             comparisons.append(comparison)
             all_comparisons.append(comparison)

@@ -23,6 +23,10 @@ def _check(y_true, y_pred) -> tuple[np.ndarray, np.ndarray]:
         raise ValueError(f"shape mismatch: {a.shape} vs {b.shape}")
     if a.size == 0:
         raise ValueError("empty arrays")
+    if not np.all(np.isfinite(a)):
+        raise ValueError("y_true contains NaN or infinity")
+    if not np.all(np.isfinite(b)):
+        raise ValueError("y_pred contains NaN or infinity")
     return a, b
 
 

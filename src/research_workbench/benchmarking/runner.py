@@ -142,6 +142,8 @@ class BenchmarkResults:
         seed: int | None = 0,
         family: str = "all",
         variance_correction: str = "auto",
+        nan_policy: str = "raise",
+        min_pairs: int = 5,
     ):
         """Paired comparisons against a baseline model.
 
@@ -160,6 +162,8 @@ class BenchmarkResults:
             seed=seed,
             family=family,
             variance_correction=variance_correction,
+            nan_policy=nan_policy,
+            min_pairs=min_pairs,
         )
 
     def compare(self) -> str:

@@ -37,13 +37,22 @@ scikit-learn definitions and simulation-based statistical properties.
 
 ## Recent corrections
 
-- Silhouette score now excludes the sample itself from its own-cluster mean
-  distance, matching the standard definition and scikit-learn. The previous
-  implementation slightly overestimated the score.
+- `average_precision_score` now evaluates one point per distinct score threshold,
+  so tied scores are order-independent and match scikit-learn.
+- Classification, regression and calibration metrics reject NaN/infinity and
+  probabilities outside `[0, 1]`; undefined ratios warn and accept
+  `zero_division=0|1`.
+- `roc_auc_score` uses average ranks instead of a quadratic positive-by-negative
+  matrix, keeping memory linear for large inputs.
+- Silhouette score excludes the sample itself from its own-cluster mean
+  distance, matching the standard definition and scikit-learn.
 - Benchmark timing no longer runs under `tracemalloc`, so memory measurement does
   not inflate fit times.
 - Paired benchmark intervals use a t interval below 30 pairs and a BCa bootstrap
   above, with Nadeau–Bengio correction for resampled and k-fold protocols.
+- Paired comparisons raise on non-finite metric values by default, support
+  `nan_policy="omit"` with `n_dropped` reporting, and mark zero-variance
+  comparisons degenerate with undefined p-values and effect sizes.
 
 ## Run the evidence
 

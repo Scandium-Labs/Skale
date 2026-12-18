@@ -59,3 +59,24 @@ Prefer:
 Avoid:
 
 > The model is 83% reliable.
+
+
+## Paired comparison caveats
+
+- Non-finite metric values (failed runs) raise by default. Pass
+  `nan_policy="omit"` only when dropping failed runs is an explicit decision;
+  the number dropped is recorded as `n_dropped` and shown in reports.
+- Identical differences across all pairs produce a degenerate comparison:
+  variance is zero, so the p-value and effect size are undefined (NaN) and the
+  comparison is marked `degenerate`.
+- Fewer than 10 pairs produce wide intervals and unstable p-values. `min_pairs`
+  defaults to 5 and warns below it; treat small-repetition intervals as
+  descriptive.
+- Resampled and k-fold evaluations reuse training data across folds. The
+  Nadeau–Bengio correction widens the variance but does not make seeds
+  independent samples.
+- Runs over the same fixed test split are paired by seed, not independent draws
+  from the test distribution. Use repeated resampling or k-fold protocols when
+  split-sampling variance matters.
+- Holm correction defaults to the full metric x candidate family. A significant
+  adjusted p-value is still not evidence of practical importance.

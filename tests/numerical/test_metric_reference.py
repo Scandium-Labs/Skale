@@ -59,6 +59,25 @@ def test_classification_metrics_match_sklearn():
     )
 
 
+def test_average_precision_ties_match_sklearn_and_ignore_row_order():
+    rng = np.random.default_rng(0)
+    checked = 0
+    for _ in range(100):
+        n = int(rng.integers(8, 200))
+        y = rng.integers(0, 2, n)
+        if y.min() == y.max():
+            continue
+        scores = np.round(rng.random(n), 1)
+        order = rng.permutation(n)
+        expected = sklearn_metrics.average_precision_score(y, scores)
+        assert average_precision_score(y, scores) == pytest.approx(expected, abs=1e-12)
+        assert average_precision_score(y[order], scores[order]) == pytest.approx(
+            expected, abs=1e-12
+        )
+        checked += 1
+    assert checked > 50
+
+
 def test_regression_metrics_match_sklearn():
     y_true = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
     y_pred = np.array([1.5, 2.5, 2.0, 5.0, 4.5])

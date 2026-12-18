@@ -297,13 +297,12 @@ See [architecture](docs/architecture.md) and the
 ## Verification
 
 ```bash
-pytest                                   # full test suite
-pytest tests/numerical                   # finite-difference gradient checks
-ruff check src tests                     # lint
-ruff format --check src tests            # formatting
-python scripts/verify_installation.py     # dependency + smoke check
-python examples/quickstart.py            # complete Python-only workflow
-python examples/neural_network.py        # end-to-end example
+make check                              # tests, lint, types, security, links, smoke
+make docs                               # strict documentation build
+pytest tests/numerical                  # finite-difference gradient checks
+python examples/quickstart.py           # complete Python-only workflow
+python examples/neural_network.py       # end-to-end example
+python benchmarks/classification/logistic_regression.py --repetitions 20
 ```
 
 The numerical tests compare every analytic gradient against central finite differences and verify the Adam/SGD update equations by hand.
@@ -315,6 +314,18 @@ The numerical tests compare every analytic gradient against central finite diffe
 This is a research and teaching workbench, not a production training framework. The models are deliberately small, the datasets are synthetic or tiny, and benchmark numbers depend on machine load. The diagnostics are heuristics with configurable thresholds, not causal proofs.
 
 Use it to learn how these models work or to test an idea, not to train production models.
+
+---
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the
+development workflow and look for
+[good first issues](https://github.com/Scandium-Labs/Skale/labels/good%20first%20issue)
+or [help wanted](https://github.com/Scandium-Labs/Skale/labels/help%20wanted)
+tasks on the [issue tracker](https://github.com/Scandium-Labs/Skale/issues).
+Benchmark, scientific-validation, security and documentation labels mark
+focused areas where external contributions are especially useful.
 
 ---
 

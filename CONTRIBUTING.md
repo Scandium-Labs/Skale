@@ -28,15 +28,39 @@ Python 3.11 or newer is required.
 Every pull request must pass the same checks CI runs:
 
 ```bash
-python -m pytest
-python -m ruff check .
-python -m ruff format --check src tests examples scripts app
-python scripts/scan_secrets.py
-python -m mkdocs build --strict
+make check
+make docs
+```
+
+`make check` runs compileall, Ruff, mypy, Bandit, the link and version checks,
+pytest, the secret scanner and the installation smoke test. `make docs` runs
+`mkdocs build --strict`. Run the gitleaks check as well when the binary is
+available:
+
+```bash
+gitleaks detect --no-git --source . --config .gitleaks.toml --redact --no-banner
 ```
 
 A change that adds user-facing behaviour should also update the docs and add a
 CHANGELOG entry under an unreleased heading.
+
+## Open contributor issues
+
+Issues are grouped with labels so contributors can find work that matches their
+interests:
+
+- [`good first issue`](https://github.com/Scandium-Labs/Skale/labels/good%20first%20issue) — small, well-bounded tests and docs fixes.
+- [`help wanted`](https://github.com/Scandium-Labs/Skale/labels/help%20wanted) — larger or open-ended improvements.
+- [`scientific-validation`](https://github.com/Scandium-Labs/Skale/labels/scientific-validation) — metric, splitter, calibration and numerical reference checks.
+- [`benchmarks`](https://github.com/Scandium-Labs/Skale/labels/benchmarks) — reproducible benchmark scripts and protocol coverage.
+- [`security`](https://github.com/Scandium-Labs/Skale/labels/security) — verification, dependencies and hardening.
+- [`documentation`](https://github.com/Scandium-Labs/Skale/labels/documentation) — guides, drift fixes and examples.
+- [`tooling`](https://github.com/Scandium-Labs/Skale/labels/tooling) — CI, typing and developer experience.
+
+Comment on an issue to claim it before starting, and keep pull requests scoped
+to one issue where practical. See the
+[issue tracker](https://github.com/Scandium-Labs/Skale/issues) for the current
+list.
 
 ## Code conventions
 

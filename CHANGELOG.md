@@ -13,6 +13,8 @@
 
 - Release process documents gitleaks, artifact verification and checksum
   pinning for downloaded model archives.
+- Added `.mailmap`, contributor issue-label guidance and a README contributing
+  section linking good-first and help-wanted issues.
 
 ## 1.1.4 — 2026-12-18
 

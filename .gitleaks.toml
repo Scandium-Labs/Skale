@@ -1,0 +1,22 @@
+title = "SKALE gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore generated caches, virtualenvs, build outputs and documentation site"
+paths = [
+  '''(^|/)\.git/''',
+  '''(^|/)\.mypy_cache/''',
+  '''(^|/)\.ruff_cache/''',
+  '''(^|/)\.pytest_cache/''',
+  '''(^|/)\.hypothesis/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)venv/''',
+  '''(^|/)__pycache__/''',
+  '''(^|/)build/''',
+  '''(^|/)dist/''',
+  '''(^|/)site/''',
+  '''(^|/)outputs/''',
+  '''(^|/)htmlcov/''',
+]

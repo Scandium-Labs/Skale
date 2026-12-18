@@ -7,7 +7,12 @@ facade in `app/services/workbench_facade.py`.
 ## Run locally
 
 ```bash
-python -m pip install -e ".[dashboard]"
+python -m pip install -e ".[dashboard,visualization]"
+
+# dashboard installs Streamlit.
+# visualization installs Matplotlib and Plotly.
+# Both extras are needed for the complete dashboard experience.
+
 streamlit run app/Home.py
 ```
 
@@ -26,12 +31,14 @@ The default path is fully offline. No API key is required.
 | Model Studio | constrained MLP builder, parameter count, training, curves, diagnostics | `Trainer`, `ModelDiagnostics` |
 | Diagnosis Lab | deterministic failure scenarios, evidence panels, ranked proposals | `diagnose` |
 | Experiment Compare | select saved runs, compare metrics, flag incompatible datasets | `ExperimentRegistry.compare` |
-| Assistant | offline concept explanations and experiment summaries | `ResearchAssistant` |
+| AI Assistant | Explains machine-learning concepts, summarizes saved experiments, and proposes next experiments. Offline by default; an optional configured AI provider may use a network connection. | `ResearchAssistant` |
 
 ## Boundary rules
 
-- Pages import `services.workbench_facade` only. They do not touch tensors,
-  optimisers or metric implementations.
+
+- Application logic is accessed through `services.workbench_facade`.
+  Pages may also import UI and presentation libraries, but they do not
+  directly implement training, optimisation or metric calculations.
 - Training starts only from an explicit button click. Streamlit reruns do not
   start duplicate jobs.
 - A completed run is stored in session state by run ID and in the SQLite registry.
@@ -56,12 +63,14 @@ pytest tests/unit/test_facade.py          # no Streamlit needed
 pytest tests/integration/test_app_pages.py  # AppTest; skipped without the dashboard extra
 ```
 
-AppTest covers every page loading, a Math Explorer interaction, a Diagnosis Lab
-scenario switch and a full Model Studio training run.
+AppTest verifies that all seven dashboard pages load successfully. Dedicated
+interaction tests cover Math Explorer function selection, Diagnosis Lab scenario
+switching and a Model Studio training run. The other pages currently have
+page-loading smoke tests.
 
 ## Deployment checklist
 
-- [x] Declared `dashboard` extra (`streamlit`).
+- [x] Declared optional `dashboard` (`streamlit`) and `visualization` (`matplotlib`, `plotly`) extras.
 - [x] No absolute local paths required.
 - [x] No secrets in the repository; `.env.example` contains placeholders only.
 - [x] Default demo works without API keys or internet.

@@ -74,6 +74,9 @@ Run the reproducible benchmark collection:
 python benchmarks/classification/logistic_regression.py --repetitions 20
 python benchmarks/regression/linear_regression.py --repetitions 20
 python benchmarks/clustering/kmeans.py --repetitions 20
+python benchmarks/neural_networks/mlp_training.py --repetitions 10
+python benchmarks/robustness/noise_and_missing.py --repeats 10
+python benchmarks/interpretability/attribution.py --epochs 80 --repeats 5
 python benchmarks/optimization/optimizers.py --iterations 500
 python benchmarks/statistical_validation/coverage.py --simulations 300
 ```

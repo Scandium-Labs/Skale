@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Gitleaks configuration and a pinned CI secret-scan job alongside the offline
+  heuristic scanner.
+- Release artifact verification against PyPI digests and attestation endpoints.
+- Neural-network, robustness and interpretability reference benchmark scripts.
+
+### Changed
+
+- Release process documents gitleaks, artifact verification and checksum
+  pinning for downloaded model archives.
+
 ## 1.1.4 — 2026-12-18
 
 ### Fixed

@@ -16,6 +16,9 @@ SCRIPTS = [
     ("classification/logistic_regression.py", ["--repetitions", "2"]),
     ("regression/linear_regression.py", ["--repetitions", "2"]),
     ("clustering/kmeans.py", ["--repetitions", "2"]),
+    ("neural_networks/mlp_training.py", ["--repetitions", "2"]),
+    ("robustness/noise_and_missing.py", ["--repeats", "2"]),
+    ("interpretability/attribution.py", ["--epochs", "5", "--repeats", "2"]),
     ("optimization/optimizers.py", ["--iterations", "20"]),
     ("statistical_validation/coverage.py", ["--simulations", "20"]),
 ]

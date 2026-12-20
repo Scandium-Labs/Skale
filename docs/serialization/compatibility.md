@@ -1,52 +1,20 @@
-# Serialization compatibility
+# Archive schema compatibility & fixture maintenance
 
-## Supported versions
+SKALE model archives (`.rwmodel`) and checkpoints (`.rwcheckpoint`) are designed for long-term backward compatibility.
 
-| Artifact | Extension | Schema | Status |
-| --- | --- | --- | --- |
-| Inference archive | `.rwmodel` | 1 | stable for 1.11.x |
-| Training checkpoint | `.rwcheckpoint` | 1 | stable for 1.11.x |
-| Legacy training checkpoint | `.npz` via `research_workbench.training` | unversioned | supported, frozen |
+## Backward Compatibility Rules
 
-## Reading older files
+1. **Schema Versioning**: Every archive contains a `manifest.json` with `schema_version`. Currently, schema version `1` is supported.
+2. **Legacy Checksum Layout**: In earlier releases, `checksums.json` covered only `arrays.npz`. Archives using this legacy layout remain fully supported and validated by `load_model` and `load_checkpoint`.
+3. **Tamper Detection**: If any entry listed in `checksums.json` does not match its computed SHA-256 digest, loading fails with a `ModelArchiveError`.
 
-Only schema version `1` exists at 1.11.0, so there are no earlier archive
-versions to migrate. When a new schema is added:
+## Maintaining Fixtures for Schema Changes
 
-- older supported versions load through an explicit conversion path;
-- converted layouts are never silently reinterpreted;
-- unsupported future versions raise `ModelArchiveError` with the found version.
+When modifying the archive or checkpoint schema in future releases:
 
-## Writing forward
-
-`save_model` and `save_checkpoint` always write the current schema version.
-Applications that need long-term storage should record the `package_version` and
-`schema_version` from the manifest alongside the artifact.
-
-## Model families
-
-Schema version `1` supports `Sequential` models composed of the operations listed
-in [archive-format.md](archive-format.md). Classical estimators (linear/logistic
-regression, trees, forests, SVM, boosting) and convolutional, recurrent or
-attention networks are not yet serializable. Attempting to save them fails
-explicitly instead of producing a partial or misleading archive.
-
-## Relationship to other artifacts
-
-An inference archive may reference other evidence in its `metadata`:
-
-- experiment id;
-- model-card location;
-- split manifest hash;
-- source commit;
-- package version.
-
-These references are informational. The archive does not embed raw training data
-by default.
-
-## Deprecation
-
-The legacy `.npz` checkpoint helpers in `research_workbench.training` remain
-functional. New code should prefer `research_workbench.serialization` for
-versioned, validated artifacts. Removal of the legacy helpers would follow the
-general deprecation policy in [../stability.md](../stability.md).
+1. **Keep Legacy Fixtures**: Do not delete existing committed test fixtures. Maintain test cases in `tests/unit/test_serialization.py` verifying that older schema versions and legacy checksum layouts continue to load correctly.
+2. **Adding a New Schema Fixture**:
+   - Save a minimal model archive or checkpoint under `tests/unit/fixtures/` or dynamically in test helpers without pickled objects.
+   - Verify that all checksums and array parameter shapes match.
+   - Ensure the new schema version is explicitly tested for both success and corruption/tamper paths.
+3. **No Unsafe Fallbacks**: Schema upgrades must never fall back to unsafe deserializers like `pickle`.

@@ -48,6 +48,12 @@ attacker who can rewrite the whole file can rewrite the checksums too. Pass
 `expected_sha256=` to `load_model` or `load_checkpoint` with a digest obtained
 out-of-band when you need integrity against file replacement.
 
+## Verification layers
+
+- **Embedded Archive Checksums**: SHA-256 digests inside `.rwmodel` and `.rwcheckpoint` files protecting against data corruption.
+- **PyPI Build Attestations**: Sigstore provenance signatures proving wheels/sdists were built directly by official GitHub Actions.
+- **External Signatures / Digests**: Out-of-band SHA-256 hashes (`expected_sha256`) or cosign signatures verifying file identity.
+
 `load_model` defaults to `max_archive_bytes=100_000_000`, `max_entries=100`,
 `max_decompressed_bytes=1_000_000_000` and `max_elements=100_000_000`.
 `load_checkpoint` uses the same decompression and element budgets with larger

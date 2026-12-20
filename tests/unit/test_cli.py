@@ -61,3 +61,36 @@ def test_diagnose_command_text_and_json():
 def test_diagnose_rejects_bad_numbers():
     result = runner.invoke(app, ["diagnose", "--train", "not,numbers"])
     assert result.exit_code != 0
+
+
+def test_demo_command_success(tmp_path):
+    out_dir = tmp_path / "demo_out"
+    result = runner.invoke(app, ["demo", "--output", str(out_dir), "--epochs", "2", "--seed", "42"])
+    assert result.exit_code == 0
+    assert (out_dir / "report.html").exists()
+    assert (out_dir / "experiments.sqlite").exists()
+    assert "experiment id:" in result.stdout
+    assert "report:" in result.stdout
+
+
+def test_demo_command_invalid_options(tmp_path):
+    bad_epochs = runner.invoke(app, ["demo", "--epochs", "notanint"])
+    assert bad_epochs.exit_code != 0
+
+    # Unwritable path: pass a file as output directory
+    dummy_file = tmp_path / "file.txt"
+    dummy_file.write_text("blocked", encoding="utf-8")
+    blocked = runner.invoke(app, ["demo", "--output", str(dummy_file / "sub")])
+    assert blocked.exit_code != 0
+
+
+def test_benchmark_command_success():
+    result = runner.invoke(app, ["benchmark", "--repetitions", "1", "--seed", "42"])
+    assert result.exit_code == 0
+    assert "ols-closed-form" in result.stdout
+
+
+def test_benchmark_command_invalid_options():
+    result = runner.invoke(app, ["benchmark", "--repetitions", "notanint"])
+    assert result.exit_code != 0
+

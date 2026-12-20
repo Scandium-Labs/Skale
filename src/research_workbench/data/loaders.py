@@ -60,6 +60,10 @@ def load_csv(
             "non-numeric feature columns require explicit encoding: " + ", ".join(non_numeric)
         )
     X = frame.to_numpy(dtype=float)
+    if np.isnan(X).any() or np.isinf(X).any():
+        raise DataError("dataset contains non-finite values (NaN or Inf)")
+    if y is not None and (np.isnan(y).any() or np.isinf(y).any()):
+        raise DataError("target array contains non-finite values (NaN or Inf)")
     feature_names = list(frame.columns)
     return Dataset(
         X,
@@ -77,10 +81,17 @@ def from_arrays(
     target_name: str = "target",
     name: str = "array-dataset",
 ) -> Dataset:
+    X_arr = np.asarray(X, dtype=float)
+    if X_arr.ndim != 2:
+        raise DataError(f"X must be 2-dimensional array, got shape {X_arr.shape}")
+    y_arr = None if y is None else np.asarray(y)
+    if y_arr is not None and len(y_arr) != len(X_arr):
+        raise DataError(f"length of y ({len(y_arr)}) does not match length of X ({len(X_arr)})")
     return Dataset(
-        np.asarray(X, dtype=float),
-        None if y is None else np.asarray(y),
+        X_arr,
+        y_arr,
         feature_names=feature_names or [],
         target_name=target_name,
         name=name,
     )
+

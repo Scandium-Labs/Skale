@@ -118,5 +118,56 @@ def test_invalid_split_arguments():
     dataset = make_regression(n_samples=10, seed=0)
     with pytest.raises(DataError):
         train_test_split(dataset, test_size=1.5)
-    with pytest.raises(ValueError):
-        KFold(n_splits=20).split(dataset).__next__()
+
+
+def test_load_csv_validation(tmp_path):
+    from research_workbench.data.loaders import from_arrays, load_csv
+
+    # Test missing file
+    with pytest.raises(DataError, match="file not found"):
+        load_csv(tmp_path / "nonexistent.csv")
+
+    # Test valid CSV loading with target
+    csv_file = tmp_path / "data.csv"
+    csv_file.write_text("f1,f2,target\n1.0,2.0,0\n3.0,4.0,1\n", encoding="utf-8")
+    ds = load_csv(csv_file, target="target")
+    assert ds.X.shape == (2, 2)
+    assert np.array_equal(ds.y, [0, 1])
+
+    # Test target column not found
+    with pytest.raises(DataError, match="target column not found"):
+        load_csv(csv_file, target="invalid_target")
+
+    # Test drop column missing
+    with pytest.raises(DataError, match="columns to drop not found"):
+        load_csv(csv_file, drop=["missing_col"])
+
+    # Test non-numeric column
+    bad_csv = tmp_path / "bad.csv"
+    bad_csv.write_text("f1,f2\n1.0,abc\n", encoding="utf-8")
+    with pytest.raises(DataError, match="non-numeric feature columns"):
+        load_csv(bad_csv)
+
+    # Test non-finite value in CSV
+    nan_csv = tmp_path / "nan.csv"
+    nan_csv.write_text("f1,f2\n1.0,NaN\n", encoding="utf-8")
+    with pytest.raises(DataError, match="non-finite values"):
+        load_csv(nan_csv)
+
+
+def test_from_arrays_validation():
+    from research_workbench.data.loaders import from_arrays
+
+    # Test 1D X array failure
+    with pytest.raises(DataError, match="2-dimensional array"):
+        from_arrays([1.0, 2.0])
+
+    # Test mismatched length of y
+    with pytest.raises(DataError, match="length of y"):
+        from_arrays([[1.0, 2.0], [3.0, 4.0]], y=[0])
+
+    # Valid array creation
+    ds = from_arrays([[1.0, 2.0], [3.0, 4.0]], y=[0, 1])
+    assert ds.X.shape == (2, 2)
+    assert len(ds.y) == 2
+

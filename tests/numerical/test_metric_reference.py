@@ -123,3 +123,49 @@ def test_clustering_metrics_match_sklearn():
     assert normalized_mutual_info_score(dataset.y, labels_pred) == pytest.approx(
         sklearn_metrics.normalized_mutual_info_score(dataset.y, labels_pred)
     )
+
+
+def test_calibration_metrics_reference_and_edge_cases():
+    from skale.evaluation.calibration import (
+        expected_calibration_error,
+        maximum_calibration_error,
+        reliability_curve,
+    )
+
+    y_true = np.array([0, 0, 1, 1])
+    y_prob = np.array([0.1, 0.2, 0.8, 0.9])
+
+    curve = reliability_curve(y_true, y_prob, n_bins=2)
+    assert len(curve.bin_centers) == 2
+    ece = expected_calibration_error(y_true, y_prob, n_bins=2)
+    mce = maximum_calibration_error(y_true, y_prob, n_bins=2)
+    assert ece == pytest.approx(0.15, abs=1e-3)
+    assert mce == pytest.approx(0.15, abs=1e-3)
+
+    with pytest.raises(ValueError, match="empty arrays"):
+        expected_calibration_error(np.array([]), np.array([]))
+
+    with pytest.raises(ValueError, match="probability values must be within"):
+        expected_calibration_error(y_true, np.array([-0.1, 0.2, 0.8, 1.5]))
+
+
+def test_threshold_selector_reference_and_constraints():
+    from skale.evaluation.thresholds import ThresholdSelector
+
+    y_true = np.array([0] * 15 + [1] * 15)
+    y_prob = np.linspace(0.01, 0.99, 30)
+
+    selector = ThresholdSelector(objective="f1", candidates=51)
+    selection = selector.fit(y_true, y_prob)
+    assert 0.4 <= selection.threshold <= 0.6
+    assert selection.score > 0.8
+
+    preds = selection.apply(y_prob)
+    assert len(preds) == 30
+
+    with pytest.raises(ValueError, match="must not use the test split"):
+        selector.fit(y_true, y_prob, split="test")
+
+    with pytest.raises(ValueError, match="exactly two classes"):
+        selector.fit(np.zeros(20), y_prob[:20])
+

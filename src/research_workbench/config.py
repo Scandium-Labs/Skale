@@ -63,7 +63,9 @@ def environment_snapshot() -> dict[str, Any]:
         try:
             module = __import__(module_name)
             snapshot[module_name] = getattr(module, "__version__", "unknown")
-        except Exception:  # pragma: no cover - optional dependency probe
+        except ImportError:  # intentional: optional dependency not installed
+            snapshot[module_name] = None
+        except Exception:  # pragma: no cover - intentional: optional dependency probe failure
             snapshot[module_name] = None
     try:
         import torch
@@ -71,7 +73,9 @@ def environment_snapshot() -> dict[str, Any]:
         snapshot["cuda_available"] = bool(torch.cuda.is_available())
         if torch.cuda.is_available():
             snapshot["cuda_device"] = torch.cuda.get_device_name(0)
-    except Exception:
+    except ImportError:  # intentional: torch is not installed
+        snapshot["cuda_available"] = False
+    except Exception:  # intentional: CUDA runtime probe failure
         snapshot["cuda_available"] = False
     snapshot["git_commit"] = _git_commit()
     return snapshot
@@ -88,6 +92,9 @@ def _git_commit() -> str | None:
         )
         if result.returncode == 0:
             return result.stdout.strip()
-    except Exception:
+    except (subprocess.SubprocessError, FileNotFoundError, OSError):  # intentional: git executable missing or timeout
+        pass
+    except Exception:  # intentional: defensive fallback when git command fails
         pass
     return None
+

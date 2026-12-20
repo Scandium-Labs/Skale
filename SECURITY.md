@@ -65,5 +65,6 @@ advisory unless you prefer otherwise.
   timeout, redacts endpoint credentials/queries from recorded provenance and
   retries only transient failures with backoff.
 - Reports and model cards record evidence; they do not certify models.
+- PyPI release artifacts include Sigstore build attestations proving build origin; see `docs/release-process.md` for external `sigstore` and `cosign` verification steps.
 
 See `docs/serialization/security.md` and `docs/security/pre-release-security-audit.md`.

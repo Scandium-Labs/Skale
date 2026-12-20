@@ -65,3 +65,44 @@ def test_layer_norm_gradients_match_finite_differences():
 def test_batch_norm_gradients_match_finite_differences():
     rng = np.random.default_rng(2)
     check_layer(BatchNorm1d(4), rng.normal(size=(3, 4)))
+
+
+def test_batch_norm_running_stats_and_eval_mode():
+    bn = BatchNorm1d(num_features=2, momentum=0.1)
+    bn.train()
+
+    # Initial state
+    assert bn.num_batches_tracked == 0
+    assert np.allclose(bn.running_mean, [0.0, 0.0])
+    assert np.allclose(bn.running_var, [1.0, 1.0])
+
+    # First batch in train mode
+    x1 = Tensor(np.array([[2.0, 4.0], [4.0, 8.0]]))
+    _ = bn(x1)
+
+    assert bn.num_batches_tracked == 1
+    assert np.allclose(bn.running_mean, [0.3, 0.6])
+    assert np.allclose(bn.running_var, [1.0, 1.3])
+
+    # Switch to eval mode
+    bn.eval()
+    tracked_before = bn.num_batches_tracked
+    mean_before = bn.running_mean.copy()
+    var_before = bn.running_var.copy()
+
+    # Forward pass in eval mode
+    x_test = Tensor(np.array([[10.0, 20.0]]))
+    out_eval = bn(x_test)
+    assert np.all(np.isfinite(out_eval.data))
+
+    # Verify running stats do NOT mutate in eval mode
+    assert bn.num_batches_tracked == tracked_before
+    assert np.allclose(bn.running_mean, mean_before)
+    assert np.allclose(bn.running_var, var_before)
+
+    # Verify zero-variance batch produces finite outputs
+    bn.train()
+    x_zero_var = Tensor(np.array([[5.0, 5.0], [5.0, 5.0]]))
+    out_zero_var = bn(x_zero_var)
+    assert np.all(np.isfinite(out_zero_var.data))
+

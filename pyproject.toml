@@ -110,3 +110,17 @@ known-first-party = ["skale", "research_workbench"]
 "tests/numerical/test_benchmark_reference.py" = ["E402"]
 "app/*.py" = ["E402"]
 "app/pages/*.py" = ["E402"]
+
+[tool.coverage.run]
+source = ["src/research_workbench", "src/skale"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 84
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+

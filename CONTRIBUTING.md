@@ -30,12 +30,14 @@ Every pull request must pass the same checks CI runs:
 ```bash
 make check
 make docs
+python -m pytest --cov=research_workbench --cov=skale --cov-fail-under=84
 ```
 
 `make check` runs compileall, Ruff, mypy, Bandit, the link and version checks,
-pytest, the secret scanner and the installation smoke test. `make docs` runs
-`mkdocs build --strict`. Run the gitleaks check as well when the binary is
-available:
+pytest, the secret scanner and the installation smoke test. Code coverage on
+`src/research_workbench` and `src/skale` is gated in CI at a minimum 84% floor.
+`make docs` runs `mkdocs build --strict`. Run the gitleaks check as well when the
+binary is available:
 
 ```bash
 gitleaks detect --no-git --source . --config .gitleaks.toml --redact --no-banner

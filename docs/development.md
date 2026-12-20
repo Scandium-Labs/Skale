@@ -51,7 +51,10 @@ Focused runs:
 python -m pytest tests/unit -q
 python -m pytest tests/numerical -q
 python -m pytest tests/integration -q
+python -m pytest --cov=research_workbench --cov=skale --cov-report=term-missing --cov-fail-under=84
 ```
+
+Code coverage is gated in CI at a minimum of 84% for combined `src/research_workbench` and `src/skale` packages.
 
 ## Run examples
 

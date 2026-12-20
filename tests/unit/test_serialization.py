@@ -643,3 +643,32 @@ def test_manifest_tampering_and_expected_sha256(tmp_path):
     assert load_checkpoint(checkpoint, expected_sha256=digest) is not None
     with pytest.raises(ModelArchiveError, match="file SHA-256 mismatch"):
         load_checkpoint(checkpoint, expected_sha256="0" * 64)
+
+
+def test_legacy_arrays_only_checksum_fixture(tmp_path):
+    source = save_model(make_model(), tmp_path / "source.rwmodel")
+    with zipfile.ZipFile(source) as archive:
+        entries = {name: archive.read(name) for name in archive.namelist()}
+    legacy_checksums = {"arrays.npz": hashlib.sha256(entries["arrays.npz"]).hexdigest()}
+    legacy_archive = tmp_path / "legacy.rwmodel"
+    with zipfile.ZipFile(legacy_archive, "w") as writer:
+        for name, data in entries.items():
+            if name == "checksums.json":
+                writer.writestr(name, json.dumps(legacy_checksums).encode())
+            else:
+                writer.writestr(name, data)
+
+    loaded = load_model(legacy_archive)
+    assert loaded.archive_manifest["schema_version"] == 1
+
+    corrupted_legacy = tmp_path / "corrupted_legacy.rwmodel"
+    entries["arrays.npz"] = b"corrupted array data"
+    with zipfile.ZipFile(corrupted_legacy, "w") as writer:
+        for name, data in entries.items():
+            if name == "checksums.json":
+                writer.writestr(name, json.dumps(legacy_checksums).encode())
+            else:
+                writer.writestr(name, data)
+    with pytest.raises(ModelArchiveError, match="checksum mismatch"):
+        load_model(corrupted_legacy)
+

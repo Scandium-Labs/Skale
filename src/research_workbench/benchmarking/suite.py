@@ -115,12 +115,12 @@ def describe_model(model: Any) -> dict[str, Any]:
     if hasattr(model, "get_params") and callable(model.get_params):
         try:
             info["params"] = _jsonable(model.get_params())
-        except Exception:  # pragma: no cover - defensive only
+        except Exception:  # pragma: no cover - intentional: user model.get_params defensive check
             info["params"] = "unavailable"
     if hasattr(model, "n_parameters"):
         try:
             info["n_parameters"] = int(model.n_parameters)
-        except Exception:  # pragma: no cover - defensive only
+        except Exception:  # pragma: no cover - intentional: user model.n_parameters defensive check
             pass
     return info
 
@@ -674,7 +674,7 @@ def _available_capabilities(adapter: Any, model: Any) -> set[str]:
         if hasattr(adapter, "capabilities_for"):
             try:
                 return _capability_values(adapter.capabilities_for(model))
-            except Exception:
+            except Exception:  # intentional: user adapter.capabilities_for probe failure
                 return set()
         if hasattr(adapter, "capabilities"):
             return _capability_values(adapter.capabilities)
@@ -694,11 +694,11 @@ def _adapter_info(adapter: Any, available: set[str]) -> dict[str, Any]:
     if adapter is not None and hasattr(adapter, "identity"):
         try:
             info = dict(adapter.identity())
-        except Exception as exc:
+        except Exception as exc:  # intentional: user adapter.identity() probe failure
             info = {
                 "name": _adapter_name(adapter),
                 "type": _adapter_name(adapter),
-                "identity_error": type(exc).__name__,
+                "identity_error": f"{type(exc).__name__}: {exc}",
             }
     else:
         info = {"name": _adapter_name(adapter), "type": _adapter_name(adapter)}
@@ -802,8 +802,8 @@ def run_suite(
     if hasattr(adapter, "describe"):
         try:
             descriptor["adapter_descriptor"] = adapter.describe(model).to_dict()
-        except Exception as exc:
-            descriptor["adapter_descriptor_error"] = type(exc).__name__
+        except Exception as exc:  # intentional: user adapter.describe failure
+            descriptor["adapter_descriptor_error"] = f"{type(exc).__name__}: {exc}"
     if model_id is not None:
         descriptor["id"] = model_id
     started = time.perf_counter()

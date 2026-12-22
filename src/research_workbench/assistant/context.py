@@ -31,8 +31,8 @@ def model_evidence(model) -> dict[str, Any]:
     if callable(summary):
         try:
             payload["summary"] = summary()
-        except Exception as exc:
-            payload["summary_error"] = type(exc).__name__
+        except Exception as exc:  # intentional: user-supplied model.summary() callback failure
+            payload["summary_error"] = f"{type(exc).__name__}: {exc}"
     return payload
 
 
